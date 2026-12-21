@@ -308,6 +308,10 @@ public final class ClientEvents {
                 if (mc.player.isShiftKeyDown()) {
                     ItemActions.copyEntityGear(mc);
                 } else {
+                    // Wear and hold the target's gear first, so the boxes go into the remaining slots.
+                    if (infinityitemeditor.core.InventoryCopy.target(mc) instanceof net.minecraft.world.entity.LivingEntity) {
+                        ItemActions.copyEntityGear(mc);
+                    }
                     infinityitemeditor.core.InventoryCopy.copy(mc);
                 }
             }

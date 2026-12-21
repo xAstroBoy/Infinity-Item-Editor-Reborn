@@ -172,8 +172,7 @@ public final class ItemActions {
     /** Copies the looked-at living entity's armor and held items directly onto the player's own slots. */
     public static boolean copyEntityGear(Minecraft mc) {
         if (mc.player == null || !canEdit()) return false;
-        if (!(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit)
-                || !(hit.getEntity() instanceof net.minecraft.world.entity.LivingEntity target)) {
+        if (!(InventoryCopy.target(mc) instanceof net.minecraft.world.entity.LivingEntity target)) {
             mc.player.sendOverlayMessage(Component.translatable("gui.copygear.none"));
             return false;
         }
@@ -185,15 +184,21 @@ public final class ItemActions {
                 net.minecraft.world.entity.EquipmentSlot.HEAD
         };
         for (int i = 0; i < armor.length; i++) {
-            ItemStack item = target.getItemBySlot(armor[i]);
-            if (!item.isEmpty() && setInventorySlot(36 + i, item)) copied++;
+            if (equip(mc.player, 36 + i, target.getItemBySlot(armor[i]))) copied++;
         }
-        ItemStack main = target.getMainHandItem();
-        if (!main.isEmpty() && saveToHand(main)) copied++;
-        ItemStack off = target.getOffhandItem();
-        if (!off.isEmpty() && setInventorySlot(40, off)) copied++;
+        if (equip(mc.player, mc.player.getInventory().getSelectedSlot(), target.getMainHandItem())) copied++;
+        if (equip(mc.player, 40, target.getOffhandItem())) copied++;
         mc.player.sendOverlayMessage(Component.translatable(copied > 0 ? "gui.copygear.done" : "gui.copygear.empty",
                 target.getDisplayName(), copied));
         return copied > 0;
+    }
+
+    /** Puts the item in the slot, first moving what was there to a free slot so nothing is lost. */
+    private static boolean equip(LocalPlayer player, int slot, ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        ItemStack old = player.getInventory().getItem(slot);
+        if (ItemStack.matches(old, stack)) return false;
+        if (!old.isEmpty() && !give(old.copy())) return false;
+        return setInventorySlot(slot, stack);
     }
 }
