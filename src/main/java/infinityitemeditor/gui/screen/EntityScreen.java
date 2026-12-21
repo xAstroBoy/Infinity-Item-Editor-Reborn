@@ -40,6 +40,7 @@ public class EntityScreen extends ItemEditScreen {
     private EditBox nameField;
     private int mobButtonX = -1, mobButtonY;
     private EntityType<?> shownType;
+    private int glowX = -1, glowY, glowW;
 
     public EntityScreen(Screen parent, EditSession session) {
         super(Component.translatable("gui.entity"), parent, session);
@@ -179,6 +180,11 @@ public class EntityScreen extends ItemEditScreen {
             write(new CompoundTag());
             rebuildWidgets();
         }));
+        glowX = x + third + 4;
+        glowY = y;
+        glowW = third;
+        add(StyledButton.of(glowX, glowY, glowW, 20, Component.translatable("gui.entity.glowcolor"),
+                () -> open(new GlowColorScreen(this, session)))).tooltip(Component.translatable("gui.entity.glowcolor.tooltip"));
         addFooter();
     }
 
@@ -210,6 +216,14 @@ public class EntityScreen extends ItemEditScreen {
         if (mobButtonX >= 0) {
             g.text(font, Component.translatable("gui.entity.type"), mobButtonX, mobButtonY - 10, style.mutedColor());
             g.item(MobPickerScreen.icon(type()), mobButtonX + 3, mobButtonY + 1);
+        }
+        if (glowX >= 0) {
+            // A swatch of the glow color on the button, when one is set.
+            int glow = GlowColorScreen.glowColor(data());
+            if (glow >= 0) {
+                g.fill(glowX + glowW - 14, glowY + 5, glowX + glowW - 4, glowY + 15, 0xFF000000 | glow);
+                g.outline(glowX + glowW - 15, glowY + 4, 12, 12, 0xFF000000);
+            }
         }
         if (nameField != null) g.text(font, Component.translatable("gui.entity.name"), nameField.getX(), nameField.getY() - 9, style.mutedColor());
         if (!(stack().getItem() instanceof SpawnEggItem)) {
