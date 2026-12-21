@@ -169,7 +169,7 @@ public final class ItemActions {
         }
     }
 
-    /** Copies the looked-at living entity's armor and held items directly onto the player's own slots. */
+    /** Makes the player's armor and held items match the looked-at living entity's, empty slots included. */
     public static boolean copyEntityGear(Minecraft mc) {
         if (mc.player == null || !canEdit()) return false;
         if (!(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit)
@@ -186,12 +186,12 @@ public final class ItemActions {
         };
         for (int i = 0; i < armor.length; i++) {
             ItemStack item = target.getItemBySlot(armor[i]);
-            if (!item.isEmpty() && setInventorySlot(36 + i, item)) copied++;
+            if (setInventorySlot(36 + i, item) && !item.isEmpty()) copied++;
         }
         ItemStack main = target.getMainHandItem();
-        if (!main.isEmpty() && saveToHand(main)) copied++;
+        if (saveToHand(main) && !main.isEmpty()) copied++;
         ItemStack off = target.getOffhandItem();
-        if (!off.isEmpty() && setInventorySlot(40, off)) copied++;
+        if (setInventorySlot(40, off) && !off.isEmpty()) copied++;
         mc.player.sendOverlayMessage(Component.translatable(copied > 0 ? "gui.copygear.done" : "gui.copygear.empty",
                 target.getDisplayName(), copied));
         return copied > 0;
