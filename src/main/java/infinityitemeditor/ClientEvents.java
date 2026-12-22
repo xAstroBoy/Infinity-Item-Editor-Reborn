@@ -36,6 +36,7 @@ public final class ClientEvents {
     private static KeyMapping copyInventory;
     private static KeyMapping revealObfuscated;
     private static KeyMapping settings;
+    private static KeyMapping revealModels;
 
     private ClientEvents() {
     }
@@ -59,6 +60,7 @@ public final class ClientEvents {
         // Shows scrambled (obfuscated, §k) chat text as plain text; again scrambles it back.
         revealObfuscated = LoaderPlatform.registerKey(new KeyMapping("key.chatreveal", InputConstants.KEY_I, CATEGORY));
         // The settings screen (also a button in the Escape menu): unbound, set it in Controls.
+        revealModels = LoaderPlatform.registerKey(new KeyMapping("key.revealdisguise", InputConstants.UNKNOWN.getValue(), CATEGORY));
         settings = LoaderPlatform.registerKey(new KeyMapping("key.settings", InputConstants.UNKNOWN.getValue(), CATEGORY));
 
         LoaderPlatform.onClientTick(ClientEvents::tick);
@@ -167,6 +169,8 @@ public final class ClientEvents {
             toggleBarriers(mc);
         } else if (invisibleToggle.matches(key)) {
             toggleInvisibleEntities(mc);
+        } else if (revealModels.matches(key)) {
+            toggleDisguiseModels(mc);
         } else if (offhandSwing.matches(key)) {
             mc.player.swing(InteractionHand.OFF_HAND, mc.player.getOffhandItem().getAttackAnimation(), true);
         } else if (saveItem.matches(key)) {
@@ -181,6 +185,13 @@ public final class ClientEvents {
         Config.save();
         redrawBlocks(mc);
         mc.player.sendOverlayMessage(Component.translatable(config.barriersVisible ? "gui.barriers.shown" : "gui.barriers.hidden"));
+    }
+
+    public static void toggleDisguiseModels(Minecraft mc) {
+        Config config = Config.get();
+        config.revealDisguiseModels = !config.revealDisguiseModels;
+        Config.save();
+        mc.player.sendOverlayMessage(Component.translatable(config.revealDisguiseModels ? "gui.disguisemodels.shown" : "gui.disguisemodels.hidden"));
     }
 
     public static void redrawBlocks(Minecraft mc) {
@@ -278,6 +289,7 @@ public final class ClientEvents {
 
     private static void tick(Minecraft mc) {
         infinityitemeditor.render.InvisiblePlayerNameplates.tick(mc);
+        infinityitemeditor.render.DisguiseModels.tick(mc);
         if (mc.player == null) {
             // Drain clicks made on the title screen so they don't fire on joining.
             while (editor.consumeClick()) ;
@@ -366,6 +378,9 @@ public final class ClientEvents {
         }
         while (invisibleToggle.consumeClick()) {
             toggleInvisibleEntities(mc);
+        }
+        while (revealModels.consumeClick()) {
+            toggleDisguiseModels(mc);
         }
         while (offhandSwing.consumeClick()) {
             mc.player.swing(InteractionHand.OFF_HAND, mc.player.getOffhandItem().getAttackAnimation(), true);
