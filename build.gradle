@@ -76,3 +76,17 @@ jar {
 		rename { "${it}_$projectName" }
 	}
 }
+
+tasks.named('compileJava') {
+	doLast {
+		def cp = classpath.asPath
+		def out = new StringBuilder()
+		[['net.minecraft.client.renderer.entity.EntityRenderDispatcher', /extract|shouldrender/], ['net.minecraft.client.player.RemotePlayer', /remoteplayer|class/],
+		 ['net.minecraft.world.entity.WalkAnimationState', /./], ['net.minecraft.world.entity.Avatar', /customi|modelpart/],
+		 ['net.minecraft.client.player.AbstractClientPlayer', /playerinfo|skin|modelpart/]].each { c, re ->
+			def p = new ProcessBuilder("${System.getProperty('java.home')}/bin/javap", '-p', '-classpath', cp, c).redirectErrorStream(true).start()
+			p.inputStream.text.eachLine { l -> if (l.toLowerCase() =~ re) out << l.trim() << '%0A' }
+		}
+		println "::notice::${out}"
+	}
+}
