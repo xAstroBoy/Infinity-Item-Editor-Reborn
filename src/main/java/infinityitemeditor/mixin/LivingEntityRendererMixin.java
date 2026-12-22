@@ -51,7 +51,7 @@ public abstract class LivingEntityRendererMixin {
             } else if (mc.getConnection() != null) {
                 PlayerInfo info = mc.getConnection().getPlayerInfo(entity.getUUID());
                 if (info != null && info.getProfile() != null) {
-                    tag = Component.literal(info.getProfile().name());
+                    tag = infinityitemeditor.render.InvisiblePlayerNameplates.teamName(mc, info.getProfile().name());
                 } else if (entity.hasCustomName()) {
                     tag = entity.getDisplayName();
                 }

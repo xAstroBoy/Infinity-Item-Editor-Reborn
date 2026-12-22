@@ -27,6 +27,7 @@
 		"TooltipRenderUtilMixin",
 		"VoidPacketCaptureMixin",
 		"LibsDisguisesNameplateMixin",
+		"FallingBlockRendererMixin",
 		"DisguiseNameTagMixin"
 	],
 	"injectors": {

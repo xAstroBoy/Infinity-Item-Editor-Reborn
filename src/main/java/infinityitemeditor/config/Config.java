@@ -92,8 +92,6 @@ public class Config {
     public boolean invisibleEntitiesVisible = false;
     /** Always draws names above players and named mobs, even when the server hides name tags. */
     public boolean forceNametags = false;
-    /** Real names over players disguised by LibsDisguises. */
-    public boolean revealDisguises = false;
     /** Nameplates from infinityitemeditor-data/players/&lt;uuid&gt;.json under player names. */
     public boolean playerNameplatesEnabled = true;
     /** Hides a chat message that is identical to the one before it (the original's chat handler). */
