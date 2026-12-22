@@ -352,6 +352,7 @@ public final class ServerSafety {
     }
 
     private static String trim(double v) {
+        if (!Double.isFinite(v) || Math.abs(v) >= 1e15) return Double.toString(v);
         return java.math.BigDecimal.valueOf(v).stripTrailingZeros().toPlainString();
     }
 
