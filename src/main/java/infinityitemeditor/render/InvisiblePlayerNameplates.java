@@ -57,11 +57,17 @@ public final class InvisiblePlayerNameplates {
         return PlayerTeam.formatNameForTeam(mc.level.getScoreboard().getPlayersTeam(name), Component.literal(name));
     }
 
+    /** The real player name remembered for this entity, or null. */
+    public static @Nullable String trackedName(Entity entity) {
+        Tracked tracked = BY_ID.get(entity.getId());
+        return tracked == null || tracked.level != entity.level() ? null : tracked.name;
+    }
+
     public static void tick(Minecraft mc) {
         ticks++;
         BY_ID.values().removeIf(tracked -> tracked.level != mc.level);
         ASKED.keySet().removeIf(entity -> entity.isRemoved() || entity.level() != mc.level);
-        if (!Config.get().forceNametags || mc.level == null || mc.player == null || mc.getConnection() == null) return;
+        if (!(Config.get().forceNametags || Config.get().revealDisguiseModels) || mc.level == null || mc.player == null || mc.getConnection() == null) return;
         // The query handler keeps one callback: one question at a time, retried after 3 seconds.
         if (!InventoryCopy.canFetch(mc) || InventoryCopy.busy()) return;
         long since = ticks - askedAt;

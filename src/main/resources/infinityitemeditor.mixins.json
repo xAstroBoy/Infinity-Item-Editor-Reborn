@@ -28,6 +28,7 @@
 		"VoidPacketCaptureMixin",
 		"LibsDisguisesNameplateMixin",
 		"FallingBlockRendererMixin",
+		"EntityRenderDispatcherMixin",
 		"DisguiseNameTagMixin"
 	],
 	"injectors": {
