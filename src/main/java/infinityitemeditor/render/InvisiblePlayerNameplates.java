@@ -1,220 +1,90 @@
 package infinityitemeditor.render;
 
+import infinityitemeditor.config.Config;
 import infinityitemeditor.core.InventoryCopy;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
- * Client-only nameplates for invisible players and LibsDisguises mob disguises.
- *
- * LibsDisguises keeps the disguised player's entity ID when it spawns the replacement mob,
- * while assigning the replacement a different UUID. Remembering the original player spawn
- * lets the client follow that entity ID after the replacement arrives.
+ * Real player names for disguises (LibsDisguises), drawn as the disguised entity's own name tag.
+ * The disguise keeps the player's entity id, so a name is remembered by id from the player's
+ * spawn, or asked from the server (needs op) for entities already disguised.
  */
 public final class InvisiblePlayerNameplates {
-    private static final Map<UUID, ArmorStand> PLAYER_PLATES = new HashMap<>();
-    private static final Map<Integer, TrackedPlayer> PLAYER_ENTITIES = new HashMap<>();
-    private static final Map<Integer, ArmorStand> DISGUISE_PLATES = new HashMap<>();
-    /** Mobs the server has already been asked about, so each is asked once. */
-    private static final Set<Integer> ASKED = new HashSet<>();
+    private static final Map<Integer, Tracked> BY_ID = new HashMap<>();
+    /** Instances already asked about; a respawned disguise is a new instance. */
+    private static final Map<Entity, Boolean> ASKED = new IdentityHashMap<>();
+    private static long ticks;
     private static long askedAt;
     private static boolean waiting;
-    private static Level activeLevel;
-    private static long clientTick;
 
     private InvisiblePlayerNameplates() {
     }
 
-    /** Called by the packet mixin after a real player entity spawn is handled. */
+    /** Called by the packet mixin, possibly before the first tick in a new level. */
     public static void rememberPlayerSpawn(int entityId, UUID playerId, String playerName) {
-        if (playerName == null || playerName.isBlank()) return;
-        ASKED.remove(entityId);
-        PLAYER_ENTITIES.put(entityId, new TrackedPlayer(playerName, clientTick));
+        Level level = Minecraft.getInstance().level;
+        if (level == null || playerName == null || playerName.isBlank()) return;
+        BY_ID.put(entityId, new Tracked(level, playerName));
     }
 
-    public static void tick(Minecraft minecraft, boolean enabled) {
-        if (minecraft.level == null || minecraft.player == null) {
-            clear();
-            return;
-        }
-
-        Level level = minecraft.level;
-        if (activeLevel != level) {
-            clear();
-            activeLevel = level;
-        }
-
-        if (!enabled) {
-            clear();
-            return;
-        }
-
-        clientTick++;
-        askServer(minecraft);
-        Set<UUID> wantedPlayers = new HashSet<>();
-        for (Player player : level.players()) {
-            if (player == minecraft.player || !player.isInvisibleTo(minecraft.player)) continue;
-
-            UUID uuid = player.getUUID();
-            wantedPlayers.add(uuid);
-            ArmorStand plate = PLAYER_PLATES.get(uuid);
-            if (plate == null || plate.isRemoved()) {
-                plate = createPlate(level, player.getX(), player.getY(), player.getZ(), player.getName());
-                if (!level.addFreshEntity(plate) || !plate.startRiding(player)) {
-                    plate.discard();
-                    continue;
-                }
-                PLAYER_PLATES.put(uuid, plate);
-            } else {
-                updatePlate(plate, player.getName(), player);
-            }
-        }
-
-        PLAYER_PLATES.entrySet().removeIf(entry -> {
-            if (wantedPlayers.contains(entry.getKey()) && !entry.getValue().isRemoved()) return false;
-            discard(entry.getValue());
-            return true;
-        });
-
-        Set<Integer> wantedDisguises = new HashSet<>();
-        PLAYER_ENTITIES.entrySet().removeIf(entry -> {
-            int entityId = entry.getKey();
-            TrackedPlayer tracked = entry.getValue();
-            Entity entity = level.getEntity(entityId);
-
-            // LibsDisguises can destroy and respawn the same entity ID while changing disguises.
-            // Keep the association briefly across that remove/spawn gap.
-            if (entity == null) return clientTick - tracked.lastSeenTick > 100;
-            tracked.lastSeenTick = clientTick;
-
-            // Ordinary players render their own name. Only create a plate for a replacement mob.
-            if (entity instanceof Player || !(entity instanceof LivingEntity)) {
-                removeDisguisePlate(entityId);
-                return false;
-            }
-
-            wantedDisguises.add(entityId);
-            ArmorStand plate = DISGUISE_PLATES.get(entityId);
-            if (plate == null || plate.isRemoved()) {
-                plate = createPlate(level, entity.getX(), entity.getY(), entity.getZ(),
-                        net.minecraft.network.chat.Component.literal(tracked.name));
-                if (!level.addFreshEntity(plate) || !plate.startRiding(entity)) {
-                    plate.discard();
-                    return false;
-                }
-                DISGUISE_PLATES.put(entityId, plate);
-            } else {
-                updatePlate(plate, net.minecraft.network.chat.Component.literal(tracked.name), entity);
-            }
-            return false;
-        });
-
-        DISGUISE_PLATES.entrySet().removeIf(entry -> {
-            if (wantedDisguises.contains(entry.getKey()) && !entry.getValue().isRemoved()) return false;
-            discard(entry.getValue());
-            return true;
-        });
+    public static @Nullable Component nameFor(Entity entity) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!Config.get().revealDisguises || entity == mc.player || entity == mc.getCameraEntity()) return null;
+        Tracked tracked = BY_ID.get(entity.getId());
+        if (tracked == null || tracked.level != entity.level()) return null;
+        // An undisguised player already shows their own name.
+        if (entity instanceof Player player && player.getGameProfile().name().equals(tracked.name)) return null;
+        return Component.literal(tracked.name).withStyle(ChatFormatting.GOLD);
     }
 
-    /**
-     * For mobs that were already disguised when they came into view: with op, the server's
-     * data for the entity says whether it is really a player. One request at a time, because
-     * the query handler keeps a single callback.
-     */
-    private static void askServer(Minecraft minecraft) {
-        if (minecraft.getConnection() == null || !InventoryCopy.canFetch(minecraft) || InventoryCopy.busy()) return;
-        long since = clientTick - askedAt;
-        if (since < 10 || waiting && since < 60) return;
-        for (Entity entity : minecraft.level.entitiesForRendering()) {
-            int id = entity.getId();
-            if (!(entity instanceof LivingEntity) || entity instanceof Player
-                    || PLAYER_PLATES.containsValue(entity) || DISGUISE_PLATES.containsValue(entity)
-                    || PLAYER_ENTITIES.containsKey(id) || ASKED.contains(id)
-                    || entity.distanceToSqr(minecraft.player) > 64 * 64) continue;
-            Level level = minecraft.level;
-            askedAt = clientTick;
+    public static void tick(Minecraft mc) {
+        ticks++;
+        BY_ID.values().removeIf(tracked -> tracked.level != mc.level);
+        ASKED.keySet().removeIf(entity -> entity.isRemoved() || entity.level() != mc.level);
+        if (!Config.get().revealDisguises || mc.level == null || mc.player == null || mc.getConnection() == null) return;
+        // The query handler keeps one callback: one question at a time, retried after 3 seconds.
+        if (!InventoryCopy.canFetch(mc) || InventoryCopy.busy()) return;
+        long since = ticks - askedAt;
+        if (since < 5 || waiting && since < 60) return;
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity == mc.player || BY_ID.containsKey(entity.getId()) || ASKED.containsKey(entity)
+                    || entity.distanceToSqr(mc.player) > 64 * 64) continue;
+            askedAt = ticks;
             waiting = true;
-            minecraft.getConnection().getDebugQueryHandler().queryEntityTag(id, tag -> {
+            Level level = mc.level;
+            mc.getConnection().getDebugQueryHandler().queryEntityTag(entity.getId(), tag -> {
                 waiting = false;
-                if (minecraft.level != level || tag == null) return;
-                ASKED.add(id);
-                String name = playerName(minecraft, tag);
-                if (name != null) rememberPlayerSpawn(id, null, name);
+                if (mc.level != level || tag == null) return;
+                ASKED.put(entity, true);
+                String name = playerName(mc, tag);
+                if (name != null) rememberPlayerSpawn(entity.getId(), null, name);
             });
             return;
         }
     }
 
     /** The name in the player list for this entity data, or null if it is not a listed player. */
-    private static String playerName(Minecraft minecraft, CompoundTag tag) {
-        if (!tag.contains("playerGameType") || minecraft.getConnection() == null) return null;
+    private static @Nullable String playerName(Minecraft mc, CompoundTag tag) {
+        if (!tag.contains("playerGameType") || mc.getConnection() == null) return null;
         UUID uuid = tag.getIntArray("UUID").map(UUIDUtil::uuidFromIntArray).orElse(null);
-        PlayerInfo info = uuid == null ? null : minecraft.getConnection().getPlayerInfo(uuid);
+        PlayerInfo info = uuid == null ? null : mc.getConnection().getPlayerInfo(uuid);
         return info == null ? null : info.getProfile().name();
     }
 
-    private static ArmorStand createPlate(Level level, double x, double y, double z,
-                                          net.minecraft.network.chat.Component name) {
-        ArmorStand plate = new ArmorStand(level, x, y, z);
-        plate.setInvisible(true);
-        plate.setNoBasePlate(true);
-        plate.setNoGravity(true);
-        plate.setSilent(true);
-        plate.setCustomName(name);
-        plate.setCustomNameVisible(true);
-        return plate;
-    }
-
-    private static void updatePlate(ArmorStand plate, net.minecraft.network.chat.Component name, Entity vehicle) {
-        if (!name.equals(plate.getCustomName())) plate.setCustomName(name);
-        if (plate.getVehicle() != vehicle) {
-            plate.stopRiding();
-            plate.startRiding(vehicle);
-        }
-    }
-
-    private static void removeDisguisePlate(int entityId) {
-        ArmorStand plate = DISGUISE_PLATES.remove(entityId);
-        if (plate != null) discard(plate);
-    }
-
-    private static void discard(ArmorStand plate) {
-        if (!plate.isRemoved()) plate.discard();
-    }
-
-    public static void clear() {
-        PLAYER_PLATES.values().forEach(InvisiblePlayerNameplates::discard);
-        DISGUISE_PLATES.values().forEach(InvisiblePlayerNameplates::discard);
-        PLAYER_PLATES.clear();
-        DISGUISE_PLATES.clear();
-        PLAYER_ENTITIES.clear();
-        ASKED.clear();
-        waiting = false;
-        askedAt = 0;
-        activeLevel = null;
-        clientTick = 0;
-    }
-
-    private static final class TrackedPlayer {
-        private final String name;
-        private long lastSeenTick;
-
-        private TrackedPlayer(String name, long lastSeenTick) {
-            this.name = name;
-            this.lastSeenTick = lastSeenTick;
-        }
+    private record Tracked(Level level, String name) {
     }
 }

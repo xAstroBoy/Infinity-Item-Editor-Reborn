@@ -24,7 +24,8 @@
 		"StringUtilMixin",
 		"TooltipRenderUtilMixin",
 		"VoidPacketCaptureMixin",
-		"LibsDisguisesNameplateMixin"
+		"LibsDisguisesNameplateMixin",
+		"DisguiseNameTagMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
