@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import infinityitemeditor.InfinityItemEditor;
 import infinityitemeditor.compat.McCompat;
 import infinityitemeditor.core.ItemData;
+import infinityitemeditor.core.TextFormat;
+import infinityitemeditor.gui.widget.FormatPalette;
 import infinityitemeditor.core.MannequinCommand;
 import infinityitemeditor.gui.EditSession;
 import infinityitemeditor.gui.GuiUtil;
@@ -154,9 +156,20 @@ public class MannequinScreen extends ItemEditScreen {
     private static String readTextField(CompoundTag tag, String key) {
         Tag raw = tag.get(key);
         if (raw == null) return "";
-        if (raw instanceof StringTag st) return st.value();
+        if (raw instanceof StringTag st) return st.value().replace("&", "&&");
         var decoded = ComponentSerialization.CODEC.parse(ItemData.ops(), raw).result();
-        return decoded.map(Component::getString).orElse("");
+        return decoded.map(TextFormat::toLegacy).orElse("");
+    }
+
+    /** Stores a name or description: a plain string, or a component when it has & color codes. */
+    private static void putText(CompoundTag tag, String key, String text) {
+        Component parsed = TextFormat.parse(text);
+        if (parsed.getString().equals(text)) {
+            tag.putString(key, text);
+        } else {
+            ComponentSerialization.CODEC.encodeStart(ItemData.ops(), parsed).result()
+                    .ifPresent(encoded -> tag.put(key, encoded));
+        }
     }
 
     private static java.util.Optional<Tag> encodeProfile(ResolvableProfile profile) {
@@ -393,6 +406,7 @@ public class MannequinScreen extends ItemEditScreen {
         previewBoxH = Math.max(82, Math.min(126, height - 190));
 
         int ly = previewBoxY + previewBoxH + 6;
+        add(new FormatPalette(this, leftX, 18));
 
         // Skin username input + Set
         int setW = 44;
@@ -423,7 +437,7 @@ public class MannequinScreen extends ItemEditScreen {
 
         // Custom Name input + Set
         EditBox nameBox = add(new EditBox(font, leftX, ly + 1, leftW - setW - 3, 16, Component.literal("Name")));
-        nameBox.setMaxLength(64);
+        nameBox.setMaxLength(128);
         nameBox.setValue(customName);
         nameBox.setHint(Component.literal("CustomName...").withStyle(ChatFormatting.DARK_GRAY));
         nameBox.setResponder(v -> customName = v);
@@ -433,17 +447,17 @@ public class MannequinScreen extends ItemEditScreen {
                 t.remove("CustomName");
                 setComponent(DataComponents.CUSTOM_NAME, Component.literal("Mannequin").withStyle(ChatFormatting.AQUA));
             } else {
-                t.putString("CustomName", customName);
-                setComponent(DataComponents.CUSTOM_NAME, Component.literal("Mannequin: " + customName).withStyle(ChatFormatting.AQUA));
+                putText(t, "CustomName", customName);
+                setComponent(DataComponents.CUSTOM_NAME, Component.literal("Mannequin: ").withStyle(ChatFormatting.AQUA).append(TextFormat.parse(customName)));
             }
             writeEntityData(t);
-            showOk(Component.literal(customName.isBlank() ? "Cleared CustomName" : "Name: " + customName));
+            showOk(customName.isBlank() ? Component.literal("Cleared CustomName") : TextFormat.parse(customName));
         }));
         ly += 21;
 
         // Description input + Set
         EditBox descBox = add(new EditBox(font, leftX, ly + 1, leftW - setW - 3, 16, Component.literal("Desc")));
-        descBox.setMaxLength(64);
+        descBox.setMaxLength(128);
         descBox.setValue(descriptionText);
         descBox.setHint(Component.literal("Subtitle / description...").withStyle(ChatFormatting.DARK_GRAY));
         descBox.setResponder(v -> descriptionText = v);
@@ -452,7 +466,7 @@ public class MannequinScreen extends ItemEditScreen {
             if (descriptionText.isBlank()) {
                 t.remove("description");
             } else {
-                t.putString("description", descriptionText);
+                putText(t, "description", descriptionText);
                 t.putBoolean("hide_description", false);
             }
             writeEntityData(t);

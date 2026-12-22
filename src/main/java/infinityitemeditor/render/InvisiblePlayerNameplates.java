@@ -2,7 +2,6 @@ package infinityitemeditor.render;
 
 import infinityitemeditor.config.Config;
 import infinityitemeditor.core.InventoryCopy;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.core.UUIDUtil;
@@ -11,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.scores.PlayerTeam;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -43,19 +43,25 @@ public final class InvisiblePlayerNameplates {
 
     public static @Nullable Component nameFor(Entity entity) {
         Minecraft mc = Minecraft.getInstance();
-        if (!Config.get().revealDisguises || entity == mc.player || entity == mc.getCameraEntity()) return null;
+        if (!Config.get().forceNametags || entity == mc.player || entity == mc.getCameraEntity()) return null;
         Tracked tracked = BY_ID.get(entity.getId());
         if (tracked == null || tracked.level != entity.level()) return null;
         // An undisguised player already shows their own name.
         if (entity instanceof Player player && player.getGameProfile().name().equals(tracked.name)) return null;
-        return Component.literal(tracked.name).withStyle(ChatFormatting.GOLD);
+        return teamName(mc, tracked.name);
+    }
+
+    /** The name as the player's own name tag shows it: with their team's color, prefix and suffix. */
+    public static Component teamName(Minecraft mc, String name) {
+        if (mc.level == null) return Component.literal(name);
+        return PlayerTeam.formatNameForTeam(mc.level.getScoreboard().getPlayersTeam(name), Component.literal(name));
     }
 
     public static void tick(Minecraft mc) {
         ticks++;
         BY_ID.values().removeIf(tracked -> tracked.level != mc.level);
         ASKED.keySet().removeIf(entity -> entity.isRemoved() || entity.level() != mc.level);
-        if (!Config.get().revealDisguises || mc.level == null || mc.player == null || mc.getConnection() == null) return;
+        if (!Config.get().forceNametags || mc.level == null || mc.player == null || mc.getConnection() == null) return;
         // The query handler keeps one callback: one question at a time, retried after 3 seconds.
         if (!InventoryCopy.canFetch(mc) || InventoryCopy.busy()) return;
         long since = ticks - askedAt;
