@@ -321,10 +321,10 @@ public final class ClientEvents {
         }
         while (revealObfuscated.consumeClick()) {
             if (mc.gui.screen() != null) continue;
-            Config config = Config.get();
-            config.chatRevealObfuscated = !config.chatRevealObfuscated;
+            Config revealConfig = Config.get();
+            revealConfig.chatRevealObfuscated = !revealConfig.chatRevealObfuscated;
             Config.save();
-            mc.player.sendOverlayMessage(Component.translatable(config.chatRevealObfuscated ? "gui.chatreveal.on" : "gui.chatreveal.off"));
+            mc.player.sendOverlayMessage(Component.translatable(revealConfig.chatRevealObfuscated ? "gui.chatreveal.on" : "gui.chatreveal.off"));
         }
         while (makeKey.consumeClick()) {
             if (mc.gui.screen() != null) continue;

@@ -37,7 +37,7 @@ public abstract class LibsDisguisesNameplateMixin {
         InvisiblePlayerNameplates.rememberPlayerSpawn(
                 packet.getId(),
                 entityUuid,
-                info.getProfile().getName()
+                info.getProfile().name()
         );
     }
 }
