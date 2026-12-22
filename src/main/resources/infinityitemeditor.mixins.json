@@ -17,6 +17,7 @@
 		"CreativeModeInventoryScreenMixin",
 		"EntityInvisibleMixin",
 		"EntityMoveMixin",
+		"HudHeartsFreezeGuardMixin",
 		"ItemContainerContentsMixin",
 		"ItemStackMixin",
 		"ShieldSpecialRendererMixin",
