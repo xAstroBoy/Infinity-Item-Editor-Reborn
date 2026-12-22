@@ -48,6 +48,7 @@ public class SettingsScreen extends ParentScreen {
             Row.flag("barrierShowStructureVoids", "  Include structure voids", "Shown while the invisible blocks are on."),
             Row.flag("invisibleEntitiesVisible", "Show invisible players & entities", "Renders invisible players, armor stands, item frames, and mobs as fully visible."),
             Row.flag("forceNametags", "Force player name tags", "Always shows names above players and named mobs, even when the server hides them with invisibility or a team. Within 64 blocks."),
+            Row.flag("revealDisguises", "Reveal disguised players", "Real names over LibsDisguises players. Op helps find existing disguises."),
             Row.flag("containerPeekEnabled", "Container peek", "Shows a looked-at container's items under the crosshair (needs op)."),
             Row.flag("playerNameplatesEnabled", "Player nameplates", "Extra nameplates from infinityitemeditor-data/players."),
             Row.flag("playerCapesEnabled", "Player capes", "Capes from infinityitemeditor-data/players."),
