@@ -76,3 +76,18 @@ jar {
 		rename { "${it}_$projectName" }
 	}
 }
+
+tasks.named('compileJava') {
+	doLast {
+		def cp = classpath.asPath
+		def out = new StringBuilder()
+		['net.minecraft.client.renderer.entity.FallingBlockRenderer', 'net.minecraft.client.renderer.entity.EntityRenderer',
+		 'net.minecraft.client.renderer.entity.state.FallingBlockRenderState'].each { c ->
+			def p = new ProcessBuilder("${System.getProperty('java.home')}/bin/javap", '-p', '-classpath', cp, c).redirectErrorStream(true).start()
+			p.inputStream.text.eachLine { l ->
+				if (!c.endsWith('.EntityRenderer') || l.toLowerCase() =~ /submit|shouldrender|namedisplay|nametag/) out << l.trim() << '%0A'
+			}
+		}
+		println "::notice::${out}"
+	}
+}
