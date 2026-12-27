@@ -22,21 +22,19 @@ public abstract class EntityInvisibleMixin {
 
     @Inject(method = "isInvisible", at = @At("HEAD"), cancellable = true)
     private void infinity$showInvisible(CallbackInfoReturnable<Boolean> cir) {
-        // Invisible but visible to you is what the game draws see-through: spectators stay that way.
-        if (Config.get().invisibleEntitiesVisible && level() != null && level().isClientSide() && !infinity$shownSpectator()) {
-            cir.setReturnValue(false);
-        }
+        if (infinity$shown()) cir.setReturnValue(false);
     }
 
     @Inject(method = "isInvisibleTo", at = @At("HEAD"), cancellable = true)
     private void infinity$showInvisibleTo(Player player, CallbackInfoReturnable<Boolean> cir) {
-        if (level() != null && level().isClientSide() && (Config.get().invisibleEntitiesVisible || infinity$shownSpectator())) {
-            cir.setReturnValue(false);
-        }
+        if (infinity$shown()) cir.setReturnValue(false);
     }
 
+    /** Spectators have a setting of their own; the game would draw their head only 15% visible. */
     @Unique
-    private boolean infinity$shownSpectator() {
-        return Config.get().spectatorsVisible && ((Entity) (Object) this).isSpectator();
+    private boolean infinity$shown() {
+        if (level() == null || !level().isClientSide()) return false;
+        Config config = Config.get();
+        return config.invisibleEntitiesVisible || config.spectatorsVisible && ((Entity) (Object) this).isSpectator();
     }
 }

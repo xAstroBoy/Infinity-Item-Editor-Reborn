@@ -41,7 +41,7 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
 - **Extras:**
   - container contents previewed in tooltips
   - a barrier and marker visibility toggle (**B**)
-  - the see-through heads of players in spectator mode while you are in another game mode (off by default, needs op)
+  - the heads of players in spectator mode while you are in another game mode (off by default, needs op)
   - colour codes in signs, books and world names
   - rainbow "Spectrum" shields
   - nameplates and capes

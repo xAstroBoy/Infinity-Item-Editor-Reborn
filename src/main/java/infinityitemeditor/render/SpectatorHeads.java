@@ -25,7 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The see-through heads of players in spectator mode, as spectators see each other, for a player
+ * The heads of players in spectator mode, as spectators see each other but solid, for a player
  * in any game mode. A server only sends spectators to other spectators, but it answers an
  * operator's question about an entity's data (vanilla's F3+I), so their position is asked for a
  * few times a second and a stand-in is put there. The question needs the entity's id, which a
@@ -131,7 +131,6 @@ public final class SpectatorHeads {
             head.setId(-2_000_000 - IDS.get(id));
             // The player's own UUID must stay free for when the server sends them again.
             head.setUUID(UUID.randomUUID());
-            head.setInvisible(true);
             head.place(x, y, z, yaw, pitch);
             mc.level.addEntity(head);
             watched.head = head;
