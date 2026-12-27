@@ -18,7 +18,7 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
 - **Armor trims, dye, banners and shields (with a pattern editor), fireworks** (with a live 3D preview and sound).
 - **Spawn eggs and entities:** a mob picker, name, flags, health, max health, scale, effects, equipment, variants and full entity data.
 - **Armor stand editor:** pose and equipment.
-- **Sign editor:** signs open big, with colors, gradients, rainbow and undo while you type. Colors are sent as `&` codes; "Get as item" gives a sign that keeps them, fonts included, on any server.
+- **Sign editor:** signs open big, with colors, gradients, rainbow and undo while you type. Colors are sent as `&` codes. Fonts and long gradients don't fit in those, so in creative mode the sign is broken and placed again with the exact text. "Get as item" gives you the sign to place elsewhere.
 - **Bind Command** (with [TFM Admin Panel](https://github.com/xAstroBoy/TFM-Admin-Panel) installed): make an item run commands, or prefill them in chat, when you hit or use it.
 - **Books, lore, tooltip flags and styles, containers, block state, block entity data, can-place-on and can-break.**
 - **Tools:**

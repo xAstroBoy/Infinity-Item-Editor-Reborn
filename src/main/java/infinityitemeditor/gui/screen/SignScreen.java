@@ -3,6 +3,7 @@ package infinityitemeditor.gui.screen;
 import infinityitemeditor.compat.McCompat;
 import infinityitemeditor.core.ItemActions;
 import infinityitemeditor.core.MiniText;
+import infinityitemeditor.core.SignSwap;
 import infinityitemeditor.core.StyledText;
 import infinityitemeditor.gui.GuiUtil;
 import infinityitemeditor.gui.ParentScreen;
@@ -16,14 +17,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.PlainSignBlock;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
@@ -112,11 +111,21 @@ public class SignScreen extends ParentScreen {
 
     private void changed() {
         // Shown on the sign in the world as well, until the server answers.
+        sign.setText(typed(), slot);
+        updateNote();
+    }
+
+    private SignText typed() {
         SignText.Mutable text = sign.getText(slot).asMutable();
         List<StyledText> lines = box.text().lines();
         for (int i = 0; i < SignBox.LINES; i++) text.setLine(i, lines.get(i).toComponent());
-        sign.setText(text.asImmutable(), slot);
-        updateNote();
+        return text.asImmutable();
+    }
+
+    /** Puts the text on the sign by placing it again, for text that can't be sent as codes. */
+    private static boolean swap(SignBlockEntity sign, SignTextSlot slot, SignText text) {
+        boolean front = slot == SignTextSlot.FRONT;
+        return SignSwap.swap(sign, front ? text : sign.getText(SignTextSlot.FRONT), front ? sign.getText(SignTextSlot.BACK) : text);
     }
 
     private static boolean hasFont(StyledText line) {
@@ -126,13 +135,19 @@ public class SignScreen extends ParentScreen {
         return false;
     }
 
-    /** Says what a placed sign can't have, before it's lost. */
+    private boolean hasFonts() {
+        return box.text().lines().stream().anyMatch(SignScreen::hasFont);
+    }
+
+    private boolean tooLong() {
+        return box.text().lines().stream().anyMatch(line -> MiniText.toCodes(line, Integer.MAX_VALUE).length() > MAX_LINE);
+    }
+
+    /** Says what will be lost, if the sign can't be placed again to keep it. */
     private void updateNote() {
-        note = null;
-        for (StyledText line : box.text().lines()) {
-            if (MiniText.toCodes(line, Integer.MAX_VALUE).length() > MAX_LINE) note = Component.translatable("gui.sign.note.colors");
-        }
-        if (box.text().lines().stream().anyMatch(SignScreen::hasFont)) note = Component.translatable("gui.sign.note.fonts");
+        boolean fonts = hasFonts();
+        note = !fonts && !tooLong() || SignSwap.possible(sign.getBlockPos()) ? null
+                : Component.translatable(fonts ? "gui.sign.note.fonts" : "gui.sign.note.colors");
     }
 
     /** A line as the server gets it, which can only be plain text: colors are written as {@code &} codes. */
@@ -147,10 +162,7 @@ public class SignScreen extends ParentScreen {
             return;
         }
         changed();
-        ItemStack stack = new ItemStack(sign.getBlockState().getBlock());
-        if (stack.isEmpty()) stack = new ItemStack(Items.OAK_SIGN);
-        stack.set(DataComponents.SIGN_TEXT_FRONT, sign.getText(SignTextSlot.FRONT));
-        stack.set(DataComponents.SIGN_TEXT_BACK, sign.getText(SignTextSlot.BACK));
+        ItemStack stack = SignSwap.item(sign, sign.getText(SignTextSlot.FRONT), sign.getText(SignTextSlot.BACK));
         if (ItemActions.give(stack)) showOk(Component.translatable("gui.sign.item.given"));
         else showError(Component.translatable("gui.main.inventoryfull").getString());
     }
@@ -164,28 +176,32 @@ public class SignScreen extends ParentScreen {
         for (StyledText line : box.text().lines()) lines.add(outgoing(line));
         if (minecraft.getConnection() == null) return;
         boolean codes = !lines.equals(box.text().lines().stream().map(StyledText::string).toList());
-        if (codes && box.text().equals(before)) {
+        boolean fonts = hasFonts();
+        if ((codes || fonts) && box.text().equals(before)) {
             // Only looked at: sending it back as codes could lose its colors. Others can edit it once this player walks off.
             if (!sign.isRemoved()) sign.setText(original, slot);
             return;
         }
+        SignText text = typed();
+        if ((fonts || tooLong()) && swap(sign, slot, text)) return;
         // Sent without changes too, as the server keeps others from editing the sign until then.
         minecraft.getConnection().send(new ServerboundSignUpdatePacket(sign.getBlockPos(), lines, slot));
-        if (codes) sent = new Sent(sign.getBlockPos(), slot, lines);
+        if (codes) sent = new Sent(sign.getBlockPos(), slot, lines, text);
         sentTicks = 0;
     }
 
     // ---------------------------------------------------------------- the server's answer
 
-    private record Sent(BlockPos pos, SignTextSlot slot, List<String> lines) {
+    private record Sent(BlockPos pos, SignTextSlot slot, List<String> lines, SignText text) {
     }
 
     /** A sign sent with codes, until it's known if the server reads them. */
     private static @Nullable Sent sent;
     private static int sentTicks;
 
-    /** Called every client tick. Tells when the server put the codes on the sign as text. */
+    /** Called every client tick. Places the sign again if the server put the codes on it as text, or tells about it. */
     public static void watch(Minecraft mc) {
+        SignSwap.tick(mc);
         if (sent == null) return;
         if (mc.level == null || mc.player == null || ++sentTicks > 60) {
             sent = null;
@@ -196,7 +212,7 @@ public class SignScreen extends ParentScreen {
         for (int i = 0; i < sent.lines().size(); i++) {
             String line = sent.lines().get(i);
             if (MiniText.parse(line).string().equals(line) || !now.get(i).getString().equals(line)) continue;
-            mc.player.sendOverlayMessage(Component.translatable("gui.sign.nocodes"));
+            if (!swap(placed, sent.slot(), sent.text())) mc.player.sendOverlayMessage(Component.translatable("gui.sign.nocodes"));
             sent = null;
             return;
         }
