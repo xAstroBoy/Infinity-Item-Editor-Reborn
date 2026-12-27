@@ -142,7 +142,7 @@ public class ChatStyleScreen extends ParentScreen {
 
     /** Fonts, and effects for messages, in the room above the buttons at the bottom. */
     private void addFonts(int y, int w, CodeStyler styler) {
-        int columns = 7, rows = (ChatFont.values().length + columns - 1) / columns, bottom = height - 28;
+        int columns = 8, rows = (ChatFont.values().length + columns - 1) / columns, bottom = height - 28;
         boolean message = part == Part.MESSAGE, effects = message && bottom - y >= rows * 18 + 32;
         int h = Math.clamp((bottom - y - (effects ? 14 : 0)) / (rows + (effects ? 1 : 0)) - 2, 12, 20);
         fontY = y - 11;

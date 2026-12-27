@@ -26,10 +26,16 @@ public enum ChatFont {
     OUTLINE("Outline"),
     TYPEWRITER("Typewriter"),
     BUBBLE("Bubble"),
-    DARK_BUBBLE("Dark bubble"),
+    DARK_BUBBLE("Dark"),
     SQUARE("Square"),
     TINY("Tiny"),
-    FLIPPED("Upside down");
+    FLIPPED("Upside down"),
+    RUNES("Runes"),
+    ENCHANTED("Enchanted");
+
+    private static final String RUNIC = "ᚨᛒᚲᛞᛖᚠᚷᚺᛁᛃᚴᛚᛗᚾᛟᛈᛩᚱᛊᛏᚢᚡᚹᛪᛦᛉ", DIGITS = "0123456789";
+    /** Letters that look like the ones of the enchanting table. */
+    private static final String GALACTIC = "ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖌꖎᒲリᒍꜟᑑ∷ᓭℸ⚍⍊∴⁒‖⨅";
 
     private static final String SMALL = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ";
     private static final String RAISED = "ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖᑫʳˢᵗᵘᵛʷˣʸᶻ", RAISED_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
@@ -93,6 +99,8 @@ public enum ChatFont {
             case DARK_BUBBLE -> shift(c, 0x1F150, 0x1F150, 0);
             case SQUARE -> shift(c, 0x1F130, 0x1F130, 0);
             case TINY -> pick(c, RAISED, RAISED_DIGITS);
+            case RUNES -> pick(c, RUNIC, DIGITS);
+            case ENCHANTED -> pick(c, GALACTIC, DIGITS);
             case FLIPPED -> switch (c) {
                 case '?' -> '¿';
                 case '!' -> '¡';
