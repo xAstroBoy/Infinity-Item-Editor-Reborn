@@ -50,6 +50,8 @@ public final class CreativeWindow {
         Set<Rect> taken = new HashSet<>();
         CreativeLayout any = CreativeLayout.compute(screenW, screenH, 0);
         for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
+            // Saved hotbars are left out: the editor saves items itself, and the game's keys for them still work.
+            if (tab.getType() == CreativeModeTab.Type.HOTBAR) continue;
             Identifier id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
             String namespace = id == null ? "" : id.getNamespace();
             // A tab without a place of its own above or below goes to the sides.
