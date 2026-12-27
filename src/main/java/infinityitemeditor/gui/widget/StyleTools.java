@@ -1,6 +1,7 @@
 package infinityitemeditor.gui.widget;
 
 import infinityitemeditor.compat.CompatWidget;
+import infinityitemeditor.config.Config;
 import infinityitemeditor.core.Gradient;
 import infinityitemeditor.core.MiniText;
 import infinityitemeditor.core.TextFormat;
@@ -14,6 +15,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -53,6 +55,7 @@ public final class StyleTools {
     }
 
     private int buildInline(ParentScreen screen, int x, int y, int w, boolean small, Runnable rebuild) {
+        inline = true;
         if (small) {
             int formats = x + w - 6 * 13 + 1;
             screen.add(new Swatches(x, y, formats - x - 2, 16));
@@ -61,7 +64,7 @@ public final class StyleTools {
             return y + 14;
         }
         // With the gradient open, the picker is for its selected color. Short windows have room for one of them.
-        boolean both = screen.height >= 320;
+        boolean both = screen.height >= 345;
         shadows = shadowOpen;
         boolean picking = shadows || pickerOpen && (both || !gradientOpen);
         solid = picking && !gradientOpen;
@@ -75,6 +78,12 @@ public final class StyleTools {
             rebuild.run();
         }, picking && !shadows)).tooltip(Component.translatable("gui.style.picker.tooltip"));
         y += 14;
+        pickerShown = picking;
+        // Out of the way until there's a favorite, or a color to make one of.
+        if (picking || !Config.get().favoriteColors.isEmpty()) {
+            screen.add(new Favorites(x, y, w));
+            y += 14;
+        }
         Component gradient = Component.translatable("gui.style.gradient"), rainbow = Component.translatable("gui.style.rainbow"),
                 shadow = Component.translatable("gui.style.shadow");
         int[] widths = {GuiUtil.font().width(gradient) + 7, GuiUtil.font().width(rainbow) + 7, GuiUtil.font().width(shadow) + 7};
@@ -150,6 +159,98 @@ public final class StyleTools {
     private boolean solid;
     /** It's the shadow that gets the color. */
     private boolean shadows;
+    /** The picker under the name is open, so favorites go to it. */
+    private boolean pickerShown;
+    /** These are the tools under the name. */
+    private boolean inline;
+
+    /** The color the star saves: the picker's, or the text's own while the picker is closed. */
+    private @Nullable Integer starred() {
+        if (pickerShown || !inline) return color() & 0xFFFFFF;
+        TextColor now = target.currentColor();
+        return now == null ? null : (Integer) now.getValue();
+    }
+
+    /** A star that saves the color, then the saved ones, newest first. */
+    private final class Favorites extends CompatWidget {
+        private static final int CELL = 14;
+        private int scroll;
+
+        Favorites(int x, int y, int w) {
+            super(x, y, w, 12, Component.empty());
+        }
+
+        private static List<String> colors() {
+            return Config.get().favoriteColors;
+        }
+
+        private int room() {
+            return (width - CELL - 1) / CELL;
+        }
+
+        /** The favorite under the mouse, or -1. */
+        private int at(double mouseX, double mouseY) {
+            if (!isMouseOver(mouseX, mouseY) || mouseX < getX() + CELL + 1) return -1;
+            int column = (int) (mouseX - getX() - CELL - 1) / CELL;
+            return column < room() && column + scroll < colors().size() ? column + scroll : -1;
+        }
+
+        @Override
+        protected void extractWidget(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+            scroll = Math.clamp(scroll, 0, Math.max(0, colors().size() - room()));
+            Integer now = starred();
+            boolean saved = now != null && colors().contains(MiniText.hex(now));
+            boolean overStar = isMouseOver(mouseX, mouseY) && mouseX < getX() + CELL;
+            int accent = StyleManager.get().accentColor();
+            Component star = Component.literal(saved ? "★" : "☆");
+            g.text(GuiUtil.font(), star, getX() + (CELL - GuiUtil.font().width(star)) / 2, getY() + 2, saved || overStar ? accent : 0xFFFFFFFF);
+            for (int i = scroll; i < Math.min(colors().size(), scroll + room()); i++) {
+                int x = getX() + CELL + 1 + (i - scroll) * CELL;
+                g.fill(x, getY(), x + CELL - 1, getY() + 11, 0xFF000000 | Integer.parseInt(colors().get(i).substring(1), 16));
+            }
+            int hovered = at(mouseX, mouseY);
+            if (hovered >= 0) {
+                g.outline(getX() + CELL + (hovered - scroll) * CELL, getY() - 1, CELL + 1, 13, accent);
+                g.setTooltipForNextFrame(GuiUtil.font(), Component.literal("&" + colors().get(hovered)).append(Component.literal("\n")
+                        .append(Component.translatable("gui.style.favorite.remove")).withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+            } else if (overStar) {
+                g.setTooltipForNextFrame(GuiUtil.font(), now == null ? Component.translatable("gui.style.favorite.none")
+                        : Component.translatable(saved ? "gui.style.favorite.saved" : "gui.style.favorite.add", "&" + MiniText.hex(now)), mouseX, mouseY);
+            } else if (colors().isEmpty()) {
+                g.text(GuiUtil.font(), Component.translatable("gui.style.favorite.hint"), getX() + CELL + 3, getY() + 2, StyleManager.get().mutedColor());
+            }
+        }
+
+        @Override
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+            if (!isMouseOver(event.x(), event.y())) return false;
+            int hit = at(event.x(), event.y());
+            if (hit >= 0 && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
+                colors().remove(hit);
+                Config.save();
+            } else if (hit >= 0) {
+                int rgb = Integer.parseInt(colors().get(hit).substring(1), 16);
+                if (pickerShown) setColor(rgb, true, true);
+                else target.color(TextColor.fromRgb(rgb));
+            } else if (event.x() < getX() + CELL && starred() != null) {
+                String hex = MiniText.hex(starred());
+                if (!colors().remove(hex)) colors().addFirst(hex);
+                Config.save();
+            }
+            return true;
+        }
+
+        @Override
+        public boolean mouseScrolled(double x, double y, double dx, double dy) {
+            if (!isMouseOver(x, y)) return false;
+            scroll -= (int) Math.signum(dy);
+            return true;
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+        }
+    }
 
     /** All hues, or the picked color while the picker is open. */
     private static final class PickerButton extends StyledButton {
@@ -200,10 +301,11 @@ public final class StyleTools {
 
     private void addHex(ParentScreen screen, int x, int y) {
         hex = screen.add(new EditBox(GuiUtil.font(), x, y, 56, 16, Component.literal("hex")));
-        hex.setMaxLength(7);
+        hex.setMaxLength(10);
         hex.setValue(MiniText.hex(color()));
         hex.setResponder(v -> {
-            TextColor parsed = MiniText.color(v.startsWith("#") ? v : "#" + v);
+            // As #RRGGBB, &#RRGGBB or RRGGBB.
+            TextColor parsed = MiniText.color("#" + v.trim().replaceFirst("^[&§]?#?", ""));
             hex.setTextColor(parsed != null ? 0xFFE0E0E0 : 0xFFFF5555);
             if (parsed != null && !syncing) setColor(parsed.getValue(), false, true);
         });
@@ -212,6 +314,10 @@ public final class StyleTools {
     private int build(ParentScreen screen, int x, int y, int w) {
         screen.add(new Swatches(x, y, w, 8));
         y += 24;
+        if (screen.height >= 300) {
+            screen.add(new Favorites(x, y, w));
+            y += 14;
+        }
 
         int fw = (w - 5 * 2) / 6;
         for (int i = 0; i < FORMATS.length; i++) addFormat(screen, x + i * (fw + 2), y, fw, 16, FORMATS[i]);

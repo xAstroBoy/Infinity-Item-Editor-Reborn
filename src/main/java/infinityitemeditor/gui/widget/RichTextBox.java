@@ -86,6 +86,15 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
         return text;
     }
 
+    /** New text is upright, though the game slants it by itself. Text that's there already stays as it is. */
+    public RichTextBox startUpright() {
+        plain = Style.EMPTY.withItalic(false);
+        return this;
+    }
+
+    /** What text without any formatting gets. */
+    private Style plain = Style.EMPTY;
+
     public void place(int x, int y, int w, int h) {
         setX(x);
         setY(y);
@@ -246,7 +255,7 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
         int at = from();
         if (at > 0 && text.charAt(at - 1) != '\n') return text.styleAt(at - 1);
         if (at < text.length() && text.charAt(at) != '\n') return text.styleAt(at);
-        return at > 0 ? text.styleAt(at - 1) : Style.EMPTY;
+        return at > 0 ? text.styleAt(at - 1) : plain;
     }
 
     private void remember() {
@@ -331,7 +340,9 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
     public void paste(String codes) {
         if (codes.isEmpty()) return;
         remember();
-        insert(codes.equals(copiedCodes) ? copied : MiniText.parse(codes.replace("\r", "")));
+        StyledText added = codes.equals(copiedCodes) ? copied : MiniText.parse(codes.replace("\r", ""));
+        if (added != copied) added.restyle(0, added.length(), s -> s.applyTo(plain));
+        insert(added);
     }
 
     /** Swaps the cursor's line with the one above or below. */
@@ -476,7 +487,7 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
 
     @Override
     public void clear() {
-        restyleName(s -> Style.EMPTY);
+        restyleName(s -> plain);
     }
 
     @Override
@@ -585,7 +596,7 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
         } else {
             ChatFormatting f = ChatFormatting.getByCode(Character.toLowerCase(code.charAt(1)));
             if (f == null) return;
-            style = f == ChatFormatting.RESET ? Style.EMPTY : TextFormat.isColor(f) ? before.withColor(f) : before.applyFormat(f);
+            style = f == ChatFormatting.RESET ? plain : TextFormat.isColor(f) ? before.withColor(f) : before.applyFormat(f);
         }
         remember();
         text.replace(cursor - size, cursor, new StyledText());
@@ -608,7 +619,7 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
             return;
         }
         if (MiniText.isGradient(tagName(tag)) || !MiniText.hasTags(tag)) return;
-        Style style = tagName(tag).equals("reset") ? Style.EMPTY : MiniText.parse(tag + "x").styleAt(0).applyTo(before);
+        Style style = tagName(tag).equals("reset") ? plain : MiniText.parse(tag + "x").styleAt(0).applyTo(before);
         if (tagName(tag).equals("reset")) openColors.clear();
         else if (MiniText.parse(tag + "x").styleAt(0).getColor() != null) openColors.add(new OpenColor(tagName(tag), before.getColor()));
         cutTag(start, style);

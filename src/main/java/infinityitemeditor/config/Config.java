@@ -104,6 +104,8 @@ public class Config {
     public boolean voidMergeColors = true;
     /** Leaves things anyone can make out of the Void: normal enchantments, trims, dyes, plain potions, anvil names. */
     public boolean voidHideOrdinary = true;
+    /** Colors saved with the star in the text tools, as #RRGGBB, newest first. */
+    public java.util.List<String> favoriteColors = new java.util.ArrayList<>();
     /** Color codes and a preview of the message on the chat screen. */
     public boolean chatColorBar = true;
     /** Sends styled messages as {@code &} codes instead of tags, for servers that only read those. */
@@ -186,6 +188,8 @@ public class Config {
         mainLeftTab = Math.max(0, Math.min(2, mainLeftTab));
         mainRightTab = Math.max(0, Math.min(2, mainRightTab));
         activeStyle = Math.max(0, activeStyle);
+        if (favoriteColors == null) favoriteColors = new java.util.ArrayList<>();
+        favoriteColors.removeIf(c -> c == null || !c.matches("#[0-9A-Fa-f]{6}"));
         if (!(serverGuardMaxSpeed >= 10)) serverGuardMaxSpeed = 10;
         serverGuardMaxSpeed = Math.min(95, serverGuardMaxSpeed);
         if (headApiBase == null || headApiBase.isBlank()) headApiBase = DEFAULT_HEAD_API_BASE;

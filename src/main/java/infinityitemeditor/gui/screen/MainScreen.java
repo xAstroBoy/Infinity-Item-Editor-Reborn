@@ -111,7 +111,7 @@ public class MainScreen extends ItemEditScreen {
         if (nameBox == null) {
             // Custom names are italic, in the rarity's color, unless told otherwise.
             Style base = Style.EMPTY.withColor(s.getRarity().color()).withItalic(true);
-            nameBox = new RichTextBox(currentName(), 1, 1024, base, 0xFF000000, this::onNameChanged);
+            nameBox = new RichTextBox(currentName(), 1, 1024, base, 0xFF000000, this::onNameChanged).startUpright();
         } else if (!nameBox.text().equals(currentName())) {
             // Another editor, Reset or a paste changed the item behind the box.
             nameBox.load(currentName());
