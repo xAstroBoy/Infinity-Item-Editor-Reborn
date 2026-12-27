@@ -191,8 +191,9 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
                 if (layout == null) continue;
                 // The delete slot ends level with the buttons below it.
                 int[] at = slot == destroyItemSlot ? new int[]{171, 112} : infinityitemeditor$vanillaInventory(index);
-                x = at == null ? -2000 : layout.inventoryX(at[0]);
-                y = at == null ? -2000 : layout.inventoryY(at[1]);
+                int[] gear = slot != destroyItemSlot && (index >= 5 && index < 9 || index == 45) ? layout.gearSlot(index) : null;
+                x = gear != null ? gear[0] : at == null ? -2000 : layout.inventoryX(at[0]);
+                y = gear != null ? gear[1] : at == null ? -2000 : layout.inventoryY(at[1]);
             } else if (slot.container instanceof Inventory) {
                 x = layout != null ? layout.hotbarX(index) : 9 + index * 18;
                 y = layout != null ? layout.hotbarY() : 112;

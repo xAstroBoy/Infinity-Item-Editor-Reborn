@@ -185,7 +185,7 @@ public final class CreativeWindow {
             Rect doll = layout.doll();
             skin.doll(doll);
             McCompat.entityFollowsMouse(g, left + doll.x(), top + doll.y(), left + doll.right(), top + doll.bottom(),
-                    20, 0.0625F, mouseX, mouseY, player);
+                    layout.dollScale(), 0.0625F, mouseX, mouseY, player);
         } else if (selected.canScroll()) {
             Rect thumb = layout.thumb(scroll);
             skin.scrollbar(layout.scrollbar, thumb, thumb.contains(mx, my), canScroll, scrolling);

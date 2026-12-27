@@ -5,9 +5,14 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.StringJoiner;
 
-/** Ready-made mobs on spawn eggs: mounts with gear and stats, giants, tiny ones and stacks. */
+import static infinityitemeditor.tabs.MobKit.*;
+
+/**
+ * The Custom Mobs tab, ready-made mobs on spawn eggs: the first set is here, the rest in MobCreatures and MobFighters.
+ * They keep within what the TotalFreedom server allows: scale up to 4, cubes up to size 8, no owners, and none of
+ * the mobs it blocks (ender dragon, ghast, slime, giant, bat).
+ */
 final class MobPresets {
     private MobPresets() {
     }
@@ -18,63 +23,24 @@ final class MobPresets {
      * @param lore   what's special about it
      * @param nbt    entity data, without id, name and braces
      */
-    record Mob(String egg, String entity, String name, String color, int shadow, String lore, String nbt) {
-        String components() {
-            String text = "{text:\"" + name + "\",color:\"" + color + "\",italic:0b,shadow_color:" + (0xFF000000 | shadow) + "}";
-            return "{\"minecraft:custom_name\":" + text
-                    + ",\"minecraft:lore\":[{text:\"" + lore + "\",color:\"gray\",italic:0b}]"
-                    + ",\"minecraft:entity_data\":{id:\"minecraft:" + entity + "\",CustomName:" + text + ",PersistenceRequired:1b," + nbt + "}}";
-        }
-    }
-
     private static Mob mob(String entity, String name, String color, int shadow, String lore, String... nbt) {
-        return new Mob(entity + "_spawn_egg", entity, name, color, shadow, lore, String.join(",", nbt));
-    }
-
-    /** Pairs of an attribute and its base value. */
-    private static String stats(Object... pairs) {
-        StringJoiner out = new StringJoiner(",", "attributes:[", "]");
-        for (int i = 0; i < pairs.length; i += 2) {
-            out.add("{id:\"minecraft:" + pairs[i] + "\",base:" + ((Number) pairs[i + 1]).doubleValue() + "d}");
-        }
-        return out.toString();
+        String text = "{text:\"" + name + "\",color:\"" + color + "\",italic:0b,shadow_color:" + (0xFF000000 | shadow) + "}";
+        return new Mob(entity, name, text, null, lore, String.join(",", nbt));
     }
 
     private static String health(int health) {
         return "Health:" + health + ".0f";
     }
 
-    /** Pairs of a slot and an item. Nothing of it drops. */
-    private static String gear(String... pairs) {
-        StringJoiner items = new StringJoiner(",", "equipment:{", "}"), chances = new StringJoiner(",", "drop_chances:{", "}");
-        for (int i = 0; i < pairs.length; i += 2) {
-            items.add(pairs[i] + ":" + pairs[i + 1]);
-            chances.add(pairs[i] + ":0.0f");
-        }
-        return items + "," + chances;
-    }
-
-    private static String item(String id, String... components) {
-        return "{id:\"minecraft:" + id + "\",count:1" + (components.length == 0 ? "" : ",components:{" + String.join(",", components) + "}") + "}";
-    }
-
-    private static String dyed(String id, int rgb, String... more) {
-        List<String> all = new ArrayList<>(List.of("\"minecraft:dyed_color\":" + rgb));
-        all.addAll(List.of(more));
-        return item(id, all.toArray(String[]::new));
-    }
-
-    private static String enchanted(Object... pairs) {
-        StringJoiner out = new StringJoiner(",", "\"minecraft:enchantments\":{", "}");
-        for (int i = 0; i < pairs.length; i += 2) out.add("\"minecraft:" + pairs[i] + "\":" + pairs[i + 1]);
-        return out.toString();
-    }
-
-    private static final String GLINT = "\"minecraft:enchantment_glint_override\":1b";
-    private static final String SADDLE = item("saddle");
-
     static List<Mob> all() {
         List<Mob> out = new ArrayList<>();
+        basics(out);
+        MobCreatures.add(out);
+        MobFighters.add(out);
+        return out;
+    }
+
+    private static void basics(List<Mob> out) {
         // Mounts, tame and saddled.
         out.add(mob("horse", "Reindeer", "red", 0x55FF55, "Fast, jumps high, freezes water under it",
                 "Tame:1b,Variant:771", health(200),
@@ -158,13 +124,16 @@ final class MobPresets {
         out.add(mob("polar_bear", "Bear Rider", "#B3E5FC", 0x01579B, "A stray archer on a polar bear", health(100),
                 stats("max_health", 100, "movement_speed", 0.35),
                 "Passengers:[{id:\"minecraft:stray\",PersistenceRequired:1b,equipment:{mainhand:{id:\"minecraft:bow\",count:1}}}]"));
-        return out;
     }
 
     static void add(CreativeModeTab.ItemDisplayParameters params, SafeOutput out) {
-        for (Mob mob : all()) {
+        accept(all(), params, out);
+    }
+
+    static void accept(List<Mob> mobs, CreativeModeTab.ItemDisplayParameters params, SafeOutput out) {
+        for (Mob mob : mobs) {
             ItemStack egg = TabContents.preset(params, mob.egg(), mob.components());
-            if (egg.isEmpty()) infinityitemeditor.InfinityItemEditor.LOGGER.warn("Mob preset {} is invalid", mob.name());
+            if (egg.isEmpty()) infinityitemeditor.InfinityItemEditor.LOGGER.warn("Mob preset {} is invalid", mob.plainName());
             else out.accept(egg);
         }
     }

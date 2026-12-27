@@ -70,7 +70,10 @@ public final class ModTabs {
         }
         if (on(config -> config.voidTabEnabled)) {
             register("void", "itemGroup.infinityitemeditor.void", () -> new ItemStack(Items.ENDER_EYE), true,
-                    (params, out) -> infinityitemeditor.collection.VoidItems.items().forEach(out::accept));
+                    (params, out) -> {
+                        MobShops.add(params, out);
+                        infinityitemeditor.collection.VoidItems.items().forEach(out::accept);
+                    });
         }
         if (on(config -> config.updateTabsEnabled)) {
             register("aquatic", "itemGroup.aquatic", () -> new ItemStack(Items.TRIDENT), false, TabContents::aquatic);

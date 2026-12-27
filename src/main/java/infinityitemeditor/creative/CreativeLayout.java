@@ -129,9 +129,35 @@ public final class CreativeLayout {
         return new Rect(right ? panel.right() : 0, down ? panel.bottom() + 2 : panel.y - 12, SIDE, 10);
     }
 
-    /** With the fewest rows, the armor on the survival inventory tab needs the room of the title. */
+    /**
+     * With few rows, the armor on the survival inventory tab needs the room of the title. With one row more
+     * than the fewest that room would not be enough for the tall arrangement either, so the title stays.
+     */
     public boolean hasHeader(boolean inventory) {
-        return !inventory || rows > MIN_ROWS;
+        return !inventory || rows > MIN_ROWS + 2 || rows == MIN_ROWS + 1;
+    }
+
+    /** The room above the main slots of the survival inventory tab, as wide as they are. */
+    private Rect inventoryRoom() {
+        int top = hasHeader(true) ? grid.y : header.y;
+        return new Rect(grid.x, top, grid.w, hotbar.y - 58 - GAP - top);
+    }
+
+    /** Whether the four armor slots fit under each other there. */
+    private boolean tallInventory() {
+        return inventoryRoom().h >= 4 * SLOT;
+    }
+
+    /**
+     * Where the item of an armor or offhand slot goes on the survival inventory tab, by its number in the
+     * player's own menu: the armor down the left side of the player from top to bottom, the offhand at the
+     * bottom right, all in line with the slots below. Null when they only fit in the game's own arrangement.
+     */
+    public int[] gearSlot(int menuSlot) {
+        if (!tallInventory()) return null;
+        Rect room = inventoryRoom();
+        if (menuSlot == 45) return new int[]{room.right() - SLOT + 1, room.bottom() - SLOT + 1};
+        return new int[]{room.x + 1, room.y + 1 + (menuSlot - 5) * (room.h - SLOT) / 3};
     }
 
     /** Left edge of the item in a grid slot (the frame is one unit bigger all around). */
@@ -190,6 +216,13 @@ public final class CreativeLayout {
 
     /** The box the player is drawn in, on the survival inventory tab. */
     public Rect doll() {
-        return new Rect(inventoryX(73), inventoryY(6), 32, 43);
+        if (!tallInventory()) return new Rect(inventoryX(73), inventoryY(6), 32, 43);
+        Rect room = inventoryRoom();
+        return new Rect(room.x + SLOT + GAP, room.y, room.w - 2 * (SLOT + GAP), room.h);
+    }
+
+    /** How big the player is drawn in that box, in the game's proportions (20 in a box 43 high). */
+    public int dollScale() {
+        return doll().h * 3 / 7 + 2;
     }
 }

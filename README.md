@@ -31,6 +31,7 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
   - saved items
   - copy and paste SNBT or `/give` commands
 - **Creative tabs:** nearby blocks, loaded block entities, saved items, hidden items, presets, and the old "Update Aquatic" and "Village & Pillage" tabs. Armor trims, banners and fireworks have tabs too, off by default (the editor's own screens do the same).
+- **Custom Mobs tab:** over 200 ready-made mobs on spawn eggs: fighters and bosses in full gear, mounts, pets, stacks, and memes wearing heads. The Void tab starts with 21 villager and trader shops that sell their own silly items.
 - **Creative inventory** (Minecraft 26.3, off by default). Turn it on under **Creative inventory** in the mod settings, in Minecraft's look (resource packs apply) or the editor's:
   - every tab at once, without pages: Minecraft's where they always are, the editor's and other mods' at the sides
   - a taller item grid and a search field on every tab
