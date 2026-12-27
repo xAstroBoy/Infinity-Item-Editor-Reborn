@@ -60,6 +60,7 @@ public class SettingsScreen extends ParentScreen {
             Row.flag("containerTooltipPreview", "Container contents in tooltips", "Shulker boxes and other containers show their items when hovered."),
             Row.flag("shulkerColorInPreview", "Shulker color in previews", "The contents preview takes the shulker box's color."),
             Row.flag("styledTooltips", "Styled tooltips", "Tooltips use the editor style's colors."),
+            Row.flag("fitTooltips", "Fit long tooltips on screen", "Tall tooltips go in columns. Enchantment descriptions then show with Shift, and equal sign sides once."),
             Row.flag("anyItemInArmorSlots", "Any item in armor slots", "Lets any item go in the armor slots in creative."),
             Row.section("Text"),
             Row.flag("chatRevealObfuscated", "Reveal scrambled (&k) text", "Shows obfuscated text plainly everywhere: chat, tab list, name tags, titles, items, signs. Also on the reveal key (I)."),

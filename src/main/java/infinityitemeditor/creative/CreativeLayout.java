@@ -12,7 +12,7 @@ public final class CreativeLayout {
     public static final int HEADER = 16;
     public static final int GAP = 4;
     public static final int BUTTON_H = 18;
-    public static final int CAPTION = 10;
+    public static final int CAPTION = 9;
     public static final int COLS = 9;
     public static final int MIN_ROWS = 6;
     public static final int MAX_ROWS = 9;
@@ -22,7 +22,7 @@ public final class CreativeLayout {
     public static final int CONTENT_W = COLS * SLOT + 6 + 12;
     /** Room kept free around the window. */
     public static final int MARGIN = 4;
-    public static final int EDIT = 0, SAVE = 1, UNDO = 2, LOCK = 3;
+    public static final int EDIT = 0, SAVE = 1, UNDO = 2, LOCK = 3, INVENTORY = 4;
 
     /** How many rows of grid slots the open creative inventory has; the game's own is 5. */
     public static int activeRows = 5;
@@ -62,6 +62,8 @@ public final class CreativeLayout {
     public final Rect scrollbar;
     public final Rect hotbar;
     public final Rect[] buttons;
+    /** The delete slot's frame, in the same place on every tab. */
+    public final Rect delete;
     /** One per tab, in sidebar coordinates before scrolling. */
     public final Rect[] tabs;
     /** One per group, or null when the group has no caption. */
@@ -76,20 +78,23 @@ public final class CreativeLayout {
         int sideW = tabCols * TAB;
         width = PAD + sideW + 6 + CONTENT_W + PAD;
         height = PAD + HEADER + rows * SLOT + GAP + SLOT + GAP + BUTTON_H + PAD;
-        sidebar = new Rect(PAD, PAD, sideW, height - 2 * PAD);
+        sidebar = new Rect(PAD, PAD, sideW, height - 2 * PAD - BUTTON_H - GAP);
         int cx = PAD + sideW + 6;
         header = new Rect(cx, PAD, CONTENT_W, HEADER - 2);
         grid = new Rect(cx, PAD + HEADER, COLS * SLOT, rows * SLOT);
         scrollbar = new Rect(cx + COLS * SLOT + 6, grid.y, 12, grid.h);
         hotbar = new Rect(cx, grid.bottom() + GAP, COLS * SLOT, SLOT);
-        // Edit and Save with their names, then Undo and Lock as square icons at the right end.
+        delete = new Rect(cx + CONTENT_W - SLOT, hotbar.y, SLOT, SLOT);
+        // Edit and Save with their names, then Undo and Lock as square icons at the right end;
+        // the survival inventory's button is under the tabs.
         int by = hotbar.bottom() + GAP;
         int wide = (CONTENT_W - 2 * BUTTON_H - 3 * 3) / 2;
         buttons = new Rect[]{
                 new Rect(cx, by, wide, BUTTON_H),
                 new Rect(cx + wide + 3, by, wide, BUTTON_H),
                 new Rect(cx + CONTENT_W - 2 * BUTTON_H - 3, by, BUTTON_H, BUTTON_H),
-                new Rect(cx + CONTENT_W - BUTTON_H, by, BUTTON_H, BUTTON_H)};
+                new Rect(cx + CONTENT_W - BUTTON_H, by, BUTTON_H, BUTTON_H),
+                new Rect(PAD, by, sideW, BUTTON_H)};
         int count = 0;
         for (int g : groups) count += g;
         tabs = new Rect[count];
@@ -137,7 +142,7 @@ public final class CreativeLayout {
         if (rows < MIN_ROWS || widthFor(MIN_TAB_COLS) > screenW - 2 * MARGIN) {
             return new CreativeLayout(false, MIN_ROWS, MIN_TAB_COLS, groups);
         }
-        int sideH = fixed + rows * SLOT - 2 * PAD;
+        int sideH = fixed + rows * SLOT - 2 * PAD - BUTTON_H - GAP;
         int cols = MIN_TAB_COLS;
         // The fewest columns that show every tab; fewer when the screen is narrow (the list then scrolls).
         while (cols < MAX_TAB_COLS && tabsHeight(groups, cols) > sideH && widthFor(cols + 1) <= screenW - 2 * MARGIN) cols++;

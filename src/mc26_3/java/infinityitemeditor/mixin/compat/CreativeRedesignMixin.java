@@ -69,6 +69,8 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
     @Unique private @Nullable CreativeModeTab infinityitemeditor$backTab;
     @Unique private String infinityitemeditor$backSearch = "";
     @Unique private int infinityitemeditor$backRow;
+    /** The tab the Inventory button goes back to. */
+    @Unique private @Nullable CreativeModeTab infinityitemeditor$tabBefore;
     /** What was on the cursor before a click that may delete it. */
     @Unique private ItemStack infinityitemeditor$carriedBefore = ItemStack.EMPTY;
 
@@ -287,6 +289,11 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
         CreativeModeTab tab = window.tabAt(x, y);
         int button = window.buttonAt(x, y);
         boolean search = !searchBox.isVisible() && window.search(font, selectedTab).contains(x, y);
+        if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY && window.layout.delete.contains(x, y)) {
+            infinityitemeditor$pressDelete(event);
+            cir.setReturnValue(true);
+            return;
+        }
         if (tab == null && button < 0 && !search) return;
         minecraft.getSoundManager().play(McCompat.uiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
         if (tab != null) {
@@ -307,6 +314,19 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
         if (!LoaderPlatform.selectCreativeTab(this, tab)) selectTab(tab);
     }
 
+    /** The delete slot beside the hotbar: deletes the item on the cursor, or with Shift the inventory. Both can be undone. */
+    @Unique
+    private void infinityitemeditor$pressDelete(MouseButtonEvent event) {
+        ItemStack carried = this.menu.getCarried();
+        if (!carried.isEmpty()) {
+            DeletedItems.begin();
+            DeletedItems.record(carried, -1);
+            this.menu.setCarried(ItemStack.EMPTY);
+        } else if (event.hasShiftDown()) {
+            infinityitemeditor$clearInventory();
+        }
+    }
+
     @Unique
     private void infinityitemeditor$press(int button) {
         ItemStack carried = this.menu.getCarried();
@@ -318,6 +338,16 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
                 minecraft.gui.setScreen(editor);
             }
             case CreativeLayout.SAVE -> ModTabs.toggleSaved(carried.isEmpty() ? minecraft.player.getMainHandItem() : carried);
+            case CreativeLayout.INVENTORY -> {
+                // Opens the survival inventory; again goes back to the tab before it.
+                CreativeModeTab inventory = infinityitemeditor$window.inventoryTab;
+                if (selectedTab == inventory) {
+                    infinityitemeditor$pick(infinityitemeditor$tabBefore != null ? infinityitemeditor$tabBefore : CreativeModeTabs.getDefaultTab());
+                } else if (inventory != null) {
+                    infinityitemeditor$tabBefore = selectedTab;
+                    infinityitemeditor$pick(inventory);
+                }
+            }
             case CreativeLayout.UNDO -> DeletedItems.undo();
             case CreativeLayout.LOCK -> SlotLocks.lockMode = !SlotLocks.lockMode;
             default -> {

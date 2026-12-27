@@ -57,6 +57,18 @@ public abstract class CreativeModeInventoryScreenMixin {
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$keySearch(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        // Delete over one of your own slots deletes its item, also while the search field has the
+        // keyboard. (Without a search field ClientEvents does it.)
+        if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DELETE && searchBox != null && searchBox.isVisible()
+                && !infinityitemeditor.compat.LoaderPlatform.isModLoaded("inventorytrash")) {
+            var own = infinityitemeditor.compat.McCompat.hoveredSlot((CreativeModeInventoryScreen) (Object) this);
+            int index = infinityitemeditor.creative.SlotLocks.inventorySlot(own);
+            if (index >= 0 && own.hasItem()) {
+                infinityitemeditor.creative.DeletedItems.delete(index, event.hasShiftDown());
+                cir.setReturnValue(true);
+                return;
+            }
+        }
         if (!ModTabs.isSearchable(selectedTab)) return;
         // Delete over an item in the Saved Items tab takes it out of the collection.
         if (selectedTab == ModTabs.saved() && event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DELETE) {

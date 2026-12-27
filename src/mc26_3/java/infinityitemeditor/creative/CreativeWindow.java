@@ -32,12 +32,15 @@ public final class CreativeWindow {
     /** The tabs in the order shown: the game's, the editor's, then other mods'. */
     public final List<CreativeModeTab> tabs;
     private final int[] groups;
+    /** The survival inventory: it has its own button instead of a place among the tabs. */
+    public final @Nullable CreativeModeTab inventoryTab;
     public int tabScroll;
 
     private static final String[] GROUP_NAMES = {"gui.creative.group.game", "gui.creative.group.editor", "gui.creative.group.mods"};
 
-    private CreativeWindow(CreativeLayout layout, List<CreativeModeTab> tabs, int[] groups) {
+    private CreativeWindow(CreativeLayout layout, List<CreativeModeTab> tabs, int[] groups, @Nullable CreativeModeTab inventoryTab) {
         this.layout = layout;
+        this.inventoryTab = inventoryTab;
         this.tabs = tabs;
         this.groups = groups;
     }
@@ -45,12 +48,17 @@ public final class CreativeWindow {
     /** The window for a screen of this size, or null when it is too small for it. */
     public static @Nullable CreativeWindow create(int screenW, int screenH) {
         List<List<CreativeModeTab>> byGroup = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        CreativeModeTab inventoryTab = null;
         for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
+            if (tab.getType() == CreativeModeTab.Type.INVENTORY) {
+                inventoryTab = tab;
+                continue;
+            }
             Identifier id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
             String namespace = id == null ? "" : id.getNamespace();
             byGroup.get(namespace.equals("minecraft") ? 0 : namespace.equals(InfinityItemEditor.MODID) ? 1 : 2).add(tab);
         }
-        // The game's tabs: search first, then the item tabs, then saved hotbars and the survival inventory.
+        // The game's tabs: search first, then the item tabs, then saved hotbars.
         byGroup.get(0).sort(java.util.Comparator.comparingInt(tab -> switch (tab.getType()) {
             case SEARCH -> 0;
             case CATEGORY -> 1;
@@ -64,7 +72,7 @@ public final class CreativeWindow {
             groups[g] = byGroup.get(g).size();
         }
         CreativeLayout layout = CreativeLayout.compute(screenW, screenH, groups);
-        return layout.fits ? new CreativeWindow(layout, tabs, groups) : null;
+        return layout.fits ? new CreativeWindow(layout, tabs, groups, inventoryTab) : null;
     }
 
     private Rect tabRect(int index) {
@@ -157,6 +165,13 @@ public final class CreativeWindow {
         }
 
         boolean inventory = selected.getType() == CreativeModeTab.Type.INVENTORY;
+        // The survival inventory has a delete slot of its own, in the same place.
+        boolean deleteHovered = !inventory && layout.delete.contains(mx, my);
+        if (!inventory) {
+            Rect d = layout.delete;
+            skin.slot(font, d.x() + 1, d.y() + 1, true);
+            if (deleteHovered) g.fill(left + d.x() + 1, top + d.y() + 1, left + d.right() - 1, top + d.bottom() - 1, 0x80FFFFFF);
+        }
         if (inventory && player != null) {
             Rect doll = layout.doll();
             skin.doll(doll);
@@ -174,8 +189,10 @@ public final class CreativeWindow {
         button(g, font, skin, left, top, CreativeLayout.SAVE, hoveredButton, true, false, new ItemStack(Items.BOOKSHELF), "gui.creative.save");
         button(g, font, skin, left, top, CreativeLayout.UNDO, hoveredButton, !deleted.isEmpty(), false, deleted, null);
         button(g, font, skin, left, top, CreativeLayout.LOCK, hoveredButton, true, SlotLocks.lockMode, ItemStack.EMPTY, null);
+        button(g, font, skin, left, top, CreativeLayout.INVENTORY, hoveredButton, inventoryTab != null, inventory, new ItemStack(Items.CHEST), "gui.creative.inventory");
         Rect undo = layout.buttons[CreativeLayout.UNDO];
         if (deleted.isEmpty()) skin.hint(font, Component.literal("↶"), undo.x() + 6, undo.y() + 5);
+        else g.text(font, "↶", left + undo.x() + 10, top + undo.y() + 9, 0xFFFFFFFF);
         Rect lock = layout.buttons[CreativeLayout.LOCK];
         SlotLocks.drawLock(g, left + lock.x() + 6, top + lock.y() + 5);
 
@@ -183,7 +200,11 @@ public final class CreativeWindow {
         if (hoveredTab != null) {
             GuiUtil.tooltip(g, hoveredTab.getDisplayName(), mouseX, mouseY);
         } else if (hoveredButton >= 0) {
-            GuiUtil.tooltip(g, buttonTip(hoveredButton, deleted, carried), mouseX, mouseY);
+            GuiUtil.tooltip(g, buttonTip(hoveredButton, deleted, carried, inventory), mouseX, mouseY);
+        } else if (deleteHovered) {
+            GuiUtil.tooltip(g, List.of(Component.translatable("gui.creative.delete.tip"),
+                    Component.translatable("gui.creative.delete.key").withStyle(net.minecraft.ChatFormatting.GRAY),
+                    Component.translatable("gui.creative.delete.all").withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
         } else if (searchHovered && !searchBox.isVisible()) {
             GuiUtil.tooltip(g, Component.translatable("gui.creative.search.tip"), mouseX, mouseY);
         }
@@ -200,13 +221,20 @@ public final class CreativeWindow {
         }
         Component text = Component.translatable(label);
         int contentW = 16 + 3 + font.width(text);
+        if (contentW > r.w() - 4) {
+            // A narrow tab list: the icon alone, its name in the tooltip.
+            g.item(icon, left + r.x() + (r.w() - 16) / 2, top + r.y() + 1);
+            return;
+        }
         int x = left + r.x() + (r.w() - contentW) / 2;
         g.item(icon, x, top + r.y() + 1);
         g.text(font, text, x + 19, top + r.y() + 5, skin.buttonTextColor(isHovered, active, selected));
     }
 
-    private static List<Component> buttonTip(int button, ItemStack deleted, ItemStack carried) {
+    private static List<Component> buttonTip(int button, ItemStack deleted, ItemStack carried, boolean inventory) {
         return switch (button) {
+            case CreativeLayout.INVENTORY -> List.of(
+                    Component.translatable(inventory ? "gui.creative.inventory.back" : "gui.creative.inventory.tip"));
             case CreativeLayout.EDIT -> List.of(
                     Component.translatable(carried.isEmpty() ? "gui.creative.edit.hand" : "gui.creative.edit.cursor"),
                     Component.translatable("gui.creative.edit.key", ClientEvents.editorKeyName()).withStyle(net.minecraft.ChatFormatting.GRAY));

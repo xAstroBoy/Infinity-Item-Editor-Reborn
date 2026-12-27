@@ -127,6 +127,8 @@ public class Config {
     public boolean potionHitLog = true;
     /** Tooltips use the editor style's colors when a non-vanilla style is active. */
     public boolean styledTooltips = true;
+    /** Long tooltips are shortened, and laid out in columns when they are taller than the screen. */
+    public boolean fitTooltips = true;
     /** Capes from infinityitemeditor-data/players/&lt;uuid&gt;.json (the original's PlayerLayer, revived). */
     public boolean playerCapesEnabled = true;
 
