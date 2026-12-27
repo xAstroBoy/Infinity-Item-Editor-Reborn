@@ -51,6 +51,7 @@ public final class CreativeWindow {
         Set<Rect> taken = new HashSet<>();
         CreativeLayout any = CreativeLayout.compute(screenW, screenH, 0);
         for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
+            if (!tab.shouldDisplay()) continue;
             if (tab.getType() == CreativeModeTab.Type.HOTBAR && Config.get().hideSavedHotbarsTab) continue;
             Identifier id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
             String namespace = id == null ? "" : id.getNamespace();

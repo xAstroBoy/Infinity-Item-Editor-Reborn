@@ -20,4 +20,14 @@ public abstract class CreativeModeTabMixin {
         if (ModTabs.isOff(tab)) cir.setReturnValue(false);
         else if (ModTabs.isDynamic(tab)) cir.setReturnValue(true);
     }
+
+    /**
+     * NeoForge lays out the tab pages from the tabs that have items, and only afterwards drops the ones
+     * that are not displayed, so a hidden tab would still take its place and leave a gap. A tab whose
+     * setting is off has no items. (require = 0: nothing happens if the game has no such method.)
+     */
+    @Inject(method = "hasAnyItems", at = @At("HEAD"), cancellable = true, require = 0)
+    private void infinityitemeditor$noItemsWhileOff(CallbackInfoReturnable<Boolean> cir) {
+        if (ModTabs.isOff((CreativeModeTab) (Object) this)) cir.setReturnValue(false);
+    }
 }
