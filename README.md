@@ -19,7 +19,7 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
 - **Spawn eggs and entities:** a mob picker, name, flags, health, max health, scale, effects, equipment, variants and full entity data.
 - **Armor stand editor:** pose and equipment.
 - **Sign editor:** signs open big, with colors, gradients, rainbow and undo while you type. Colors are sent as `&` codes. Fonts and long gradients don't fit in those, so in creative mode the sign is broken and placed again with the exact text. "Get as item" gives you the sign to place elsewhere.
-- **Chat fonts** (Chat Style, the `Aa` button in chat): fonts made of special letters, such as runes, that everyone sees. Also the game's own fonts and those of mods and resource packs, which show for players who have this mod and the font; others see normal letters.
+- **Fonts** for item names, lore and signs, and for chat messages, nicknames and tags (Chat Style, the `Aa` button in chat): fonts made of special letters, such as runes, that everyone sees. Also the game's own fonts and those of mods and resource packs. In chat, those show for players who have this mod and the font; others see normal letters.
 - **Bind Command** (with [TFM Admin Panel](https://github.com/xAstroBoy/TFM-Admin-Panel) installed): make an item run commands, or prefill them in chat, when you hit or use it.
 - **Books, lore, tooltip flags and styles, containers, block state, block entity data, can-place-on and can-break.**
 - **Tools:**

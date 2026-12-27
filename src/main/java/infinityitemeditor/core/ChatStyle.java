@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import infinityitemeditor.InfinityItemEditor;
 import infinityitemeditor.compat.LoaderPlatform;
 import infinityitemeditor.config.Config;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -223,9 +224,12 @@ public final class ChatStyle {
         return inCodes(command, command);
     }
 
-    /** A nickname or tag command in the chosen format. */
-    public static String formatted(String command) {
-        return oldCodes() ? inCodes(command, command) : command;
+    /** A nickname or tag command in the chosen format, with one of the game's fonts on the name or tag. */
+    public static String formatted(String command, String value, @Nullable Identifier font) {
+        String full = command + value;
+        if (oldCodes()) full = inCodes(full, full, MAX_MESSAGE - (font == null ? 0 : GameFonts.LENGTH));
+        // Its color has to arrive as it is, so it's put on last.
+        return font == null ? full : command + GameFonts.mark(full.substring(command.length()), font);
     }
 
     /** Letters left for a message. */

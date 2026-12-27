@@ -154,15 +154,73 @@ public enum ChatFont {
         return apply(text, s -> s, false, null);
     }
 
+    /** The same for text with styles: every letter keeps its own. */
+    public StyledText apply(StyledText text) {
+        StyledText out = new StyledText();
+        int at = 0;
+        // Told by all of it, as a line like "qoq" could be either.
+        boolean flipped = isFlipped(text.string()), turn = flipped != (this == FLIPPED);
+        Map<Integer, Integer> map = flipped ? UPRIGHT : PLAIN;
+        for (StyledText line : text.lines()) {
+            if (at > 0) out.append(text.sub(at - 1, at));
+            at += line.length() + 1;
+            List<StyledText> letters = new ArrayList<>();
+            for (int i = 0; i < line.length(); ) {
+                int c = line.codePointAt(i);
+                letters.add(StyledText.of(Character.toString(convert(map.getOrDefault(c, c))), line.styleAt(i)));
+                i += Character.charCount(c);
+            }
+            (turn ? letters.reversed() : letters).forEach(out::append);
+        }
+        return out;
+    }
+
+    /** One letter as it's typed. */
+    public int type(int letter) {
+        return convert(letter);
+    }
+
+    /** The font of the text at a place, for what's typed there next. */
+    public static ChatFont at(String text, int pos) {
+        ChatFont after = of(word(text, pos, 1));
+        boolean lineStart = pos == 0 || text.charAt(pos - 1) == '\n';
+        // Upside down text goes on at its left end.
+        if (after == FLIPPED || lineStart && pos < text.length() && text.charAt(pos) != '\n') return after;
+        return of(word(text, pos, -1));
+    }
+
+    /** The nearest word before or after a place. */
+    private static String word(String text, int pos, int dir) {
+        int from = pos;
+        while (dir < 0 ? from > 0 && Character.isWhitespace(text.charAt(from - 1)) : from < text.length() && text.charAt(from) == ' ') from += dir;
+        int to = from;
+        while (dir < 0 ? to > 0 && !Character.isWhitespace(text.charAt(to - 1)) : to < text.length() && !Character.isWhitespace(text.charAt(to))) to += dir;
+        return text.substring(Math.min(from, to), Math.max(from, to));
+    }
+
+    /** The font all of a word is in. */
+    private static ChatFont of(String word) {
+        for (ChatFont font : values()) {
+            Map<Integer, Integer> map = font == FLIPPED ? UPRIGHT : PLAIN;
+            if (font != NORMAL && word.codePoints().anyMatch(c -> map.getOrDefault(c, c) != c)
+                    && word.codePoints().allMatch(c -> font.convert(map.getOrDefault(c, c)) == c)) return font;
+        }
+        return NORMAL;
+    }
+
     private String change(String text, UnaryOperator<String> effect, boolean turn) {
         text = convert(effect.apply(plain(text)));
         return turn ? new StringBuilder(text).reverse().toString() : text;
     }
 
+    /** Upside down text has normal letters in it too, so it's told by the others. Spanish has ¿ and ¡ upright. */
+    private static boolean isFlipped(String text) {
+        return text.codePoints().anyMatch(c -> c > '~' && Character.isLetter(c) && UPRIGHT.containsKey(c) && !PLAIN.containsKey(c));
+    }
+
     /** Back to normal letters. */
     private static String plain(String text) {
-        // Upside down text has normal letters in it too, so it's told by the others.
-        boolean flipped = text.codePoints().anyMatch(c -> c > '~' && UPRIGHT.containsKey(c) && !PLAIN.containsKey(c));
+        boolean flipped = isFlipped(text);
         Map<Integer, Integer> map = flipped ? UPRIGHT : PLAIN;
         StringBuilder out = new StringBuilder();
         text.codePoints().forEach(c -> out.appendCodePoint(map.getOrDefault(c, c)));

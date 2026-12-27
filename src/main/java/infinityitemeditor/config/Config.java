@@ -110,6 +110,8 @@ public class Config {
     public java.util.List<String> favoriteColors = new java.util.ArrayList<>();
     /** The game's or a mod's font for typed chat messages, which only players with this mod see. Empty for none. */
     public String chatGameFont = "";
+    /** The same for the nickname and the tag. */
+    public String nickGameFont = "", tagGameFont = "";
     /** Color codes and a preview of the message on the chat screen. */
     public boolean chatColorBar = true;
     /** Sends styled messages as {@code &} codes instead of tags, for servers that only read those. */

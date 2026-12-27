@@ -11,6 +11,7 @@
 		"EditBoxAccessor",
 		"ChatPrefixMixin",
 		"ChatFontMixin",
+		"TabListFontMixin",
 		"LivingEntityRendererAccessor",
 		"LivingEntityRendererMixin",
 		"LocalPlayerSignMixin",

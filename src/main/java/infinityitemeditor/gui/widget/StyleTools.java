@@ -2,6 +2,7 @@ package infinityitemeditor.gui.widget;
 
 import infinityitemeditor.compat.CompatWidget;
 import infinityitemeditor.config.Config;
+import infinityitemeditor.core.ChatFont;
 import infinityitemeditor.core.GameFonts;
 import infinityitemeditor.core.Gradient;
 import infinityitemeditor.core.MiniText;
@@ -326,19 +327,23 @@ public final class StyleTools {
         screen.add(new StyledButton(x, y, w, h, label, input -> screen.popup(fonts(), x, y + h)) {
             @Override
             protected void extractButton(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-                selected = target.currentFont() != null;
+                selected = target.currentFont() != null || target.currentLetters() != ChatFont.NORMAL;
                 super.extractButton(g, mouseX, mouseY, partialTick);
             }
         }).tooltip(Component.translatable("gui.style.font.tooltip"));
     }
 
-    /** The game's fonts, then those of resource packs and mods, each with a sample. */
+    /** The normal font, special letters that everyone sees, then the game's fonts and those of resource packs and mods. */
     private List<ContextMenu.Option> fonts() {
         List<ContextMenu.Option> options = new ArrayList<>();
-        for (Identifier id : GameFonts.all()) {
-            int own = id.getNamespace().equals("minecraft") ? GameFonts.OWN.indexOf(id.getPath()) : -1;
-            Component name = own >= 0 ? GameFonts.title(id) : Component.literal(id.toString());
-            options.add(ContextMenu.Option.of(Component.empty().append(name).append("  ").append(GameFonts.in("abc", id)), () -> target.font(own == 0 ? null : id)));
+        for (ChatFont letters : ChatFont.values()) {
+            String sample = letters == ChatFont.NORMAL ? "" : "  " + letters.sample("abc");
+            options.add(ContextMenu.Option.of(Component.literal(letters.title + sample), () -> target.letters(letters)));
+        }
+        for (Identifier id : GameFonts.withLetters(GuiUtil.font())) {
+            boolean own = id.getNamespace().equals("minecraft") && GameFonts.OWN.contains(id.getPath());
+            Component name = own ? GameFonts.title(id) : Component.literal(id.toString());
+            options.add(ContextMenu.Option.of(Component.empty().append(name).append("  ").append(GameFonts.in("abc", id)), () -> target.font(id)));
         }
         return options;
     }

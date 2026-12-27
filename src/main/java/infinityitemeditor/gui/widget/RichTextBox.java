@@ -2,6 +2,7 @@ package infinityitemeditor.gui.widget;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import infinityitemeditor.compat.CompatWidget;
+import infinityitemeditor.core.ChatFont;
 import infinityitemeditor.core.Gradient;
 import infinityitemeditor.core.MiniText;
 import infinityitemeditor.core.StyledText;
@@ -29,6 +30,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 
 /**
  * A text box that shows colors and formatting as they'll look, instead of codes. Typed or pasted {@code &}
@@ -111,6 +113,7 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
         cursor = anchor = Math.min(cursor, value.length());
         gradientGoesOn = pickGoesOn = false;
         typing = null;
+        letters = null;
         openColors.clear();
         undo.clear();
         redo.clear();
@@ -294,7 +297,10 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
         gradientGoesOn = pickGoesOn = false;
         if (!select) anchor = cursor;
         // A style picked before anything is typed stays when the empty box is clicked.
-        if (!text.isEmpty()) typing = null;
+        if (!text.isEmpty()) {
+            typing = null;
+            letters = null;
+        }
         openColors.clear();
         lastTyped = 0;
         showCursor();
@@ -314,6 +320,9 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
                 fits.append(String.valueOf(c), added.styleAt(i));
             }
         }
+        // Not half of a letter that takes two places.
+        int last = fits.length() - 1;
+        if (last >= 0 && Character.isHighSurrogate(fits.charAt(last))) fits.replace(last, last + 1, new StyledText());
         int at = from();
         text.replace(at, to(), fits);
         cursor = anchor = at + fits.length();
@@ -339,6 +348,7 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
         cursor = state.cursor();
         anchor = state.anchor();
         typing = null;
+        letters = null;
         openColors.clear();
         lastTyped = 0;
         changed();
@@ -514,17 +524,20 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
 
     @Override
     public void clear() {
-        restyleAll(s -> plain);
+        letters(selectionOr(new Row(0, text.length())), ChatFont.NORMAL, s -> plain);
     }
 
     @Override
     public void strip(Part part) {
+        if (part == Part.FONT) {
+            letters(selectionOr(new Row(0, text.length())), ChatFont.NORMAL, s -> s.withFont(null));
+            return;
+        }
         restyleAll(switch (part) {
             case COLORS -> s -> s.withColor((TextColor) null);
             case FORMATS -> s -> s.withBold(null).withItalic(plain.equals(Style.EMPTY) ? null : false).withUnderlined(null)
                     .withStrikethrough(null).withObfuscated(null);
-            case SHADOW -> RichTextBox::withDefaultShadow;
-            case FONT -> s -> s.withFont(null);
+            default -> RichTextBox::withDefaultShadow;
         });
     }
 
@@ -536,8 +549,71 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
     @Override
     public void font(@Nullable Identifier font) {
         FontDescription wanted = font == null ? null : new FontDescription.Resource(font);
-        restyleName(s -> s.withFont(wanted));
+        // Most of the game's fonts only have normal letters.
+        letters(selectionOr(buttonRange()), ChatFont.NORMAL, s -> s.withFont(wanted));
     }
+
+    @Override
+    public void letters(ChatFont font) {
+        letters(selectionOr(buttonRange()), font, s -> s.withFont(null));
+    }
+
+    @Override
+    public ChatFont currentLetters() {
+        return letters != null ? letters : ChatFont.at(text.string(), from());
+    }
+
+    /** The kind of letters typed next, or null to go by those around the cursor. */
+    private @Nullable ChatFont letters;
+
+    /** Text before and after its letters were changed, from a place to an end. */
+    private record Tried(StyledText before, int from, int to, StyledText after, int end) {
+    }
+
+    private @Nullable Tried tried;
+
+    private @Nullable Row selectionOr(@Nullable Row other) {
+        return hasSelection() ? new Row(from(), to()) : other;
+    }
+
+    /** Changes the letters and style of a part in one step, or of what's typed next without one. */
+    private void letters(@Nullable Row range, ChatFont font, UnaryOperator<Style> change) {
+        Style next = change.apply(typingStyle());
+        if (range == null || range.start() == range.end()) {
+            letters = font;
+            typing = next;
+            return;
+        }
+        StyledText source = text;
+        int start = range.start(), end = range.end();
+        // Trying one font after another starts from the text as it was, as some have no capitals.
+        if (tried != null && tried.from() == start && tried.end() == end && tried.after().equals(text)) {
+            source = tried.before();
+            end = tried.to();
+        }
+        StyledText part = font.apply(source.sub(start, end));
+        part.restyle(0, part.length(), change);
+        StyledText all = source.copy();
+        all.replace(start, end, part);
+        if (all.length() > maxLength && all.length() > text.length()) return;
+        boolean selected = hasSelection();
+        remember();
+        int newEnd = start + part.length();
+        tried = new Tried(source.copy(), start, end, all.copy(), newEnd);
+        // The cursor stays if only the style changes.
+        if (!all.string().equals(text.string())) {
+            // Upside down text goes on at its left end.
+            cursor = !selected && font == ChatFont.FLIPPED ? start : newEnd;
+            anchor = selected ? start : cursor;
+        }
+        text = all;
+        letters = selected ? null : font;
+        typing = selected ? null : next;
+        changed();
+    }
+
+    /** A color code or tag that isn't finished, which needs its letters as they are. */
+    private static final Pattern OPEN_CODE = Pattern.compile("(?:[&§](?:#[0-9a-fA-F]{0,5})?|<(?:[/#!A-Za-z][^<>\\n]*)?)$");
 
     @Override
     public @Nullable Identifier currentFont() {
@@ -612,9 +688,18 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
         if (!goesOn) remember();
         Style style = typingStyle();
         if (rainbow) style = style.withColor(rainbowAt(from()));
-        insert(StyledText.of(Character.toString(cp), style));
+        ChatFont font = currentLetters();
+        boolean code = "&§<".indexOf(cp) >= 0 || OPEN_CODE.matcher(text.string().substring(0, from())).find();
+        int at = from();
+        insert(StyledText.of(Character.toString(code ? cp : font.type(cp)), style));
         typing = style;
+        letters = font;
         lastTyped = now;
+        if (font == ChatFont.FLIPPED && !code) {
+            if (cursor > at) cursor = anchor = before(cursor);
+            showCursor();
+            return true;
+        }
         if (cp == '>') readTag(style);
         else readCode(style);
         return true;

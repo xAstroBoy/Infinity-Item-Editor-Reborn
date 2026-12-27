@@ -1,5 +1,6 @@
 package infinityitemeditor.gui.widget;
 
+import infinityitemeditor.core.ChatFont;
 import infinityitemeditor.core.Gradient;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.TextColor;
@@ -49,6 +50,15 @@ public interface StyleTarget {
     /** The font at the cursor, or null for the normal one. */
     default @Nullable Identifier currentFont() {
         return null;
+    }
+
+    /** Letters that look like another font, in the normal font. */
+    default void letters(ChatFont font) {
+    }
+
+    /** The kind of letters at the cursor. */
+    default ChatFont currentLetters() {
+        return ChatFont.NORMAL;
     }
 
     /** If letters can have a shadow in a color of their own. Chat can't. */

@@ -30,7 +30,7 @@ public final class GameFonts {
     /** A letter without width or looks. One with a font's color starts the font, one without ends it. */
     private static final char MARK = '\u200C';
     /** What a font takes of a message's room. */
-    private static final int LENGTH = "&#RRGGBB".length() + 1 + "&r".length() + 1;
+    static final int LENGTH = "&#RRGGBB".length() + 1 + "&r".length() + 1;
 
     private static Map<Integer, Identifier> known = Map.of();
     private static long knownAt;
@@ -73,7 +73,11 @@ public final class GameFonts {
 
     /** The font for typed chat messages, or null. */
     public static @Nullable Identifier chat() {
-        String id = Config.get().chatGameFont;
+        return parse(Config.get().chatGameFont);
+    }
+
+    /** A font as it's kept in the config, or null for none. */
+    public static @Nullable Identifier parse(@Nullable String id) {
         return id == null || id.isEmpty() ? null : Identifier.tryParse(id);
     }
 
@@ -95,7 +99,11 @@ public final class GameFonts {
         return font == null || message.length() + LENGTH > ChatStyle.MAX_MESSAGE ? message : mark(message, font);
     }
 
-    static String mark(String message, Identifier font) {
+    /** What a font counts for where only visible letters do. */
+    public static final int MARKS = 2;
+
+    /** Text with a font on it. */
+    public static String mark(String message, Identifier font) {
         return "&" + MiniText.hex(color(font)) + MARK + "&r" + message + MARK;
     }
 

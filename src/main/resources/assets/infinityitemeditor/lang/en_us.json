@@ -506,7 +506,7 @@
   "gui.style.clear.shadow": "Only the shadow color",
   "gui.style.clear.font": "Only the font",
   "gui.style.font": "Font",
-  "gui.style.font.tooltip": "The game's fonts, and those of your resource packs and mods.\nOther players only see the ones they have too.",
+  "gui.style.font.tooltip": "Special letters that everyone sees, then the fonts of the game, resource packs and mods.\nOther players see those only if they have them too.",
   "gui.style.font.default": "Normal",
   "gui.style.font.uniform": "Thin (Unicode)",
   "gui.style.font.alt": "Enchanting table",
