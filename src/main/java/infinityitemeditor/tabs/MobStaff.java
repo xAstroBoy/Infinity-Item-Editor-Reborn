@@ -17,6 +17,7 @@ final class MobStaff {
     static void add(List<Mob> out) {
         founders(out);
         team(out);
+        moreTeam(out);
         machines(out);
     }
 
@@ -29,7 +30,7 @@ final class MobStaff {
     }
 
     private static void founders(List<Mob> out) {
-        out.add(staff("wither_skeleton", "markbyron", "markbyron, the Owner.", "#FFD740,#D50000,#FFD740", "Fresh out of a fighting game. FINISH THEM. With paperwork.",
+        out.add(staff("wither_skeleton", "markbyron", "markbyron, the Original Founder", "#FFD740,#D50000,#FFD740", "Founded TotalFreedom. Everything since then is technically markbyron's fault.",
                 hp(1024, "scale", 1.4, "attack_damage", 30, "knockback_resistance", 1), effects("fire_resistance", 0),
                 look("markbyron", item("netherite_sword", enchanted("sharpness", 5, "fire_aspect", 2)), lives(3, "gold_block", true), plate("netherite", "silence", "gold"))));
         out.add(staff("husk", "Madgeek1450", "Madgeek1450's Boot", "#FF6D00,#FFEB3B", "Co-Founder and master-ass-kicker. This is the kicking part.",
@@ -49,6 +50,8 @@ final class MobStaff {
                 "HasVisualFire:1b", hp(666), effects("fire_resistance", 0), look("ERR_666", item("redstone_torch", enchanted("fire_aspect", 2)), item("comparator"), cloth(0xB71C1C, 0x212121, 0x000000))));
         out.add(staff("skeleton", "rptt", "rptt", "#B0BEC5,#FFFFFF", "Vwls wr rmvd n th lst pdt",
                 hp(250), look("rptt", item("bow", enchanted("power", 4)), item("paper"), cloth(0x607D8B, 0x455A64, 0x263238))));
+        out.add(staff("zombie", "aokod", "A-OK'd by aokod", "#00E676,#FFFFFF", "Reviewed, approved, merged. Now it's chasing you.",
+                hp(300), look("aokod", item("lime_dye", enchanted("sharpness", 5)), item("writable_book"), cloth(0x00E676, 0x37474F, 0x212121))));
     }
 
     private static void team(List<Mob> out) {
@@ -92,6 +95,51 @@ final class MobStaff {
                 hp(404, "movement_speed", 0.25), look("000x8007045D", item("music_disc_13", enchanted("sharpness", 5)), item("redstone"), cloth(0x1565C0, 0x1565C0, 0xBDBDBD))));
         out.add(staff("zombie", "xAstroBoy1", "xAstroBoy1, Now With a GUI", "#FF80AB,#7C4DFF,#40C4FF", "Read your sign chat. Added a button for it.",
                 hp(500, "gravity", 0.03, "safe_fall_distance", 300, "movement_speed", 0.4), look("xAstroBoy1", item("debug_stick", enchanted("knockback", 3)), item("spyglass"), plate("iron", "flow", "amethyst"))));
+    }
+
+    /** Everyone else who shows up with a rank in the chat. */
+    private static void moreTeam(List<Mob> out) {
+        out.add(staff("drowned", "shroomp", "Shroomp Cocktail", "#FF7043,#FFAB91,#FFFFFF", "Many amazing features are on their way (idk)",
+                hp(500, "movement_speed", 0.4), look("shroomp", item("trident", enchanted("sharpness", 5)), item("red_mushroom"), cloth(0xFF7043, 0xFFAB91, 0xFF7043))));
+        out.add(staff("zombie", "hultschin", "hultschin, Beta 1.8 Compatible", "#90A4AE,#FFFFFF,#1E88E5", "You can still join on 1.7.2. This one hits you in every version.",
+                hp(518), look("hultschin", item("wooden_sword", enchanted("sharpness", 5, "knockback", 2)), item("clock"), cloth(0x1565C0, 0x455A64, 0x212121))));
+        out.add(staff("wither_skeleton", "ItsZekrom", "It's Zekrom!", "#212121,#29B6F6,#FFFFFF", "/doom is ready. Reason: bad codes. Jail >:(",
+                hp(500, "scale", 1.2), effects("glowing", 0), look("ItsZekrom", item("trident", enchanted("channeling", 1, "sharpness", 5)), item("lightning_rod"), plate("netherite", "bolt", "diamond"))));
+        out.add(staff("vindicator", "Schweemo", "Schweemo vs. the Trapdoor", "#5D4037,#D7A86E", "Whoever made dark oak trapdoors look like chocolate is fired",
+                hp(400), look("Schweemo", item("dark_oak_trapdoor", enchanted("sharpness", 5)), item("cookie"))));
+        out.add(staff("zombie", "carljohnson12", "carljohnson12's Sack of Coal", "#212121,#D50000,#FFFFFF", "Did Santa visit you? Carl did. A real coin flip is 51/49.",
+                hp(351), look("carljohnson12", item("coal", enchanted("sharpness", 5, "knockback", 2)), item("bundle"), cloth(0xD50000, 0xFFFFFF, 0x212121))));
+        out.add(staff("husk", "lv_", "lv_ (Level Pending)", "#FFFFFF,#BDBDBD,#7C4DFF", "Relearning TFM. Then fixing the guide. Then restarting the game.",
+                hp(350), look("lv_", item("brick", enchanted("sharpness", 5)), item("writable_book"), cloth(0xEEEEEE, 0xBDBDBD, 0x7C4DFF))));
+        out.add(staff("drowned", "ryunok1", "Ryunoki's Hot Tub", "#4DD0E1,#F48FB1", "Next door to the library. No splashing the books.",
+                hp(300), effects("fire_resistance", 0), look("ryunok1", item("water_bucket", enchanted("knockback", 3)), item("book"), cloth(0x4DD0E1, 0xF48FB1, 0xFFFFFF))));
+        out.add(staff("zombie", "HrOmance", "HrOmance at 3% Battery", "#FF80AB,#D50000", "14 - 3 = 134. Sent from a phone, so be nice.",
+                hp(134, "movement_speed", 0.45), look("HrOmance", item("poppy", enchanted("sharpness", 5)), item("redstone"), cloth(0xFF80AB, 0xD50000, 0x212121))));
+        out.add(staff("skeleton", "SansIsHere22Ua", "Sansa Claus", "#D50000,#FFFFFF,#D50000", "Took over the End portal. The casino is next.",
+                hp(322), look("SansIsHere22Ua", item("bow", enchanted("power", 5, "punch", 2)), item("ender_eye"), cloth(0xD50000, 0xD50000, 0x212121))));
+        out.add(staff("zombie", "D0minooz", "The D0minooz Effect", "#00FFFF,#FFFFFF,#13CFEB", "Gets .01 faster with every left-click. Has been clicking for a while.",
+                hp(200, "movement_speed", 0.6, "step_height", 2), look("D0minooz", item("iron_sword", enchanted("sharpness", 4)), item("feather"), cloth(0x13CFEB, 0xFFFFFF, 0x00FFFF))));
+        out.add(staff("zombie", "Corrupt_0x1", "Corrupt_0x1 (Name Only)", "#AA00FF,#212121,#00E676", "Would never admin abuse q-q  Have a cookie.",
+                hp(301), look("Corrupt_0x1", item("cookie", enchanted("sharpness", 5)), item("cake"), cloth(0x4A148C, 0x212121, 0x00E676))));
+        out.add(staff("husk", "Nikola_Anamates", "Nikola, Learning the Ropes", "#A1887F,#FFE082", "This is the rope. Prefers it in 1.8.8.",
+                hp(188), look("Nikola_Anamates", item("lead", enchanted("knockback", 2, "sharpness", 4)), item("knowledge_book"), cloth(0xA1887F, 0x5D4037, 0xFFE082))));
+        out.add(staff("zombie", "RoboEx", "RoboEx, Mostly Redstone", "#FF1744,#B0BEC5", "Built the mountain. Wired the mountain. Don't touch the doors.",
+                hp(300, "knockback_resistance", 1), look("RoboEx", item("redstone_torch", enchanted("sharpness", 5)), item("repeater"), plate("iron", "wayfinder", "redstone"))));
+        out.add(staff("husk", "Rhymix", "Rhymix With a Side of Fries", "#FFD740,#D50000", "Kill it as often as you like, it comes back Rhymix stronger. Not the mole.",
+                hp(300), look("Rhymix", item("golden_shovel", enchanted("sharpness", 5)), lives(5, "baked_potato", true), cloth(0xD50000, 0xFFD740, 0xD50000))));
+
+        // Only seen under these nicknames, so they get no head that could be someone else's.
+        out.add(mob("skeleton", null, "Isaac, Practising the Violin", "#8D6E63,#FFCC80", "It came with a bow. There was a misunderstanding.",
+                hp(300), gear("mainhand", item("bow", enchanted("power", 4)), "offhand", item("note_block"), "head", dyed("leather_helmet", 0x5D4037))).note(TF));
+        out.add(mob("zombie", null, "limey, Freshly Squeezed", "#C6FF00,#76FF03", "Already banned you once today lmao",
+                hp(300, "movement_speed", 0.4), gear("mainhand", item("lime_candle", enchanted("sharpness", 5)), "offhand", item("slime_ball"), "head", dyed("leather_helmet", 0x76FF03),
+                        "chest", dyed("leather_chestplate", 0xC6FF00), "legs", dyed("leather_leggings", 0x76FF03), "feet", dyed("leather_boots", 0xC6FF00))).note(TF));
+        out.add(mob("evoker", null, "Joker, Exec of Cards", "#7C4DFF,#00E676", "If it lags the server, get rid of it. You looked laggy.",
+                hp(400), effects("glowing", 0)).note(TF));
+        out.add(mob("vindicator", null, "Celebrimbor, Lord of the /ring", "#FFD740,#B0BEC5,#FFD740", "Forged the Rings of Power. The vanish update takes 2 more months.",
+                hp(500), gear("mainhand", item("mace", enchanted("density", 3)), "offhand", item("gold_nugget", GLINT))).note(TF));
+        out.add(mob("allay", null, "khyvie, Pinged for Help", "#40C4FF,#FFFFFF", "Someone typed @khyvie help. This is the help.",
+                hp(100, "scale", 1.6), effects("glowing", 0)).note(TF));
     }
 
     /** The plugin has a personality too. */
