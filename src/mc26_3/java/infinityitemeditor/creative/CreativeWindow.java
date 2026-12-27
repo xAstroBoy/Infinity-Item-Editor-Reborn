@@ -5,8 +5,6 @@ import infinityitemeditor.InfinityItemEditor;
 import infinityitemeditor.compat.McCompat;
 import infinityitemeditor.creative.CreativeLayout.Rect;
 import infinityitemeditor.gui.GuiUtil;
-import infinityitemeditor.gui.style.Style;
-import infinityitemeditor.gui.style.StyleManager;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -113,9 +111,9 @@ public final class CreativeWindow {
     public void draw(GuiGraphicsExtractor g, Font font, int left, int top, int mouseX, int mouseY, CreativeModeTab selected,
                      List<Slot> slots, @Nullable Slot destroySlot, EditBox searchBox, float scroll, boolean canScroll, boolean scrolling,
                      ItemStack carried, @Nullable LocalPlayer player) {
-        Style style = StyleManager.get();
+        CreativeSkin skin = new CreativeSkin(g, left, top);
         double mx = mouseX - left, my = mouseY - top;
-        style.panel(g, left, top, layout.width, layout.height);
+        skin.panel(layout.width, layout.height);
 
         // Tabs
         Rect side = layout.sidebar;
@@ -123,7 +121,7 @@ public final class CreativeWindow {
         for (int group = 0; group < groups.length; group++) {
             Rect caption = layout.captions[group];
             if (caption != null) {
-                g.text(font, Component.translatable(GROUP_NAMES[group]), left + side.x() + 1, top + side.y() + caption.y() + 1 - tabScroll, style.mutedColor());
+                skin.label(font, Component.translatable(GROUP_NAMES[group]), side.x() + 1, side.y() + caption.y() + 1 - tabScroll, true);
             }
         }
         CreativeModeTab hoveredTab = tabAt(mx, my);
@@ -131,59 +129,53 @@ public final class CreativeWindow {
             Rect r = tabRect(i);
             if (r.bottom() <= side.y() || r.y() >= side.bottom()) continue;
             CreativeModeTab tab = tabs.get(i);
-            style.button(g, left + r.x(), top + r.y(), r.w(), r.h(), tab == hoveredTab, true, tab == selected);
+            skin.tab(r, tab == hoveredTab, tab == selected);
             g.item(tab.getIconItem(), left + r.x() + 2, top + r.y() + 2);
         }
         g.disableScissor();
         if (layout.maxTabScroll > 0) {
             int barH = Math.max(10, side.h() * side.h() / (side.h() + layout.maxTabScroll));
-            int barY = top + side.y() + (side.h() - barH) * tabScroll / layout.maxTabScroll;
-            g.fill(left + side.right() + 1, barY, left + side.right() + 3, barY + barH, style.accentColor());
+            skin.tabScrollMark(side.right() + 1, side.y() + (side.h() - barH) * tabScroll / layout.maxTabScroll, barH);
         }
 
         // Title and search field
         int titleW = font.width(selected.getDisplayName());
         Rect search = layout.search(titleW);
         if (layout.titleFits(titleW)) {
-            g.text(font, selected.getDisplayName(), left + layout.header.x(), top + layout.header.y() + 3, style.textColor());
+            skin.label(font, selected.getDisplayName(), layout.header.x(), layout.header.y() + 3, false);
         }
         boolean searchHovered = search.contains(mx, my);
-        g.fill(left + search.x(), top + search.y(), left + search.right(), top + search.bottom(), 0xC0000000);
-        g.outline(left + search.x(), top + search.y(), search.w(), search.h(),
-                searchBox.isVisible() || searchHovered ? style.accentColor() : style.mutedColor());
+        skin.field(search, searchBox.isVisible() || searchHovered);
         if (!searchBox.isVisible()) {
-            g.text(font, Component.translatable("gui.creative.search"), left + search.x() + 3, top + search.y() + 3, style.mutedColor());
+            skin.hint(font, Component.translatable("gui.creative.search"), search.x() + 3, search.y() + 3);
         }
 
         // Slot frames
         for (Slot slot : slots) {
             if (slot.x < -1000 || !slot.isActive()) continue;
-            style.slot(g, left + slot.x - 1, top + slot.y - 1, CreativeLayout.SLOT, false);
-            if (slot == destroySlot) g.text(font, "✕", left + slot.x + 5, top + slot.y + 4, style.errorColor());
+            skin.slot(font, slot.x, slot.y, slot == destroySlot);
         }
 
         boolean inventory = selected.getType() == CreativeModeTab.Type.INVENTORY;
         if (inventory && player != null) {
             Rect doll = layout.doll();
-            g.fill(left + doll.x(), top + doll.y(), left + doll.right(), top + doll.bottom(), 0xFF000000);
+            skin.doll(doll);
             McCompat.entityFollowsMouse(g, left + doll.x(), top + doll.y(), left + doll.right(), top + doll.bottom(),
                     20, 0.0625F, mouseX, mouseY, player);
         } else if (selected.canScroll()) {
-            Rect bar = layout.scrollbar;
-            g.fill(left + bar.x(), top + bar.y(), left + bar.right(), top + bar.bottom(), 0x60000000);
             Rect thumb = layout.thumb(scroll);
-            style.button(g, left + thumb.x(), top + thumb.y(), thumb.w(), thumb.h(), scrolling || thumb.contains(mx, my), canScroll, scrolling);
+            skin.scrollbar(layout.scrollbar, thumb, thumb.contains(mx, my), canScroll, scrolling);
         }
 
         // Buttons
         ItemStack deleted = DeletedItems.last();
         int hoveredButton = buttonAt(mx, my);
-        button(g, font, style, left, top, CreativeLayout.EDIT, hoveredButton, true, false, new ItemStack(Items.ANVIL), "gui.creative.edit");
-        button(g, font, style, left, top, CreativeLayout.SAVE, hoveredButton, true, false, new ItemStack(Items.BOOKSHELF), "gui.creative.save");
-        button(g, font, style, left, top, CreativeLayout.UNDO, hoveredButton, !deleted.isEmpty(), false, deleted, null);
-        button(g, font, style, left, top, CreativeLayout.LOCK, hoveredButton, true, SlotLocks.lockMode, ItemStack.EMPTY, null);
+        button(g, font, skin, left, top, CreativeLayout.EDIT, hoveredButton, true, false, new ItemStack(Items.ANVIL), "gui.creative.edit");
+        button(g, font, skin, left, top, CreativeLayout.SAVE, hoveredButton, true, false, new ItemStack(Items.BOOKSHELF), "gui.creative.save");
+        button(g, font, skin, left, top, CreativeLayout.UNDO, hoveredButton, !deleted.isEmpty(), false, deleted, null);
+        button(g, font, skin, left, top, CreativeLayout.LOCK, hoveredButton, true, SlotLocks.lockMode, ItemStack.EMPTY, null);
         Rect undo = layout.buttons[CreativeLayout.UNDO];
-        if (deleted.isEmpty()) g.text(font, "↶", left + undo.x() + 6, top + undo.y() + 5, style.mutedColor());
+        if (deleted.isEmpty()) skin.hint(font, Component.literal("↶"), undo.x() + 6, undo.y() + 5);
         Rect lock = layout.buttons[CreativeLayout.LOCK];
         SlotLocks.drawLock(g, left + lock.x() + 6, top + lock.y() + 5);
 
@@ -197,11 +189,11 @@ public final class CreativeWindow {
         }
     }
 
-    private void button(GuiGraphicsExtractor g, Font font, Style style, int left, int top, int index, int hovered, boolean active,
+    private void button(GuiGraphicsExtractor g, Font font, CreativeSkin skin, int left, int top, int index, int hovered, boolean active,
                         boolean selected, ItemStack icon, @Nullable String label) {
         Rect r = layout.buttons[index];
         boolean isHovered = hovered == index;
-        style.button(g, left + r.x(), top + r.y(), r.w(), r.h(), isHovered, active, selected);
+        skin.button(r, isHovered, active, selected);
         if (label == null) {
             if (!icon.isEmpty()) g.item(icon, left + r.x() + 1, top + r.y() + 1);
             return;
@@ -210,7 +202,7 @@ public final class CreativeWindow {
         int contentW = 16 + 3 + font.width(text);
         int x = left + r.x() + (r.w() - contentW) / 2;
         g.item(icon, x, top + r.y() + 1);
-        g.text(font, text, x + 19, top + r.y() + 5, style.buttonTextColor(isHovered, active, selected));
+        g.text(font, text, x + 19, top + r.y() + 5, skin.buttonTextColor(isHovered, active, selected));
     }
 
     private static List<Component> buttonTip(int button, ItemStack deleted, ItemStack carried) {

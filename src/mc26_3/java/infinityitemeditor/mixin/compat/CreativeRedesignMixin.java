@@ -99,7 +99,7 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
         } else {
             SlotLocks.lockMode = false;
         }
-        boolean wanted = Config.get().creativeRedesign && CreativeLayout.builtRows == CreativeLayout.MAX_ROWS
+        boolean wanted = Config.get().creativeLook.compact() && CreativeLayout.builtRows == CreativeLayout.MAX_ROWS
                 && minecraft.player != null && minecraft.player.hasInfiniteMaterials();
         infinityitemeditor$window = wanted ? CreativeWindow.create(width, height) : null;
         CreativeWindow window = infinityitemeditor$window;

@@ -31,7 +31,7 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
   - saved items
   - copy and paste SNBT or `/give` commands
 - **Creative tabs:** nearby blocks, loaded block entities, saved items, hidden items, presets, armor trims, and the old "Update Aquatic" and "Village & Pillage" tabs.
-- **Creative inventory** (Minecraft 26.3; can be turned off in the settings):
+- **Creative inventory** (Minecraft 26.3). In the settings you choose between Minecraft's look (resource packs apply), the editor's look, and the game's original menu:
   - every tab on one page as an icon, grouped into Minecraft, Editor and Mods
   - a taller item grid and a search field on every tab
   - **Edit** and **Save** buttons for the item on the cursor or in your hand, and **U** over any item to edit it; you come back to the same tab, search and row

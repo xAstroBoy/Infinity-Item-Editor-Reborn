@@ -2,6 +2,7 @@ package infinityitemeditor.gui.screen;
 
 import infinityitemeditor.ClientEvents;
 import infinityitemeditor.config.Config;
+import infinityitemeditor.creative.CreativeLook;
 import infinityitemeditor.gui.ParentScreen;
 import infinityitemeditor.gui.style.StyleManager;
 import infinityitemeditor.gui.widget.ScrollList;
@@ -75,7 +76,7 @@ public class SettingsScreen extends ParentScreen {
             Row.flag("serverGuard", "Server guard", "Keeps you under anti-cheat limits: caps your speed and throttles what the editor sends."),
             Row.number("serverGuardMaxSpeed", "Server guard speed cap (blocks/s)", "Your horizontal speed cap on multiplayer.", 10, 95, 5),
             Row.section("Creative tabs (apply when the creative inventory is reopened)"),
-            Row.flag("creativeRedesign", "Editor's creative inventory", "Every tab on one page, a taller grid, and Edit, Save, Undo and Lock buttons. Off: the game's own screen."),
+            Row.flag("creativeLook", "Creative inventory", "Compact (every tab on one page) in Minecraft's look or the editor's, or the game's original menu."),
             Row.flag("headTabsEnabled", "Head collection tabs", "The minecraft-heads.com head tabs (needs your API key below)."),
             Row.flag("nearbyBlocksTabEnabled", "Nearby Blocks tab", "Every block around you, with its data."),
             Row.number("nearbyBlocksTabRadius", "Nearby Blocks radius", "How far the Nearby Blocks tab looks.", 1, 128, 4),
@@ -171,6 +172,9 @@ public class SettingsScreen extends ParentScreen {
                         ? Component.translatable("gui.toggle.on").withStyle(ChatFormatting.GREEN)
                         : Component.translatable("gui.toggle.off").withStyle(ChatFormatting.RED);
             }
+            if (f.getType() == CreativeLook.class) {
+                return Component.translatable(Config.get().creativeLook.translationKey()).withStyle(ChatFormatting.AQUA);
+            }
             double v = f.getType() == int.class ? f.getInt(Config.get()) : f.getDouble(Config.get());
             return Component.literal("< " + (v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(v)) + " >").withStyle(ChatFormatting.AQUA);
         } catch (IllegalAccessException e) {
@@ -191,6 +195,9 @@ public class SettingsScreen extends ParentScreen {
                     f.setBoolean(Config.get(), !f.getBoolean(Config.get()));
                     if (row.field().startsWith("barrierShow")) ClientEvents.redrawBlocks(minecraft);
                 }
+            } else if (f.getType() == CreativeLook.class) {
+                CreativeLook[] looks = CreativeLook.values();
+                Config.get().creativeLook = looks[Math.floorMod(Config.get().creativeLook.ordinal() + direction, looks.length)];
             } else if (f.getType() == int.class) {
                 int v = (int) Math.max(row.min(), Math.min(row.max(), f.getInt(Config.get()) + direction * row.step()));
                 f.setInt(Config.get(), v);

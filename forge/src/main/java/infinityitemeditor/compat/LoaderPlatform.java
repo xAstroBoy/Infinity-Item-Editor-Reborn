@@ -188,6 +188,18 @@ public final class LoaderPlatform {
         });
     }
 
+    public static boolean isModLoaded(String id) {
+        return net.minecraftforge.fml.ModList.isLoaded(id);
+    }
+
+    /**
+     * Selects a tab of the creative inventory through the loader, when it keeps tabs on pages.
+     * Forge needs nothing: the screen selects it itself.
+     */
+    public static boolean selectCreativeTab(Screen screen, CreativeModeTab tab) {
+        return false;
+    }
+
     public static CreativeModeTab.Builder creativeTabBuilder() {
         return CreativeModeTab.builder();
     }

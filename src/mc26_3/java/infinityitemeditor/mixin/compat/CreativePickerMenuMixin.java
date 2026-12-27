@@ -29,7 +29,7 @@ public abstract class CreativePickerMenuMixin {
     /** The constructor makes 5 rows of grid slots: make as many as the tallest window shows. */
     @ModifyConstant(method = "<init>", constant = @Constant(intValue = 5))
     private int infinityitemeditor$slotRows(int rows) {
-        CreativeLayout.builtRows = Config.get().creativeRedesign ? CreativeLayout.MAX_ROWS : rows;
+        CreativeLayout.builtRows = Config.get().creativeLook.compact() ? CreativeLayout.MAX_ROWS : rows;
         return CreativeLayout.builtRows;
     }
 

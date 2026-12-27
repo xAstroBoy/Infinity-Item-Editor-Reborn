@@ -1,0 +1,170 @@
+package infinityitemeditor.creative;
+
+import infinityitemeditor.config.Config;
+import infinityitemeditor.creative.CreativeLayout.Rect;
+import infinityitemeditor.gui.style.Style;
+import infinityitemeditor.gui.style.StyleManager;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Draws the parts of the compact creative window (26.3), in the editor's style or as the game
+ * draws its own creative inventory. The game's look is cut from the game's textures, so resource
+ * packs change it too. Rects are relative to the window; left and top are its corner on screen.
+ */
+final class CreativeSkin {
+    private static final Identifier ITEMS = Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_items.png");
+    private static final Identifier INVENTORY = Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_inventory.png");
+    private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
+    private static final Identifier SCROLLER = Identifier.withDefaultNamespace("container/creative_inventory/scroller");
+    private static final Identifier SCROLLER_DISABLED = Identifier.withDefaultNamespace("container/creative_inventory/scroller_disabled");
+    private static final Identifier BUTTON = Identifier.withDefaultNamespace("widget/button");
+    private static final Identifier BUTTON_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/button_highlighted");
+    private static final Identifier BUTTON_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
+    private static final Identifier FIELD = Identifier.withDefaultNamespace("widget/text_field");
+    private static final Identifier FIELD_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/text_field_highlighted");
+    private static final String TAB = "container/creative_inventory/tab_";
+    private static final Identifier TAB_TOP = Identifier.withDefaultNamespace(TAB + "top_unselected_2");
+    private static final Identifier TAB_BOTTOM = Identifier.withDefaultNamespace(TAB + "bottom_unselected_2");
+    private static final Identifier TAB_TOP_SELECTED = Identifier.withDefaultNamespace(TAB + "top_selected_2");
+    private static final Identifier TAB_BOTTOM_SELECTED = Identifier.withDefaultNamespace(TAB + "bottom_selected_2");
+
+    /** The size of the game's picture in its texture, and the part of it that is border. */
+    private static final int PICTURE_W = 195, PICTURE_H = 136, EDGE = 5;
+
+    private final GuiGraphicsExtractor g;
+    private final Style style = StyleManager.get();
+    private final boolean minecraft = Config.get().creativeLook == CreativeLook.MINECRAFT;
+    private final int left, top;
+
+    CreativeSkin(GuiGraphicsExtractor g, int left, int top) {
+        this.g = g;
+        this.left = left;
+        this.top = top;
+    }
+
+    /** A part of one of the game's pictures, stretched to w x h. */
+    private void part(Identifier texture, int x, int y, int u, int v, int w, int h, int srcW, int srcH) {
+        g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, w, h, srcW, srcH, 256, 256);
+    }
+
+    void panel(int w, int h) {
+        if (!minecraft) {
+            style.panel(g, left, top, w, h);
+            return;
+        }
+        int e = EDGE, r = PICTURE_W - e, b = PICTURE_H - e;
+        int right = left + w - e, bottom = top + h - e, midW = w - 2 * e, midH = h - 2 * e;
+        part(ITEMS, left, top, 0, 0, e, e, e, e);
+        part(ITEMS, right, top, r, 0, e, e, e, e);
+        part(ITEMS, left, bottom, 0, b, e, e, e, e);
+        part(ITEMS, right, bottom, r, b, e, e, e, e);
+        // The edges and the middle, from a plain spot beside the title.
+        part(ITEMS, left + e, top, e, 0, midW, e, 8, e);
+        part(ITEMS, left + e, bottom, e, b, midW, e, 8, e);
+        part(ITEMS, left, top + e, 0, e, e, midH, e, 8);
+        part(ITEMS, right, top + e, r, e, e, midH, e, 8);
+        part(ITEMS, left + e, top + e, e, e, midW, midH, 8, 8);
+    }
+
+    /** Titles and captions: dark without a shadow on the game's light panel. */
+    void label(Font font, Component text, int x, int y, boolean muted) {
+        if (minecraft) g.text(font, text, left + x, top + y, 0xFF404040, false);
+        else g.text(font, text, left + x, top + y, muted ? style.mutedColor() : style.textColor());
+    }
+
+    void tab(Rect r, boolean hovered, boolean selected) {
+        int x = left + r.x(), y = top + r.y();
+        if (!minecraft) {
+            style.button(g, x, y, r.w(), r.h(), hovered, true, selected);
+            return;
+        }
+        // The rounded ends of the game's top and bottom tabs, put together to a whole one.
+        Identifier upper = selected ? TAB_TOP_SELECTED : TAB_TOP, lower = selected ? TAB_BOTTOM_SELECTED : TAB_BOTTOM;
+        int upperV = selected ? 0 : 2, lowerV = selected ? 22 : 18;
+        corner(upper, x, y, 0, upperV);
+        corner(upper, x + 10, y, 16, upperV);
+        corner(lower, x, y + 10, 0, lowerV);
+        corner(lower, x + 10, y + 10, 16, lowerV);
+        if (hovered && !selected) g.fill(x + 3, y + 3, x + r.w() - 3, y + r.h() - 3, 0x40FFFFFF);
+    }
+
+    private void corner(Identifier sprite, int x, int y, int u, int v) {
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 26, 32, u, v, x, y, 10, 10);
+    }
+
+    void tabScrollMark(int x, int y, int h) {
+        g.fill(left + x, top + y, left + x + 2, top + y + h, minecraft ? 0xFF555555 : style.accentColor());
+    }
+
+    void field(Rect r, boolean active) {
+        int x = left + r.x(), y = top + r.y();
+        if (minecraft) {
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, active ? FIELD_HIGHLIGHTED : FIELD, x, y, r.w(), r.h());
+        } else {
+            g.fill(x, y, x + r.w(), y + r.h(), 0xC0000000);
+            g.outline(x, y, r.w(), r.h(), active ? style.accentColor() : style.mutedColor());
+        }
+    }
+
+    /** A hint or an inactive sign, on a dark ground. */
+    void hint(Font font, Component text, int x, int y) {
+        g.text(font, text, left + x, top + y, minecraft ? 0xFFA0A0A0 : style.mutedColor());
+    }
+
+    /** A slot's frame; x and y are its item's corner. */
+    void slot(Font font, int x, int y, boolean delete) {
+        if (minecraft) {
+            if (delete) part(INVENTORY, left + x - 1, top + y - 1, 172, 111, 18, 18, 18, 18);
+            else g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, left + x - 1, top + y - 1, 18, 18);
+            return;
+        }
+        style.slot(g, left + x - 1, top + y - 1, CreativeLayout.SLOT, false);
+        if (delete) g.text(font, "✕", left + x + 5, top + y + 4, style.errorColor());
+    }
+
+    /** The box behind the player. */
+    void doll(Rect r) {
+        int x = left + r.x(), y = top + r.y(), right = left + r.right(), bottom = top + r.bottom();
+        if (minecraft) {
+            // The game's own box with its frame, one unit bigger all around.
+            part(INVENTORY, x - 1, y - 1, 72, 5, r.w() + 2, r.h() + 2, 34, 45);
+        } else {
+            g.fill(x, y, right, bottom, 0xFF000000);
+        }
+    }
+
+    void scrollbar(Rect bar, Rect thumb, boolean hovered, boolean canScroll, boolean scrolling) {
+        int x = left + bar.x(), y = top + bar.y();
+        if (!minecraft) {
+            g.fill(x, y, x + bar.w(), y + bar.h(), 0x60000000);
+            style.button(g, left + thumb.x(), top + thumb.y(), thumb.w(), thumb.h(), scrolling || hovered, canScroll, scrolling);
+            return;
+        }
+        // The groove in the game's picture is 14 wide, from 174,17 down to 128.
+        int w = bar.w() + 2, h = bar.h() + 2;
+        part(ITEMS, x - 1, y - 1, 174, 17, w, 2, 14, 2);
+        part(ITEMS, x - 1, y + 1, 174, 19, w, h - 3, 14, 8);
+        part(ITEMS, x - 1, y - 2 + h, 174, 128, w, 1, 14, 1);
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, canScroll ? SCROLLER : SCROLLER_DISABLED, left + thumb.x(), top + thumb.y(), 12, 15);
+    }
+
+    void button(Rect r, boolean hovered, boolean active, boolean selected) {
+        int x = left + r.x(), y = top + r.y();
+        if (!minecraft) {
+            style.button(g, x, y, r.w(), r.h(), hovered, active, selected);
+            return;
+        }
+        Identifier sprite = !active ? BUTTON_DISABLED : hovered ? BUTTON_HIGHLIGHTED : BUTTON;
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, r.w(), r.h());
+        // Switched on: a gold frame, as the padlocks are gold.
+        if (selected) g.outline(x, y, r.w(), r.h(), 0xFFFFC83D);
+    }
+
+    int buttonTextColor(boolean hovered, boolean active, boolean selected) {
+        return minecraft ? active ? 0xFFFFFFFF : 0xFFA0A0A0 : style.buttonTextColor(hovered, active, selected);
+    }
+}

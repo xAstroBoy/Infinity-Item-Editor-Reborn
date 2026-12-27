@@ -62,8 +62,8 @@ public class Config {
      */
     public boolean nearbyBlocksTabMultipleStacks = false;
 
-    /** The editor's creative inventory: every tab on one page, a taller grid, edit, save and undo buttons. */
-    public boolean creativeRedesign = true;
+    /** Which creative inventory opens: the compact one in either look, or the game's original. */
+    public infinityitemeditor.creative.CreativeLook creativeLook = infinityitemeditor.creative.CreativeLook.MINECRAFT;
     /** Player inventory slots (0-8 hotbar, 9-35 main, 36-39 armor, 40 offhand) whose items can't be moved or deleted. */
     public java.util.List<Integer> lockedSlots = new java.util.ArrayList<>();
 
@@ -201,6 +201,7 @@ public class Config {
         activeStyle = Math.max(0, activeStyle);
         if (favoriteColors == null) favoriteColors = new java.util.ArrayList<>();
         favoriteColors.removeIf(c -> c == null || !c.matches("#[0-9A-Fa-f]{6}"));
+        if (creativeLook == null) creativeLook = infinityitemeditor.creative.CreativeLook.MINECRAFT;
         if (lockedSlots == null) lockedSlots = new java.util.ArrayList<>();
         lockedSlots.removeIf(s -> s == null || s < 0 || s > 40);
         if (!(serverGuardMaxSpeed >= 10)) serverGuardMaxSpeed = 10;
