@@ -222,7 +222,7 @@ public final class StyleTools {
             int hovered = at(mouseX, mouseY);
             if (hovered >= 0) {
                 g.outline(getX() + CELL + (hovered - scroll) * CELL, getY() - 1, CELL + 1, 13, accent);
-                g.setTooltipForNextFrame(GuiUtil.font(), Component.literal("&" + colors().get(hovered)).append(Component.literal("\n")
+                GuiUtil.tooltip(g, Component.literal("&" + colors().get(hovered)).append(Component.literal("\n")
                         .append(Component.translatable("gui.style.favorite.remove")).withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
             } else if (overStar) {
                 g.setTooltipForNextFrame(GuiUtil.font(), now == null ? Component.translatable("gui.style.favorite.none")
@@ -497,7 +497,7 @@ public final class StyleTools {
                 g.fill(x, y, x + w - 1, y + rowH - 1, 0xFF000000 | TextColor.fromLegacyFormat(COLORS[i]).getValue());
                 if (!GuiUtil.inside(mouseX, mouseY, x, y, w, rowH)) continue;
                 g.outline(x - 1, y - 1, w + 1, rowH + 1, StyleManager.get().accentColor());
-                g.setTooltipForNextFrame(GuiUtil.font(), Component.literal(COLORS[i].name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')
+                GuiUtil.tooltip(g, Component.literal(COLORS[i].name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')
                         + "  &" + TextFormat.codeChar(COLORS[i])).append(Component.literal("\n").append(Component.translatable("gui.style.swatch.right"))
                         .withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
             }
@@ -552,7 +552,7 @@ public final class StyleTools {
                 g.fill(x - 2, getY() + 11, x + 3, getY() + 18, 0xFF000000 | STOPS.get(i).rgb());
             }
             if (isMouseOver(mouseX, mouseY) && !dragging) {
-                g.setTooltipForNextFrame(GuiUtil.font(), Component.translatable("gui.style.stops"), mouseX, mouseY);
+                GuiUtil.tooltip(g, Component.translatable("gui.style.stops"), mouseX, mouseY);
             }
         }
 

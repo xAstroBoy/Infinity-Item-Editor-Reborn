@@ -12,6 +12,7 @@
 		"ChatPrefixMixin",
 		"LivingEntityRendererAccessor",
 		"LivingEntityRendererMixin",
+		"LocalPlayerSignMixin",
 		"MultiPlayerGameModeMixin",
 		"AvatarRendererMixin",
 		"BarrierBlockMixin",

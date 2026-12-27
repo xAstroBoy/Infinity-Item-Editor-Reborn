@@ -9,6 +9,9 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class GuiUtil {
     private GuiUtil() {
     }
@@ -101,6 +104,17 @@ public final class GuiUtil {
         g.item(stack, 0, 0);
         if (decorations) g.itemDecorations(font(), stack, 0, 0);
         g.pose().popMatrix();
+    }
+
+    /** A tooltip with its line breaks, which the game's own shows as an "LF" box, and long lines wrapped. */
+    public static void tooltip(GuiGraphicsExtractor g, List<Component> lines, int mouseX, int mouseY) {
+        List<FormattedCharSequence> split = new ArrayList<>();
+        for (Component line : lines) split.addAll(font().split(line, 260));
+        g.setTooltipForNextFrame(font(), split, mouseX, mouseY);
+    }
+
+    public static void tooltip(GuiGraphicsExtractor g, Component text, int mouseX, int mouseY) {
+        tooltip(g, List.of(text), mouseX, mouseY);
     }
 
     /** The text cut to fit in width, with "..." added when cut. */

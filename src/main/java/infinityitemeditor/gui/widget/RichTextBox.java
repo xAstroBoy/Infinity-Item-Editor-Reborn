@@ -42,7 +42,7 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
     private static final int RAINBOW_LETTERS = 18;
     private static boolean rainbow;
 
-    private record Row(int start, int end) {
+    protected record Row(int start, int end) {
     }
 
     private record State(StyledText text, int cursor, int anchor) {
@@ -53,14 +53,14 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
     }
 
     private final List<OpenColor> openColors = new ArrayList<>();
-    private StyledText text;
+    protected StyledText text;
     private final int maxLines;
     private final int maxLength;
     /** What the game applies where the text has no style of its own, such as purple italics on lore. */
     private final Style base;
     private final int background;
     private final Runnable onChange;
-    private int cursor, anchor;
+    protected int cursor, anchor;
     /** The style for what's typed next, once changed without a selection. */
     private @Nullable Style typing;
     private int scroll;
@@ -120,7 +120,7 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
 
     // ---------------------------------------------------------------- layout
 
-    private float width(int i) {
+    protected float width(int i) {
         return Character.isLowSurrogate(text.charAt(i)) && i > 0 ? 0 : letterWidth(i);
     }
 
@@ -129,15 +129,25 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
     }
 
     /** Scrambled letters are shown plainly while editing. */
-    private Style shown(int i) {
+    protected Style shown(int i) {
         return text.styleAt(i).applyTo(base).withObfuscated(false);
     }
 
-    private List<Row> rows() {
+    /** Longer lines go on in the next row. */
+    protected float wrapWidth() {
+        return singleRow() ? Float.MAX_VALUE : width - 2 * PAD - 2;
+    }
+
+    /** Where a row starts from the left. */
+    protected float indent(Row row) {
+        return 0;
+    }
+
+    protected List<Row> rows() {
         if (laidOutFor == width) return rows;
         laidOutFor = width;
         rows = new ArrayList<>();
-        float room = singleRow() ? Float.MAX_VALUE : width - 2 * PAD - 2;
+        float room = wrapWidth();
         int start = 0, space = -1;
         float x = 0;
         for (int i = 0; i < text.length(); i++) {
@@ -165,19 +175,19 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
         return rows;
     }
 
-    private int rowOf(int pos) {
+    protected int rowOf(int pos) {
         List<Row> all = rows();
         for (int r = all.size() - 1; r > 0; r--) if (pos >= all.get(r).start()) return r;
         return 0;
     }
 
-    private float xOf(int pos) {
+    protected float xOf(int pos) {
         float x = 0;
         for (int i = rows().get(rowOf(pos)).start(); i < pos; i++) x += width(i);
         return x;
     }
 
-    private int posAt(int row, double x) {
+    protected int posAt(int row, double x) {
         List<Row> all = rows();
         Row r = all.get(Math.clamp(row, 0, all.size() - 1));
         // The end of a wrapped row is the start of the next one.
@@ -221,11 +231,11 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
 
     // ---------------------------------------------------------------- editing
 
-    private int from() {
+    protected int from() {
         return Math.min(cursor, anchor);
     }
 
-    private int to() {
+    protected int to() {
         return Math.max(cursor, anchor);
     }
 
@@ -233,11 +243,11 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
         return cursor != anchor;
     }
 
-    private int before(int pos) {
+    protected int before(int pos) {
         return pos <= 0 ? 0 : pos - (pos > 1 && Character.isSurrogatePair(text.charAt(pos - 2), text.charAt(pos - 1)) ? 2 : 1);
     }
 
-    private int after(int pos) {
+    protected int after(int pos) {
         return pos >= text.length() ? text.length() : pos + Character.charCount(text.codePointAt(pos));
     }
 
@@ -268,14 +278,19 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
         lastTyped = 0;
     }
 
+    /** Called after every change, before anyone hears of it. */
+    protected void tidy() {
+    }
+
     private void changed() {
+        tidy();
         gradientGoesOn = pickGoesOn = false;
         laidOutFor = -1;
         showCursor();
         onChange.run();
     }
 
-    private void moveTo(int pos, boolean select) {
+    protected void moveTo(int pos, boolean select) {
         cursor = Math.clamp(pos, 0, text.length());
         gradientGoesOn = pickGoesOn = false;
         if (!select) anchor = cursor;
@@ -287,7 +302,7 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
     }
 
     /** Puts text in place of the selection, cut to what fits. */
-    private void insert(StyledText added) {
+    protected void insert(StyledText added) {
         int breaks = 0, room = maxLength - (text.length() - (to() - from()));
         for (int i = 0; i < text.length(); i++) if (text.charAt(i) == '\n' && (i < from() || i >= to())) breaks++;
         StyledText fits = new StyledText();
@@ -402,9 +417,9 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
 
     @Override
     public boolean isOn(ChatFormatting f) {
-        boolean all = !hasSelection() && wholeText();
-        if (!hasSelection() && !all) return has(typingStyle().applyTo(base), f);
-        for (int i = all ? 0 : from(); i < (all ? text.length() : to()); i++) {
+        Row range = hasSelection() ? new Row(from(), to()) : buttonRange();
+        if (range == null) return has(typingStyle().applyTo(base), f);
+        for (int i = range.start(); i < range.end(); i++) {
             if (text.charAt(i) != '\n' && !has(text.styleAt(i).applyTo(base), f)) return false;
         }
         return true;
@@ -464,14 +479,25 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
         return typingStyle().getColor();
     }
 
-    /** Without a selection, the buttons change all of a name, but only what's typed next in longer text. */
-    private boolean wholeText() {
-        return maxLines == 1 && !text.isEmpty();
+    /**
+     * What the buttons change without a selection: all of a name, but only what's typed next in longer text,
+     * which is null.
+     */
+    protected @Nullable Row buttonRange() {
+        return maxLines == 1 && !text.isEmpty() ? new Row(0, text.length()) : null;
     }
 
     private void restyleName(UnaryOperator<Style> change) {
-        if (wholeText()) restyleAll(change);
-        else restyle(change);
+        Row range = buttonRange();
+        if (hasSelection() || range == null) {
+            restyle(change);
+            return;
+        }
+        Style next = change.apply(typingStyle());
+        remember();
+        text.restyle(range.start(), range.end(), change);
+        typing = next;
+        changed();
     }
 
     @Override
@@ -796,7 +822,8 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
                 return true;
             }
             int row = rowOf(cursor) + dir;
-            moveTo(row < 0 ? 0 : row >= rows().size() ? text.length() : posAt(row, xOf(cursor)), shift);
+            moveTo(row < 0 ? 0 : row >= rows().size() ? text.length()
+                    : posAt(row, xOf(cursor) + indent(rows().get(row - dir)) - indent(rows().get(row))), shift);
             return true;
         }
         if (event.isLeft()) {

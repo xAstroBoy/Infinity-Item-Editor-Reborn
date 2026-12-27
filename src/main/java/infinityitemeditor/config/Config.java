@@ -74,6 +74,8 @@ public class Config {
     public boolean keepFormattingCodes = true;
     /** Color code palette on sign, book, world name and server name screens. */
     public boolean colorHelperOnVanillaScreens = true;
+    /** Signs open in the mod's editor instead of the game's. */
+    public boolean signEditor = true;
     /** Rainbow banner patterns on shields named "Spectrum", "Creative" or "Chroma". */
     public boolean spectrumShieldEnabled = true;
     /** Minecraft Heads API v2 server. The mod keeps its cache if the service is unreachable. */

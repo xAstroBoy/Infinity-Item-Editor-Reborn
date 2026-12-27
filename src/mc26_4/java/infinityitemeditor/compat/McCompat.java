@@ -187,6 +187,12 @@ public final class McCompat {
         LoaderPlatform.addHud(id, draw);
     }
 
+    /** The color of letters on a sign that have none of their own. */
+    public static int signTextColor(net.minecraft.world.level.block.entity.SignText text) {
+        return (text.hasGlowingText() ? net.minecraft.client.renderer.blockentity.AbstractSignRenderer.BRIGHT_TEXT_COLORS
+                : net.minecraft.client.renderer.blockentity.AbstractSignRenderer.DARK_TEXT_COLORS).pick(text.getColor());
+    }
+
     /** The bucket that holds the fluid. */
     public static Item bucket(Fluid fluid) {
         Item item = BuiltInRegistries.ITEM.getValue(fluid.getBucket());

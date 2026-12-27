@@ -121,7 +121,7 @@ public class BannerScreen extends ItemEditScreen {
                 tip.add(Component.translatable(p.value().translationKey() + "." + color.getName()));
                 tip.add(Component.literal(p.unwrapKey().map(k -> k.identifier().toString()).orElse("")).withStyle(ChatFormatting.DARK_GRAY));
                 tip.add(Component.translatable("gui.banner.patternhelp").withStyle(ChatFormatting.GRAY));
-                g.setComponentTooltipForNextFrame(font, tip, mx, my);
+                GuiUtil.tooltip(g, tip, mx, my);
             }
             g.item(icon(p), x + 1, y + 2);
             g.text(font, GuiUtil.ellipsize(font, Component.translatable(p.value().translationKey() + "." + color.getName()), w - 24), x + 20, y + 6, 0xFFFFFFFF);
@@ -163,7 +163,7 @@ public class BannerScreen extends ItemEditScreen {
                 tip.add(layer.description());
                 tip.add(Component.translatable("gui.banner.layerhelp").withStyle(ChatFormatting.GRAY));
                 if (index >= 6) tip.add(Component.translatable("gui.banner.overlimit").withStyle(ChatFormatting.GOLD));
-                g.setComponentTooltipForNextFrame(font, tip, mx, my);
+                GuiUtil.tooltip(g, tip, mx, my);
             }
         }, (index, i, event, lx) -> {
             int rowW = layerList.rowWidth();

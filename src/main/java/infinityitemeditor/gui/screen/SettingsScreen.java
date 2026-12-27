@@ -62,6 +62,7 @@ public class SettingsScreen extends ParentScreen {
             Row.flag("anyItemInArmorSlots", "Any item in armor slots", "Lets any item go in the armor slots in creative."),
             Row.section("Text"),
             Row.flag("chatRevealObfuscated", "Reveal scrambled (&k) text", "Shows obfuscated text plainly everywhere: chat, tab list, name tags, titles, items, signs. Also on the reveal key (I)."),
+            Row.flag("signEditor", "Sign editor", "Signs open in an editor with colors, gradients and a big preview."),
             Row.flag("allowSectionSign", "Type § in text fields", "The section sign can be typed in text fields."),
             Row.flag("showSectionSigns", "Show stray § signs", "A section sign that starts no valid code is drawn."),
             Row.flag("keepFormattingCodes", "Keep formatting codes", "Formatting codes are never stripped from text."),
