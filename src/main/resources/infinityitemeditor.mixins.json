@@ -10,6 +10,7 @@
 		"FontRevealMixin",
 		"EditBoxAccessor",
 		"ChatPrefixMixin",
+		"ChatFontMixin",
 		"LivingEntityRendererAccessor",
 		"LivingEntityRendererMixin",
 		"LocalPlayerSignMixin",

@@ -2,6 +2,7 @@ package infinityitemeditor.gui.widget;
 
 import infinityitemeditor.compat.CompatWidget;
 import infinityitemeditor.config.Config;
+import infinityitemeditor.core.GameFonts;
 import infinityitemeditor.core.Gradient;
 import infinityitemeditor.core.MiniText;
 import infinityitemeditor.core.TextFormat;
@@ -9,15 +10,12 @@ import infinityitemeditor.gui.GuiUtil;
 import infinityitemeditor.gui.ParentScreen;
 import infinityitemeditor.gui.style.StyleManager;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -321,12 +319,10 @@ public final class StyleTools {
     }
 
     private static final Component FONT = Component.translatable("gui.style.font"), CLEAR = Component.translatable("gui.style.clear.short");
-    /** The game's own fonts, which every player has. The normal one is first. */
-    private static final List<String> GAME_FONTS = List.of("default", "uniform", "alt", "illageralt");
 
     private void addFont(ParentScreen screen, int x, int y, int w, int h) {
         // An enchanting table's letter where the word doesn't fit.
-        Component label = GuiUtil.font().width(FONT) <= w - 6 ? FONT : inFont("a", Identifier.withDefaultNamespace("alt"));
+        Component label = GuiUtil.font().width(FONT) <= w - 6 ? FONT : GameFonts.in("a", Identifier.withDefaultNamespace("alt"));
         screen.add(new StyledButton(x, y, w, h, label, input -> screen.popup(fonts(), x, y + h)) {
             @Override
             protected void extractButton(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
@@ -336,23 +332,13 @@ public final class StyleTools {
         }).tooltip(Component.translatable("gui.style.font.tooltip"));
     }
 
-    private static Component inFont(String text, Identifier font) {
-        return Component.literal(text).withStyle(s -> s.withFont(new FontDescription.Resource(font)));
-    }
-
     /** The game's fonts, then those of resource packs and mods, each with a sample. */
     private List<ContextMenu.Option> fonts() {
-        List<Identifier> all = new ArrayList<>();
-        for (String name : GAME_FONTS) all.add(Identifier.withDefaultNamespace(name));
-        FileToIdConverter files = FileToIdConverter.json("font");
-        files.listMatchingResources(Minecraft.getInstance().getResourceManager()).keySet().stream().map(files::fileToId)
-                // Only parts of other fonts.
-                .filter(id -> !id.getPath().startsWith("include/") && !all.contains(id)).sorted().toList().forEach(all::add);
         List<ContextMenu.Option> options = new ArrayList<>();
-        for (Identifier id : all) {
-            int own = id.getNamespace().equals("minecraft") ? GAME_FONTS.indexOf(id.getPath()) : -1;
-            Component name = own >= 0 ? Component.translatable("gui.style.font." + id.getPath()) : Component.literal(id.toString());
-            options.add(ContextMenu.Option.of(Component.empty().append(name).append("  ").append(inFont("abc", id)), () -> target.font(own == 0 ? null : id)));
+        for (Identifier id : GameFonts.all()) {
+            int own = id.getNamespace().equals("minecraft") ? GameFonts.OWN.indexOf(id.getPath()) : -1;
+            Component name = own >= 0 ? GameFonts.title(id) : Component.literal(id.toString());
+            options.add(ContextMenu.Option.of(Component.empty().append(name).append("  ").append(GameFonts.in("abc", id)), () -> target.font(own == 0 ? null : id)));
         }
         return options;
     }

@@ -3,12 +3,14 @@ package infinityitemeditor.gui.screen;
 import infinityitemeditor.config.Config;
 import infinityitemeditor.core.ChatFont;
 import infinityitemeditor.core.ChatStyle;
+import infinityitemeditor.core.GameFonts;
 import infinityitemeditor.core.MessageFont;
 import infinityitemeditor.core.MiniText;
 import infinityitemeditor.gui.CodeStyler;
 import infinityitemeditor.gui.GuiUtil;
 import infinityitemeditor.gui.ParentScreen;
 import infinityitemeditor.gui.style.StyleManager;
+import infinityitemeditor.gui.widget.ContextMenu;
 import infinityitemeditor.gui.widget.StyleTools;
 import infinityitemeditor.gui.widget.StyledButton;
 import infinityitemeditor.gui.widget.StyledToggle;
@@ -19,7 +21,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** The look of your chat messages, nickname and tag, with a preview that follows the server's rules. */
 public class ChatStyleScreen extends ParentScreen {
@@ -37,7 +43,7 @@ public class ChatStyleScreen extends ParentScreen {
     private final ChatStyle style;
     private String sample;
     private EditBox field;
-    private int left, previewY, noteY, fontY, effectY;
+    private int left, previewY, noteY, fontY, gameY, effectY;
     /** The text before its font was changed, and after. */
     private @Nullable String fontSource, fontResult;
 
@@ -143,16 +149,19 @@ public class ChatStyleScreen extends ParentScreen {
     /** Fonts, and effects for messages, in the room above the buttons at the bottom. */
     private void addFonts(int y, int w, CodeStyler styler) {
         int columns = 8, rows = (ChatFont.values().length + columns - 1) / columns, bottom = height - 28;
-        boolean message = part == Part.MESSAGE, effects = message && bottom - y >= rows * 18 + 32;
-        int h = Math.clamp((bottom - y - (effects ? 14 : 0)) / (rows + (effects ? 1 : 0)) - 2, 12, 20);
+        // The game's fonts matter more than the effects, so those go first when there's no room.
+        boolean message = part == Part.MESSAGE, game = message && bottom - y >= rows * 14 + 28, effects = message && bottom - y >= rows * 14 + 56;
+        int more = (game ? 1 : 0) + (effects ? 1 : 0);
+        int h = Math.clamp((bottom - y - more * 14) / (rows + more) - 2, 12, 20);
         fontY = y - 11;
-        effectY = -1;
+        gameY = effectY = -1;
         for (ChatFont chosen : ChatFont.values()) {
             int i = chosen.ordinal(), x = left + i % columns * w / columns, bw = left + (i % columns + 1) * w / columns - 2 - x;
             String title = chosen.sample(chosen.title);
             if (font.width(title) > bw - 6) title = chosen.sample("Abc");
             add(StyledButton.of(x, y + i / columns * (h + 2), bw, h, Component.literal(title), () -> {
                 if (message) {
+                    GameFonts.setChat(null);
                     ChatStyle.setMessageFont(chosen, MessageFont.effect());
                     rebuildWidgets();
                 } else {
@@ -164,10 +173,15 @@ public class ChatStyleScreen extends ParentScreen {
                     fontSource = all ? before : null;
                     fontResult = all ? field.getValue() : null;
                 }
-            }).selected(message && MessageFont.font() == chosen)).tooltip(Component.literal(chosen.title));
+            }).selected(message && MessageFont.font() == chosen && (chosen != ChatFont.NORMAL || GameFonts.chat() == null))).tooltip(Component.literal(chosen.title));
+        }
+        y += rows * (h + 2) + 14;
+        if (game) {
+            gameY = y - 11;
+            addGameFonts(y, w, h, columns);
+            y += h + 2 + 14;
         }
         if (!effects) return;
-        y += rows * (h + 2) + 14;
         effectY = y - 11;
         int count = MessageFont.Effect.values().length;
         for (MessageFont.Effect effect : MessageFont.Effect.values()) {
@@ -176,6 +190,37 @@ public class ChatStyleScreen extends ParentScreen {
                 ChatStyle.setMessageFont(MessageFont.font(), effect);
                 rebuildWidgets();
             }).selected(MessageFont.effect() == effect)).tooltip(Component.literal(effect.title));
+        }
+    }
+
+    private void useGameFont(Identifier id) {
+        boolean off = id.equals(GameFonts.chat());
+        GameFonts.setChat(off ? null : id);
+        // Those are letters most of the game's fonts don't have.
+        if (!off) ChatStyle.setMessageFont(ChatFont.NORMAL, MessageFont.effect());
+        rebuildWidgets();
+    }
+
+    /** A row with the fonts of the game, mods and resource packs. The last button lists the ones that don't fit. */
+    private void addGameFonts(int y, int w, int h, int columns) {
+        List<Identifier> fonts = GameFonts.withLetters(font);
+        int shown = fonts.size() <= columns ? fonts.size() : columns - 1;
+        for (int i = 0; i < Math.min(fonts.size(), columns); i++) {
+            int x = left + i * w / columns, bw = left + (i + 1) * w / columns - 2 - x;
+            if (i == shown) {
+                List<ContextMenu.Option> rest = new ArrayList<>();
+                for (Identifier id : fonts.subList(shown, fonts.size())) {
+                    rest.add(ContextMenu.Option.of(Component.literal(id + "  ").append(GameFonts.in("abc", id)), () -> useGameFont(id)));
+                }
+                add(StyledButton.of(x, y, bw, h, Component.literal("+" + rest.size()), () -> popup(rest, x, y + h))
+                        .selected(GameFonts.chat() != null && fonts.indexOf(GameFonts.chat()) >= shown));
+                return;
+            }
+            Identifier id = fonts.get(i);
+            Component title = GameFonts.in(GameFonts.title(id).getString(), id);
+            if (font.width(title) > bw - 6) title = GameFonts.in("Abc", id);
+            add(StyledButton.of(x, y, bw, h, title, () -> useGameFont(id)).selected(id.equals(GameFonts.chat())))
+                    .tooltip(Component.empty().append(GameFonts.title(id)).append(" (" + id + ")\n").append(Component.translatable("gui.chatstyle.font.game.tooltip")));
         }
     }
 
@@ -215,13 +260,15 @@ public class ChatStyleScreen extends ParentScreen {
         g.text(font, GuiUtil.ellipsize(font, Component.translatable(part.key() + ".help").getString(), w), left, noteY, muted);
         g.text(font, Component.translatable("gui.texteditor.preview"), left, previewY, muted);
         g.text(font, GuiUtil.ellipsize(font, Component.translatable(part == Part.MESSAGE ? "gui.chatstyle.font.message" : "gui.chatstyle.font").getString(), w), left, fontY, muted);
+        if (gameY >= 0) g.text(font, GuiUtil.ellipsize(font, Component.translatable("gui.chatstyle.font.game").getString(), w), left, gameY, muted);
         if (effectY >= 0) g.text(font, Component.translatable("gui.chatstyle.effect"), left, effectY, muted);
 
         String name = minecraft.player != null ? minecraft.player.getGameProfile().name() : "Player";
         String sent = style.preview(sample.strip());
+        if (!sample.strip().startsWith("\\\\")) sent = GameFonts.mark(sent);
         MutableComponent line = Component.empty();
         if (!style.tag.isBlank()) line.append(look(style.tag, "")).append(" ");
-        line.append(look(style.nick, name)).append(Component.literal(": ").withStyle(net.minecraft.ChatFormatting.DARK_GRAY)).append(look(sent, " "));
+        line.append(look(style.nick, name)).append(Component.literal(": ").withStyle(net.minecraft.ChatFormatting.DARK_GRAY)).append(GameFonts.show(look(sent, " ")));
         g.fill(left, previewY + 10, left + w, previewY + 24, 0xD0000000);
         g.text(font, GuiUtil.ellipsize(font, line, w - 8), left + 4, previewY + 13, 0xFFFFFFFF);
 

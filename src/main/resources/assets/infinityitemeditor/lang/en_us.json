@@ -484,6 +484,8 @@
   "gui.chatstyle.toolong": "Too long for chat by %s letters",
   "gui.chatstyle.font": "Font for this text, or the part you selected",
   "gui.chatstyle.font.message": "Font for everything you type in chat (not commands)",
+  "gui.chatstyle.font.game": "Game and mod fonts (seen by players with this mod)",
+  "gui.chatstyle.font.game.tooltip": "Players who also have this font and Infinity Item Editor see it.\nEveryone else sees normal letters. Click again to turn it off.",
   "gui.chatstyle.effect": "Text effect",
   "gui.sign.item": "Get as item",
   "gui.sign.item.tooltip": "A sign with this text on it, to place anywhere.\nKeeps every color and font, also on servers that don't read color codes. Needs creative mode.",

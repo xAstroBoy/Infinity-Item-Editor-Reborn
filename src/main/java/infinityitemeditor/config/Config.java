@@ -108,6 +108,8 @@ public class Config {
     public boolean voidHideOrdinary = true;
     /** Colors saved with the star in the text tools, as #RRGGBB, newest first. */
     public java.util.List<String> favoriteColors = new java.util.ArrayList<>();
+    /** The game's or a mod's font for typed chat messages, which only players with this mod see. Empty for none. */
+    public String chatGameFont = "";
     /** Color codes and a preview of the message on the chat screen. */
     public boolean chatColorBar = true;
     /** Sends styled messages as {@code &} codes instead of tags, for servers that only read those. */

@@ -4,6 +4,7 @@ import infinityitemeditor.compat.LoaderPlatform;
 import infinityitemeditor.compat.McCompat;
 import infinityitemeditor.config.Config;
 import infinityitemeditor.core.ChatStyle;
+import infinityitemeditor.core.GameFonts;
 import infinityitemeditor.core.MiniText;
 import infinityitemeditor.core.StyledText;
 import infinityitemeditor.core.TextFormat;
@@ -71,7 +72,9 @@ public final class ChatStyleBar {
         if (message.isEmpty() || message.startsWith("/")) return null;
         String sent = ChatStyle.get().preview(message);
         StyledText text = MiniText.parse(sent);
-        return text.string().equals(message) && text.equals(StyledText.of(message, net.minecraft.network.chat.Style.EMPTY)) ? null : text.toComponent();
+        boolean asTyped = text.string().equals(message) && text.equals(StyledText.of(message, net.minecraft.network.chat.Style.EMPTY));
+        if (GameFonts.chat() != null && !message.startsWith("\\\\")) return GameFonts.show(MiniText.parse(GameFonts.mark(sent)).toComponent());
+        return asTyped ? null : text.toComponent();
     }
 
     private static void draw(Screen s, GuiGraphicsExtractor g, int mouseX, int mouseY) {

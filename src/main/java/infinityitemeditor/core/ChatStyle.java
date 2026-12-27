@@ -82,8 +82,22 @@ public final class ChatStyle {
         }
     }
 
+    /** The message being sent goes out exactly as typed. */
+    private static boolean plain;
+
+    /** Letters for a whole message, without what the game's font takes of it. */
+    private static int limit() {
+        return MAX_MESSAGE - GameFonts.room();
+    }
+
+    /** The finished message with the game's font on it. */
+    public static String withFont(String message) {
+        return plain ? message : GameFonts.mark(message);
+    }
+
     /** What to send for a typed message. */
     public static String outgoing(String message) {
+        plain = asTyped(message);
         if (CHAT_PREFIX == null) return get().preview(message);
         if (!oldCodes()) return STYLED != null ? message : styled(message, get().room());
         // ChatPrefix can't write & codes, so it's kept out of this one message.
@@ -100,7 +114,7 @@ public final class ChatStyle {
                 paused = now;
             }
             if (asTyped(message)) return message;
-            message = styled(message, MAX_MESSAGE);
+            message = styled(message, limit());
             if (STYLED != null) CHAT_PREFIX.getField("skipStyle").setBoolean(null, true);
             return paused.apply(message);
         } catch (ReflectiveOperationException e) {
@@ -149,7 +163,7 @@ public final class ChatStyle {
 
     /** How a typed message will arrive. */
     public String preview(String message) {
-        return asTyped(message) ? message.substring(2) : apply(styled(message, oldCodes() ? MAX_MESSAGE : room()));
+        return asTyped(message) ? message.substring(2) : apply(styled(message, oldCodes() ? limit() : room()));
     }
 
     private static boolean jarPaused;
@@ -179,14 +193,18 @@ public final class ChatStyle {
             full = at < 0 ? prefix + (space ? " " : "") + message
                     : prefix.substring(0, at) + message + prefix.substring(at + MESSAGE.length()).replace(MESSAGE, "");
         }
-        if (oldCodes()) return inCodes(full, message);
+        if (oldCodes()) return inCodes(full, message, limit());
         return full.length() > MAX_MESSAGE ? message : full;
     }
 
-    /** With tags written as & codes, or the fallback if it can't be made to fit. */
     private static String inCodes(String text, String fallback) {
-        if (!MiniText.hasTags(text) && text.length() <= MAX_MESSAGE) return text;
-        String codes = MiniText.toCodes(MiniText.parse(text), MAX_MESSAGE);
+        return inCodes(text, fallback, MAX_MESSAGE);
+    }
+
+    /** With tags written as & codes, or the fallback if it can't be made to fit. */
+    private static String inCodes(String text, String fallback, int max) {
+        if (!MiniText.hasTags(text) && text.length() <= max) return text;
+        String codes = MiniText.toCodes(MiniText.parse(text), max);
         return codes == null ? fallback : codes;
     }
 
@@ -212,7 +230,7 @@ public final class ChatStyle {
 
     /** Letters left for a message. */
     public int room() {
-        return !enabled || prefix.isEmpty() ? MAX_MESSAGE
-                : MAX_MESSAGE - prefix.replace(MESSAGE, "").length() - (space && !prefix.contains(MESSAGE) ? 1 : 0);
+        return !enabled || prefix.isEmpty() ? limit()
+                : limit() - prefix.replace(MESSAGE, "").length() - (space && !prefix.contains(MESSAGE) ? 1 : 0);
     }
 }

@@ -14,6 +14,12 @@ public abstract class ChatPrefixMixin {
         return ChatStyle.outgoing(message);
     }
 
+    /** After ChatPrefix and other mods, which take any color in a message for one that was typed. */
+    @ModifyVariable(method = "sendChat", at = @At(value = "INVOKE", target = "Ljava/time/Instant;now()Ljava/time/Instant;"), argsOnly = true)
+    private String infinityitemeditor$addFont(String message) {
+        return ChatStyle.withFont(message);
+    }
+
     @ModifyVariable(method = "sendCommand", at = @At("HEAD"), argsOnly = true)
     private String infinityitemeditor$translateTags(String command) {
         return ChatStyle.outgoingCommand(command);
