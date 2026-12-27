@@ -107,7 +107,7 @@ public class ItemSpawnerScreen extends ParentScreen {
             }
         }
         for (CreativeModeTab tab : CreativeModeTabs.allTabs()) {
-            if (tab.getType() != CreativeModeTab.Type.CATEGORY) continue;
+            if (tab.getType() != CreativeModeTab.Type.CATEGORY || infinityitemeditor.tabs.ModTabs.isOff(tab)) continue;
             collections.add(new Collection(tab.getDisplayName(), tab::getIconItem, () -> new ArrayList<>(tab.getDisplayItems())));
         }
         collections.add(new Collection(Component.translatable("itemGroup.ItemCollections"), () -> new ItemStack(Items.ENDER_CHEST), () -> {

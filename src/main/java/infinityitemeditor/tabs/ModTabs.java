@@ -129,10 +129,47 @@ public final class ModTabs {
     private static Predicate<Config> setting = config -> true;
     private static final Map<CreativeModeTab, Predicate<Config>> SETTINGS = new IdentityHashMap<>();
 
-    /** Whether the tabs of this setting are registered; the ones registered next belong to it. */
+    /**
+     * Every tab is registered at launch, whatever its setting: a tab can't be registered later, and this way
+     * turning one on or off takes effect when the creative inventory is reopened, with no restart. The tabs
+     * registered next belong to this setting; while it is off they are hidden and build nothing.
+     */
     private static boolean on(Predicate<Config> of) {
         setting = of;
-        return of.test(Config.get());
+        return true;
+    }
+
+    /** Tabs whose contents were skipped because their setting was off. */
+    private static final java.util.Set<CreativeModeTab> SKIPPED = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    private static boolean headsRequested;
+
+    /** The heads were already requested at launch. */
+    public static void markHeadsRequested() {
+        headsRequested = true;
+    }
+
+    /**
+     * Called when the creative inventory opens: builds the tabs that were turned on since their contents
+     * were last built (they were skipped while off), and starts loading the heads when the head tabs are on.
+     */
+    public static void refreshEnabled() {
+        Minecraft mc = Minecraft.getInstance();
+        if (Config.get().headTabsEnabled && !headsRequested) {
+            headsRequested = true;
+            Heads.loadAll();
+        }
+        if (mc.level == null || mc.player == null || SKIPPED.isEmpty()) return;
+        for (CreativeModeTab tab : new java.util.ArrayList<>(SKIPPED)) {
+            if (isOff(tab)) continue;
+            SKIPPED.remove(tab);
+            HEAD_BUILT_COUNT.remove(tab);
+            try {
+                boolean op = mc.options.operatorItemsTab().get();
+                tab.buildContents(new CreativeModeTab.ItemDisplayParameters(mc.level.enabledFeatures(), op, mc.level.registryAccess()));
+            } catch (RuntimeException e) {
+                InfinityItemEditor.LOGGER.warn("Could not build a creative tab that was turned on: {}", e.toString());
+            }
+        }
     }
 
     /** A tab whose setting was turned off after the game started: it is hidden, as a tab can't be unregistered. */
@@ -206,6 +243,11 @@ public final class ModTabs {
                     }
                 })
                 .displayItems((params, output) -> {
+                    // Turned off: nothing to build (refreshEnabled builds it when it is turned on).
+                    if (ref[0] != null && isOff(ref[0])) {
+                        SKIPPED.add(ref[0]);
+                        return;
+                    }
                     // Defer heavy/world-dependent tabs (nearby blocks, block entities, players, 11 head tabs)
                     // until the player actually clicks that tab, so opening the Creative Menu is instant.
                     if ((lazyWorld || isHeadTab) && buildingOnSelect != ref[0]) {

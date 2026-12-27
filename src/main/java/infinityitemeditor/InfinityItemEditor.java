@@ -21,7 +21,10 @@ public class InfinityItemEditor implements ClientModInitializer {
         ModTabs.register();
         infinityitemeditor.render.ArmorStandRendering.register();
         ClientEvents.register();
-        if (Config.get().headTabsEnabled) Heads.loadAll();
+        if (Config.get().headTabsEnabled) {
+            Heads.loadAll();
+            infinityitemeditor.tabs.ModTabs.markHeadsRequested();
+        }
         infinityitemeditor.debug.SmokeTest.registerIfEnabled();
     }
 }

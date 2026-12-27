@@ -36,6 +36,7 @@ public abstract class CreativeModeInventoryScreenMixin {
     /** The tab that was open when its setting was turned off (a head tab...) is gone: start on the default one. */
     @Inject(method = "init()V", at = @At("HEAD"))
     private void infinityitemeditor$leaveHiddenTab(CallbackInfo ci) {
+        ModTabs.refreshEnabled();
         if (ModTabs.isOff(selectedTab)) selectedTab = CreativeModeTabs.getDefaultTab();
     }
 
