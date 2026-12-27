@@ -108,11 +108,7 @@ public class ItemSpawnerScreen extends ParentScreen {
         }
         for (CreativeModeTab tab : CreativeModeTabs.allTabs()) {
             if (tab.getType() != CreativeModeTab.Type.CATEGORY || infinityitemeditor.tabs.ModTabs.isOff(tab)) continue;
-            collections.add(new Collection(tab.getDisplayName(), tab::getIconItem, () -> {
-                List<ItemStack> items = new ArrayList<>(tab.getDisplayItems());
-                items.removeIf(infinityitemeditor.tabs.MobDividers::isDivider);
-                return items;
-            }));
+            collections.add(new Collection(tab.getDisplayName(), tab::getIconItem, () -> new ArrayList<>(tab.getDisplayItems())));
         }
         collections.add(new Collection(Component.translatable("itemGroup.ItemCollections"), () -> new ItemStack(Items.ENDER_CHEST), () -> {
             List<ItemStack> list = new ArrayList<>(SavedItems.items());

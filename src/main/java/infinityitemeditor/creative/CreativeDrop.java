@@ -1,7 +1,6 @@
 package infinityitemeditor.creative;
 
 import infinityitemeditor.core.ItemActions;
-import infinityitemeditor.tabs.MobDividers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -22,7 +21,7 @@ public final class CreativeDrop {
     public static boolean keyPressed(CreativeModeInventoryScreen screen, KeyEvent event, @Nullable Slot slot) {
         Minecraft mc = Minecraft.getInstance();
         if (!event.hasControlDown() || !mc.options.keyDrop.matches(event) || mc.player == null || mc.gameMode == null) return false;
-        if (slot == null || !slot.hasItem() || MobDividers.isDivider(slot.getItem())) return false;
+        if (slot == null || !slot.hasItem()) return false;
         int own = SlotLocks.inventorySlot(slot);
         if (own < 0 && screen.isInventoryOpen()) return false;
         if (!mc.player.canDropItems() || SlotLocks.isLocked(own)) return true;

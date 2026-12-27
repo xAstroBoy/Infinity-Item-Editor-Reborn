@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.Collection;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -40,18 +41,35 @@ public abstract class CreativeModeInventoryScreenMixin {
         if (ModTabs.isOff(selectedTab)) selectedTab = CreativeModeTabs.getDefaultTab();
     }
 
-    @Inject(method = "selectTab", at = @At("HEAD"))
+    // A tab opens in selectTab in 26.3, and in showTab in 26.4, where selectTab only presses the tab's button.
+
+    /** Before the tab's items go into the list. */
+    @Inject(method = {"selectTab", "showTab"}, at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/core/NonNullList;clear()V"))
     private void infinityitemeditor$rebuildTab(CreativeModeTab tab, CallbackInfo ci) {
         ModTabs.rebuild(tab);
     }
 
-    @Inject(method = "selectTab", at = @At("TAIL"))
+    /** At the end. */
+    @Inject(method = {"selectTab", "showTab"}, at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+            target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$ItemPickerMenu;scrollTo(F)V"))
     private void infinityitemeditor$showSearch(CreativeModeTab tab, CallbackInfo ci) {
         if (!ModTabs.isSearchable(selectedTab) || searchBox == null) return;
         searchBox.setVisible(true);
         searchBox.setCanLoseFocus(false);
         searchBox.setFocused(true);
         searchBox.setValue("");
+        infinityitemeditor$filter();
+    }
+
+    /** The game rebuilt its tabs while this one is open: keep the search, the dividers and the place in the list. */
+    @Inject(method = "refreshCurrentTabContents", at = @At("HEAD"), cancellable = true)
+    private void infinityitemeditor$refreshTab(Collection<ItemStack> items, CallbackInfo ci) {
+        if (!ModTabs.isSearchable(selectedTab)) return;
+        float scroll = scrollOffs;
+        infinityitemeditor$filter();
+        scrollOffs = scroll;
+        infinityitemeditor$menu().scrollTo(scroll);
+        ci.cancel();
     }
 
     @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true)
@@ -112,14 +130,21 @@ public abstract class CreativeModeInventoryScreenMixin {
     }
 
     @Unique
+    private CreativeModeInventoryScreen.ItemPickerMenu infinityitemeditor$menu() {
+        return ((AbstractContainerScreen<CreativeModeInventoryScreen.ItemPickerMenu>) (Object) this).getMenu();
+    }
+
+    @Unique
     private void infinityitemeditor$filter() {
-        CreativeModeInventoryScreen.ItemPickerMenu menu =
-                ((AbstractContainerScreen<CreativeModeInventoryScreen.ItemPickerMenu>) (Object) this).getMenu();
+        CreativeModeInventoryScreen.ItemPickerMenu menu = infinityitemeditor$menu();
         menu.items.clear();
         String term = searchBox.getValue().trim().toLowerCase(Locale.ROOT);
-        for (ItemStack stack : selectedTab.getDisplayItems()) {
-            // The dividers between sections only fit the whole list.
-            if (term.isEmpty() || !infinityitemeditor.tabs.MobDividers.isDivider(stack) && infinityitemeditor$matches(stack, term)) menu.items.add(stack);
+        if (term.isEmpty()) {
+            infinityitemeditor.tabs.MobDividers.fill(selectedTab, menu.items);
+        } else {
+            for (ItemStack stack : selectedTab.getDisplayItems()) {
+                if (infinityitemeditor$matches(stack, term)) menu.items.add(stack);
+            }
         }
         scrollOffs = 0.0F;
         menu.scrollTo(0.0F);

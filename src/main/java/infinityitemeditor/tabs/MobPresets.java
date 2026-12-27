@@ -36,43 +36,42 @@ final class MobPresets {
     /**
      * A part of the tab, under its own divider.
      *
-     * @param icon  the item on the divider
      * @param color the divider's color, as RRGGBB
      */
-    record Section(String title, String icon, int color, List<Mob> mobs) {
+    record Section(String title, int color, List<Mob> mobs) {
     }
 
     @SafeVarargs
-    private static Section section(String title, String icon, int color, Consumer<List<Mob>>... parts) {
+    private static Section section(String title, int color, Consumer<List<Mob>>... parts) {
         List<Mob> mobs = new ArrayList<>();
         for (Consumer<List<Mob>> part : parts) part.accept(mobs);
-        return new Section(title, icon, color, mobs);
+        return new Section(title, color, mobs);
     }
 
     static List<Section> sections() {
         return List.of(
-                section("Mounts", "saddle", 0x8D6E63, MobPresets::mounts, MobCreatures::mounts),
-                section("Pets & animals", "bone", 0x43A047, MobPresets::pets, MobCreatures::pets, MobNpcs::animals),
-                section("On your side", "shield", 0x1E88E5, MobAllies::add),
-                section("TotalFreedom staff", "command_block", 0xFB8C00, MobStaff::add),
-                section("Warriors", "iron_sword", 0x78909C, MobPresets::fighters, MobFighters::warriors, MobNpcs::union),
-                section("Gods & legends", "golden_helmet", 0xF9A825, MobFighters::legends),
-                section("Monsters", "wither_skeleton_skull", 0x5E35B1, MobFighters::monsters, MobKitchen::monsters, MobCreatures::monsters),
-                section("Villains & sci-fi", "redstone", 0xC62828, MobFighters::villains),
-                section("PvP players & heroes", "totem_of_undying", 0x00897B, MobFighters::players),
-                section("Casters", "blaze_rod", 0x7E57C2, MobLegends::casters),
-                section("Super OP", "nether_star", 0xD81B60, MobLegends::overpowered),
-                section("Bosses (bring friends)", "dragon_head", 0x880E4F, MobBosses::bosses),
-                section("Only the head shows", "skeleton_skull", 0x263238, MobBosses::skulls),
-                section("Food", "cooked_beef", 0xEF6C00, MobKitchen::food),
-                section("Dishes", "nautilus_shell", 0x039BE5, MobCreatures::dishes, MobOddities::dishes),
-                section("Plants", "sunflower", 0x2E7D32, MobKitchen::plants),
-                section("Household items", "hopper", 0x546E7A, MobOddities::household),
-                section("Animals gone wrong", "feather", 0xAD1457, MobOddities::animals),
-                section("Memes & internet people", "writable_book", 0x3949AB, MobFighters::memes, MobOddities::people),
-                section("Holidays", "firework_rocket", 0xB71C1C, MobFighters::holidays),
-                section("Decoration", "armor_stand", 0x6D4C41, MobNpcs::people),
-                section("Riders (use on a spawner)", "spawner", 0x37474F, MobPresets::riding, MobCreatures::stacks));
+                section("Mounts", 0x8D6E63, MobPresets::mounts, MobCreatures::mounts),
+                section("Pets & animals", 0x43A047, MobPresets::pets, MobCreatures::pets, MobNpcs::animals),
+                section("On your side", 0x1E88E5, MobAllies::add),
+                section("TotalFreedom staff", 0xFB8C00, MobStaff::add),
+                section("Warriors", 0x78909C, MobPresets::fighters, MobFighters::warriors, MobNpcs::union),
+                section("Gods & legends", 0xF9A825, MobFighters::legends),
+                section("Monsters", 0x5E35B1, MobFighters::monsters, MobKitchen::monsters, MobCreatures::monsters),
+                section("Villains & sci-fi", 0xC62828, MobFighters::villains),
+                section("PvP players & heroes", 0x00897B, MobFighters::players),
+                section("Casters", 0x7E57C2, MobLegends::casters),
+                section("Super OP", 0xD81B60, MobLegends::overpowered),
+                section("Bosses (bring friends)", 0x880E4F, MobBosses::bosses),
+                section("Only the head shows", 0x263238, MobBosses::skulls),
+                section("Food", 0xEF6C00, MobKitchen::food),
+                section("Dishes", 0x039BE5, MobCreatures::dishes, MobOddities::dishes),
+                section("Plants", 0x2E7D32, MobKitchen::plants),
+                section("Household items", 0x546E7A, MobOddities::household),
+                section("Animals gone wrong", 0xAD1457, MobOddities::animals),
+                section("Memes & internet people", 0x3949AB, MobFighters::memes, MobOddities::people),
+                section("Holidays", 0xB71C1C, MobFighters::holidays),
+                section("Decoration", 0x6D4C41, MobNpcs::people),
+                section("Riders (use on a spawner)", 0x37474F, MobPresets::riding, MobCreatures::stacks));
     }
 
     static List<Mob> all() {
@@ -171,13 +170,12 @@ final class MobPresets {
     }
 
     static void add(CreativeModeTab.ItemDisplayParameters params, SafeOutput out) {
-        int cells = 0;
+        List<MobDividers.Start> starts = new ArrayList<>();
         for (Section section : sections()) {
-            cells = MobDividers.add(params, out, cells, section);
-            int before = out.size();
+            starts.add(new MobDividers.Start(out.size(), section));
             accept(section.mobs(), params, out);
-            cells += out.size() - before;
         }
+        MobDividers.starts = starts;
     }
 
     static void accept(List<Mob> mobs, CreativeModeTab.ItemDisplayParameters params, SafeOutput out) {

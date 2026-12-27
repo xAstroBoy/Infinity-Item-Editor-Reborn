@@ -55,7 +55,7 @@ public final class ModTabs {
     public static void register() {
         if (on(config -> config.presetsTabEnabled)) {
             register("presets", "itemGroup.infinityitemeditor.presets", () -> new ItemStack(Items.COMMAND_BLOCK), false, TabContents::presets);
-            register("mob_presets", "itemGroup.infinityitemeditor.mob_presets", () -> new ItemStack(Items.HORSE_SPAWN_EGG), true, MobPresets::add);
+            mobs = register("mob_presets","itemGroup.infinityitemeditor.mob_presets", () -> new ItemStack(Items.HORSE_SPAWN_EGG), true, MobPresets::add);
             register("tf_admin_toolkit","itemGroup.infinityitemeditor.tf_admin_toolkit", () -> new ItemStack(Items.MACE), true, TabContents::tfAdminToolkit);
         }
         if (on(config -> config.armorTrimsTabEnabled)) {
@@ -179,6 +179,13 @@ public final class ModTabs {
     public static boolean isOff(CreativeModeTab tab) {
         Predicate<Config> of = SETTINGS.get(tab);
         return of != null && !of.test(Config.get());
+    }
+
+    private static @org.jspecify.annotations.Nullable CreativeModeTab mobs;
+
+    /** The Custom Mobs tab, or null before the tabs are registered. */
+    static @org.jspecify.annotations.Nullable CreativeModeTab mobs() {
+        return mobs;
     }
 
     private static @org.jspecify.annotations.Nullable CreativeModeTab saved;
