@@ -45,7 +45,7 @@ import java.util.List;
 
 /**
  * The editor's creative inventory (26.3): the game's own screen, menu and slots, drawn as a
- * compact window with a list of named tabs (see CreativeWindow), plus undo for deleted items
+ * compact window with every tab on one page (see CreativeWindow), plus undo for deleted items
  * and locked slots. With the setting off, or in a window too small, the screen is the game's.
  * Runs before other mods' hooks on this screen, so page keys never reach their paging.
  */
@@ -69,6 +69,8 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
     @Unique private @Nullable CreativeModeTab infinityitemeditor$backTab;
     @Unique private String infinityitemeditor$backSearch = "";
     @Unique private int infinityitemeditor$backRow;
+    /** The tab the Inventory button goes back to. */
+    @Unique private @Nullable CreativeModeTab infinityitemeditor$tabBefore;
     /** What was on the cursor before a click that may delete it. */
     @Unique private ItemStack infinityitemeditor$carriedBefore = ItemStack.EMPTY;
 
@@ -101,7 +103,7 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
         }
         boolean wanted = Config.get().creativeLook.compact() && CreativeLayout.builtRows == CreativeLayout.MAX_ROWS
                 && minecraft.player != null && minecraft.player.hasInfiniteMaterials();
-        infinityitemeditor$window = wanted ? CreativeWindow.create(font, width, height) : null;
+        infinityitemeditor$window = wanted ? CreativeWindow.create(width, height) : null;
         CreativeWindow window = infinityitemeditor$window;
         // The window is centred by the game, and other mods read its place and size as usual.
         AbstractContainerScreenAccessor size = (AbstractContainerScreenAccessor) this;
@@ -265,8 +267,8 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
     @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$dragScrollbar(MouseButtonEvent event, double dx, double dy, CallbackInfoReturnable<Boolean> cir) {
         CreativeWindow window = infinityitemeditor$window;
-        if (window != null && window.draggingList) {
-            window.dragList(event.y() - topPos);
+        if (window != null && window.draggingTabs) {
+            window.dragTabs(event.y() - topPos);
             cir.setReturnValue(true);
             return;
         }
@@ -279,12 +281,12 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
     @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$scrollTabs(double x, double y, double scrollX, double scrollY, CallbackInfoReturnable<Boolean> cir) {
         CreativeWindow window = infinityitemeditor$window;
-        if (window != null && window.scrollList(x - leftPos, y - topPos, scrollY)) cir.setReturnValue(true);
+        if (window != null && window.scrollTabs(x - leftPos, y - topPos, scrollY)) cir.setReturnValue(true);
     }
 
     @Inject(method = "mouseReleased", at = @At("HEAD"))
-    private void infinityitemeditor$endListDrag(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
-        if (infinityitemeditor$window != null) infinityitemeditor$window.draggingList = false;
+    private void infinityitemeditor$endTabDrag(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
+        if (infinityitemeditor$window != null) infinityitemeditor$window.draggingTabs = false;
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
@@ -292,14 +294,13 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
         CreativeWindow window = infinityitemeditor$window;
         if (window == null || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return;
         double x = event.x() - leftPos, y = event.y() - topPos;
-        if (window.onListBar(x, y)) {
-            window.draggingList = true;
-            window.dragList(y);
+        if (window.onTabBar(x, y)) {
+            window.draggingTabs = true;
+            window.dragTabs(y);
             cir.setReturnValue(true);
             return;
         }
-        int head = window.headAt(x, y);
-        CreativeModeTab tab = head >= 0 ? window.open(head) : window.tabAt(x, y);
+        CreativeModeTab tab = window.tabAt(x, y);
         int button = window.buttonAt(x, y);
         boolean search = !searchBox.isVisible() && window.search(font, selectedTab).contains(x, y);
         if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY && window.layout.delete.contains(x, y)) {
@@ -351,7 +352,17 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
                 minecraft.gui.setScreen(editor);
             }
             case CreativeLayout.SAVE -> ModTabs.toggleSaved(carried.isEmpty() ? minecraft.player.getMainHandItem() : carried);
-            case CreativeLayout.UNDO -> DeletedItems.undo();
+            case CreativeLayout.INVENTORY -> {
+                // Opens the survival inventory; again goes back to the tab before it.
+                CreativeModeTab inventory = infinityitemeditor$window.inventoryTab;
+                if (selectedTab == inventory) {
+                    infinityitemeditor$pick(infinityitemeditor$tabBefore != null ? infinityitemeditor$tabBefore : CreativeModeTabs.getDefaultTab());
+                } else if (inventory != null) {
+                    infinityitemeditor$tabBefore = selectedTab;
+                    infinityitemeditor$pick(inventory);
+                }
+            }
+            case CreativeLayout.UNDO ->DeletedItems.undo();
             case CreativeLayout.LOCK -> SlotLocks.lockMode = !SlotLocks.lockMode;
             default -> {
             }

@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Draws the parts of the compact creative window (26.3), in the editor's style or as the game
@@ -28,10 +27,6 @@ final class CreativeSkin {
     private static final Identifier BUTTON_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
     private static final Identifier FIELD = Identifier.withDefaultNamespace("widget/text_field");
     private static final Identifier FIELD_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/text_field_highlighted");
-    /** The game's tabs above its window: the left end's, one between, the right end's. */
-    private static final Identifier[] TABS = {tabTexture("unselected_1"), tabTexture("unselected_2"), tabTexture("unselected_7")};
-    private static final Identifier[] TABS_SELECTED = {tabTexture("selected_1"), tabTexture("selected_2"), tabTexture("selected_7")};
-    private static final int TAB_W = 26, TAB_H = 32, TAB_EDGE = 8;
     private static final String[] UNDO_ARROW = {
             "...X......",
             "..XX......",
@@ -63,13 +58,8 @@ final class CreativeSkin {
         g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, w, h, srcW, srcH, 256, 256);
     }
 
-    private static Identifier tabTexture(String name) {
-        return Identifier.withDefaultNamespace("textures/gui/sprites/container/creative_inventory/tab_top_" + name + ".png");
-    }
-
-    /** The window's background, from y down. */
-    void panel(int y, int w, int h) {
-        int top = this.top + y;
+    /** The window's background. */
+    void panel(int w, int h) {
         if (!minecraft) {
             style.panel(g, left, top, w, h);
             return;
@@ -94,35 +84,8 @@ final class CreativeSkin {
         else g.text(font, text, left + x, top + y, muted ? style.mutedColor() : style.textColor());
     }
 
-    /**
-     * A tab on top of the window, made as wide as its name needs. The others go behind the
-     * window and the selected one in front of it, so it opens into the window.
-     */
-    void head(Font font, Rect r, int windowW, ItemStack icon, @Nullable Component name, boolean hovered, boolean selected) {
-        int x = left + r.x(), y = top + r.y();
-        int textColor;
-        if (minecraft) {
-            Identifier texture = (selected ? TABS_SELECTED : TABS)[r.x() == 0 ? 0 : r.right() == windowW ? 2 : 1];
-            int e = TAB_EDGE;
-            tabPart(texture, x, y, 0, e, e);
-            tabPart(texture, x + e, y, e, r.w() - 2 * e, TAB_W - 2 * e);
-            tabPart(texture, x + r.w() - e, y, TAB_W - e, e, e);
-            if (hovered && !selected) g.fill(x + 3, y + 5, x + r.w() - 3, y + r.h(), 0x30FFFFFF);
-            textColor = selected ? 0xFF404040 : 0xFFFFFFFF;
-        } else {
-            style.button(g, x, y + 2, r.w(), r.h() - 3, hovered, true, selected);
-            textColor = style.buttonTextColor(hovered, true, selected);
-        }
-        g.item(icon, x + 6, y + 8);
-        if (name != null) g.text(font, name, x + 25, y + 12, textColor, !(minecraft && selected));
-    }
-
-    private void tabPart(Identifier texture, int x, int y, int u, int w, int srcW) {
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, 0, w, TAB_H, srcW, TAB_H, TAB_W, TAB_H);
-    }
-
-    /** The frame around the list of tabs, sunk in like a slot. */
-    void list(Rect r) {
+    /** The frame around a group's tabs, sunk in like a slot. */
+    void tabBox(Rect r) {
         int x = left + r.x(), y = top + r.y(), right = x + r.w(), bottom = y + r.h();
         if (!minecraft) {
             g.fill(x, y, right, bottom, 0x60000000);
@@ -134,33 +97,23 @@ final class CreativeSkin {
         g.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFF8B8B8B);
     }
 
-    /** A tab in the list: its icon and its name, smaller when it has to be, never cut. */
-    void row(Font font, Rect r, ItemStack icon, Component name, boolean hovered, boolean selected) {
+    /** A tab: its icon, on a light square when it is the open one. */
+    void tab(Rect r, ItemStack icon, boolean hovered, boolean selected) {
         int x = left + r.x(), y = top + r.y();
-        int textColor;
         if (minecraft) {
             if (selected) {
                 g.fill(x, y, x + r.w(), y + r.h(), 0xFFFFFFFF);
                 g.fill(x + 1, y + 1, x + r.w() - 1, y + r.h() - 1, 0xFFC6C6C6);
             } else if (hovered) {
-                g.fill(x, y, x + r.w(), y + r.h(), 0x40FFFFFF);
+                g.fill(x, y, x + r.w(), y + r.h(), 0x60FFFFFF);
             }
-            textColor = selected ? 0xFF404040 : 0xFFFFFFFF;
-        } else {
-            if (selected || hovered) style.button(g, x, y, r.w(), r.h(), hovered, true, selected);
-            textColor = selected || hovered ? style.buttonTextColor(hovered, true, selected) : style.textColor();
+        } else if (selected || hovered) {
+            style.button(g, x, y, r.w(), r.h(), hovered, true, selected);
         }
-        g.item(icon, x + 2, y + 1);
-        int room = r.w() - 21 - 3, width = font.width(name);
-        float scale = width > room ? room / (float) width : 1f;
-        g.pose().pushMatrix();
-        g.pose().translate(x + 21, y + 9 - 4 * scale);
-        g.pose().scale(scale, scale);
-        g.text(font, name, 0, 0, textColor, !(minecraft && selected));
-        g.pose().popMatrix();
+        g.item(icon, x + (r.w() - 16) / 2, y + (r.h() - 16) / 2);
     }
 
-    void listBar(Rect bar, Rect thumb, boolean hovered) {
+    void tabBar(Rect bar, Rect thumb, boolean hovered) {
         int x = left + thumb.x(), y = top + thumb.y(), right = x + thumb.w(), bottom = y + thumb.h();
         g.fill(left + bar.x(), top + bar.y(), left + bar.right(), top + bar.bottom(), minecraft ? 0xFF555555 : 0x60000000);
         if (!minecraft) {
