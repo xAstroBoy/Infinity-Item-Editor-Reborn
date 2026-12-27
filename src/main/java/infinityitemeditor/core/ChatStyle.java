@@ -1,0 +1,169 @@
+package infinityitemeditor.core;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import infinityitemeditor.InfinityItemEditor;
+import infinityitemeditor.compat.LoaderPlatform;
+import infinityitemeditor.config.Config;
+import org.jspecify.annotations.Nullable;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * The chat prefix, nickname and tag. Kept in ChatPrefix's own chatprefix.json, so both mods share them. While
+ * ChatPrefix is installed it adds the prefix itself, and this only edits its settings.
+ */
+public final class ChatStyle {
+    public static final String MESSAGE = "{msg}";
+    public static final int MAX_MESSAGE = 256;
+    /** TotalFreedomMod's limits, counting only the letters you can see. */
+    public static final int MAX_NICK = 30, MAX_TAG = 20;
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final @Nullable Class<?> CHAT_PREFIX = findChatPrefix();
+    private static @Nullable ChatStyle instance;
+
+    public String prefix = "";
+    public boolean enabled = true;
+    /** A space between the prefix and the message. */
+    public boolean space;
+    public String nick = "";
+    public String tag = "";
+    /** Keeps the tag after leaving (/tag set -s). */
+    public boolean tagSaved;
+
+    private ChatStyle() {
+    }
+
+    private static @Nullable Class<?> findChatPrefix() {
+        try {
+            return Class.forName("com.example.chatprefix.PrefixConfig");
+        } catch (ClassNotFoundException | LinkageError e) {
+            return null;
+        }
+    }
+
+    private static Path file() {
+        return LoaderPlatform.configDir().resolve("chatprefix.json");
+    }
+
+    public static ChatStyle get() {
+        if (instance == null) reload();
+        return instance;
+    }
+
+    /** Reads the file again, as /chatprefix may have changed it. */
+    public static void reload() {
+        ChatStyle loaded = null;
+        try {
+            if (Files.isRegularFile(file())) loaded = GSON.fromJson(Files.readString(file(), StandardCharsets.UTF_8), ChatStyle.class);
+        } catch (IOException | RuntimeException e) {
+            InfinityItemEditor.LOGGER.warn("Could not read chatprefix.json", e);
+        }
+        if (loaded == null) loaded = new ChatStyle();
+        if (loaded.prefix == null) loaded.prefix = "";
+        if (loaded.nick == null) loaded.nick = "";
+        if (loaded.tag == null) loaded.tag = "";
+        instance = loaded;
+    }
+
+    public void save() {
+        try {
+            Files.createDirectories(file().getParent());
+            Files.writeString(file(), GSON.toJson(this), StandardCharsets.UTF_8);
+            if (CHAT_PREFIX != null) CHAT_PREFIX.getMethod("load", Path.class).invoke(null, LoaderPlatform.configDir());
+        } catch (IOException | ReflectiveOperationException e) {
+            InfinityItemEditor.LOGGER.warn("Could not save chatprefix.json", e);
+        }
+    }
+
+    /** What to send for a typed message. */
+    public static String outgoing(String message) {
+        if (CHAT_PREFIX == null) return get().apply(message);
+        if (!oldCodes()) return message;
+        // ChatPrefix can't write & codes, so it's kept out of this one message.
+        try {
+            if (!jarPaused) {
+                ChatStyle now = new ChatStyle();
+                now.prefix = String.valueOf(CHAT_PREFIX.getField("prefix").get(null));
+                now.space = CHAT_PREFIX.getField("space").getBoolean(null);
+                now.enabled = CHAT_PREFIX.getField("enabled").getBoolean(null);
+                if (now.enabled) {
+                    CHAT_PREFIX.getField("enabled").setBoolean(null, false);
+                    jarPaused = true;
+                }
+                paused = now;
+            }
+            return paused.apply(message);
+        } catch (ReflectiveOperationException e) {
+            return message;
+        }
+    }
+
+    private static boolean jarPaused;
+    private static ChatStyle paused;
+
+    /** Called every client tick, after any message has gone out. */
+    public static void tick() {
+        if (!jarPaused) return;
+        jarPaused = false;
+        try {
+            CHAT_PREFIX.getField("enabled").setBoolean(null, true);
+        } catch (ReflectiveOperationException e) {
+            InfinityItemEditor.LOGGER.warn("Could not turn ChatPrefix back on", e);
+        }
+    }
+
+    private static boolean oldCodes() {
+        return Config.get().chatOldCodes;
+    }
+
+    /** The message with the prefix on it, or without if it wouldn't fit. */
+    public String apply(String message) {
+        String full = message;
+        if (enabled && !prefix.isEmpty()) {
+            int at = prefix.indexOf(MESSAGE);
+            full = at < 0 ? prefix + (space ? " " : "") + message
+                    : prefix.substring(0, at) + message + prefix.substring(at + MESSAGE.length()).replace(MESSAGE, "");
+        }
+        if (oldCodes()) return inCodes(full, message);
+        return full.length() > MAX_MESSAGE ? message : full;
+    }
+
+    /** With tags written as & codes, or the fallback if it can't be made to fit. */
+    private static String inCodes(String text, String fallback) {
+        if (!MiniText.hasTags(text) && text.length() <= MAX_MESSAGE) return text;
+        String codes = MiniText.toCodes(MiniText.parse(text), MAX_MESSAGE);
+        return codes == null ? fallback : codes;
+    }
+
+    /** Commands of other plugins, which show tags as text. TotalFreedomMod's own read them. */
+    private static final Set<String> OTHER_PLUGINS = Set.of("msg", "tell", "w", "whisper", "m", "t", "pm", "emsg", "r", "reply", "er", "ereply",
+            "mail", "me", "ii", "ie", "itemedit", "itemrename", "rename", "itemname", "itemlore", "lore", "setlore", "editsign", "signedit", "holo", "hologram");
+
+    public static boolean isOtherPlugin(String command) {
+        String name = command.split(" ", 2)[0].toLowerCase(Locale.ROOT);
+        return OTHER_PLUGINS.contains(name.substring(name.indexOf(':') + 1));
+    }
+
+    /** What to send for a command, without the slash. Tags become & codes where they wouldn't work. */
+    public static String outgoingCommand(String command) {
+        if (!Config.get().chatTagsEverywhere || !isOtherPlugin(command) || !MiniText.hasTags(command)) return command;
+        return inCodes(command, command);
+    }
+
+    /** A nickname or tag command in the chosen format. */
+    public static String formatted(String command) {
+        return oldCodes() ? inCodes(command, command) : command;
+    }
+
+    /** Letters left for a message. */
+    public int room() {
+        return !enabled || prefix.isEmpty() ? MAX_MESSAGE
+                : MAX_MESSAGE - prefix.replace(MESSAGE, "").length() - (space && !prefix.contains(MESSAGE) ? 1 : 0);
+    }
+}

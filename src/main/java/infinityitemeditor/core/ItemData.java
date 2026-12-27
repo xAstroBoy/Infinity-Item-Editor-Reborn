@@ -299,6 +299,21 @@ public final class ItemData {
         return BuiltInRegistries.ITEM.getKey(item).toString();
     }
 
+    public static boolean isAirId(String id) {
+        return itemId(Items.AIR).equals(String.valueOf(Identifier.tryParse(id.trim())));
+    }
+
+    /**
+     * The closest thing to an air item. The game treats a real one as an empty slot and deletes it,
+     * so this is the same item with air's model and name.
+     */
+    public static DataResult<ItemStack> withAirLook(ItemStack stack) {
+        ItemStack copy = stack.copy();
+        copy.set(DataComponents.ITEM_MODEL, BuiltInRegistries.ITEM.getKey(Items.AIR));
+        copy.set(DataComponents.ITEM_NAME, Component.translatable("block.minecraft.air"));
+        return ItemStack.validateStrict(copy);
+    }
+
     /** Changes the item type, keeping the count and every component that still makes sense. */
     public static DataResult<ItemStack> withItem(ItemStack stack, Item item) {
         if (item == Items.AIR) {
@@ -310,6 +325,14 @@ public final class ItemData {
             DataResult<ItemStack> checked = ItemStack.validateStrict(converted);
             if (checked.result().isPresent()) {
                 return checked;
+            }
+            // Often only the count is too high (64 dirt to a sword): lower that rather than losing every component.
+            if (count > converted.getMaxStackSize()) {
+                converted.setCount(converted.getMaxStackSize());
+                checked = ItemStack.validateStrict(converted);
+                if (checked.result().isPresent()) {
+                    return checked;
+                }
             }
         } catch (RuntimeException ignored) {
             // The old components do not fit the new item; fall through to a clean stack.

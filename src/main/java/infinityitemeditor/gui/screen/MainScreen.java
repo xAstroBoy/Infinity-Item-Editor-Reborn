@@ -4,25 +4,28 @@ import com.mojang.blaze3d.platform.InputConstants;
 import infinityitemeditor.config.Config;
 import infinityitemeditor.core.ItemActions;
 import infinityitemeditor.core.ItemData;
-import infinityitemeditor.core.TextFormat;
+import infinityitemeditor.core.StyledText;
 import infinityitemeditor.collection.SavedItems;
 import infinityitemeditor.gui.EditSession;
 import infinityitemeditor.gui.ItemEditScreen;
 import infinityitemeditor.gui.style.StyleManager;
-import infinityitemeditor.gui.widget.FormatPalette;
 import infinityitemeditor.gui.widget.GlowPalette;
+import infinityitemeditor.gui.widget.IconButton;
 import infinityitemeditor.gui.widget.NumberSlider;
+import infinityitemeditor.gui.widget.RichTextBox;
+import infinityitemeditor.gui.widget.StyleTools;
 import infinityitemeditor.gui.widget.StyledButton;
 import infinityitemeditor.gui.widget.StyledCycle;
 import infinityitemeditor.gui.widget.StyledToggle;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,13 +43,16 @@ public class MainScreen extends ItemEditScreen {
     private static final String[] LEFT_TABS = {"gui.main.nbt", "gui.main.tooltip", "gui.main.tools"};
     private static final String[] RIGHT_TABS = {"gui.main.display", "gui.main.data", "gui.main.other"};
 
-    private EditBox nameField;
+    /** Kept when the widgets are rebuilt, so undo keeps working. */
+    private @Nullable RichTextBox nameBox;
+    private boolean nameHadFocus;
     private EditBox idField;
     private String idText;
     private boolean focusIdAfterInit;
 
     public MainScreen(@Nullable Screen parent, EditSession session) {
         super(Component.translatable("gui.main"), parent, session);
+        StyleTools.closeInline();
     }
 
     public static MainScreen forHand(@Nullable Screen parent) {
@@ -69,7 +75,7 @@ public class MainScreen extends ItemEditScreen {
     @Override
     protected void init() {
         Config config = Config.get();
-        int colW = 104;
+        int colW = columnWidth();
         int leftX = 6;
         int rightX = width - colW - 6;
         int cx = width / 2;
@@ -83,20 +89,8 @@ public class MainScreen extends ItemEditScreen {
                 }));
 
         // Tabs
-        int tabW = (colW - 4) / 3;
-        for (int i = 0; i < 3; i++) {
-            int tab = i;
-            add(StyledButton.of(leftX + i * (tabW + 2), 20, tabW, 16, Component.translatable(LEFT_TABS[i]), () -> {
-                config.mainLeftTab = tab;
-                config.save();
-                rebuildWidgets();
-            }).selected(config.mainLeftTab == i));
-            add(StyledButton.of(rightX + i * (tabW + 2), 20, tabW, 16, Component.translatable(RIGHT_TABS[i]), () -> {
-                config.mainRightTab = tab;
-                config.save();
-                rebuildWidgets();
-            }).selected(config.mainRightTab == i));
-        }
+        addTabs(leftX, colW, LEFT_TABS, config.mainLeftTab, tab -> config.mainLeftTab = tab);
+        addTabs(rightX, colW, RIGHT_TABS, config.mainRightTab, tab -> config.mainRightTab = tab);
         boolean pane = config.mainLivePane && config.mainLeftTab != 2;
         int leftEnd = addColumn(leftX, colW, leftEntries(config.mainLeftTab), pane);
         addColumn(rightX, colW, rightEntries(config.mainRightTab), false);
@@ -109,26 +103,35 @@ public class MainScreen extends ItemEditScreen {
         previewScale = 2;
         previewX = cx - 16;
         previewY = 22;
-        int fieldW = Math.min(200, width - 2 * colW - 30);
+        int fieldW = Math.min(240, width - 2 * colW - 30);
         int fx = cx - fieldW / 2;
         int y = 66;
 
-        nameField = add(new EditBox(font, fx, y, fieldW - 22, 18, Component.translatable("gui.main.name")));
-        add(StyledButton.of(fx + fieldW - 20, y - 1, 20, 20, Component.literal("✕"), () -> {
-            nameField.setValue("");
-            setComponent(DataComponents.CUSTOM_NAME, null);
-        })).tooltip(Component.translatable("gui.main.resetname"));
-        nameField.setMaxLength(1024);
-        nameField.setHint(Component.translatable("gui.main.name.hint").withStyle(ChatFormatting.DARK_GRAY));
         ItemStack s = stack();
-        Component customName = s.get(DataComponents.CUSTOM_NAME);
-        nameField.setValue(customName != null ? TextFormat.toLegacy(customName) : "");
-        nameField.setResponder(this::onNameChanged);
-        y += 20;
-        add(new FormatPalette(this, cx - 110, y));
-        y += 14;
+        if (nameBox == null) {
+            // Custom names are italic, in the rarity's color, unless told otherwise.
+            Style base = Style.EMPTY.withColor(s.getRarity().color()).withItalic(true);
+            nameBox = new RichTextBox(currentName(), 1, 1024, base, 0xFF000000, this::onNameChanged);
+        } else if (!nameBox.text().equals(currentName())) {
+            // Another editor, Reset or a paste changed the item behind the box.
+            nameBox.load(currentName());
+        }
+        nameBox.place(fx, y - 1, fieldW - 22, 20);
+        add(nameBox);
+        add(StyledButton.of(fx + fieldW - 20, y - 1, 20, 20, Component.literal("✕"), () -> {
+            setComponent(DataComponents.CUSTOM_NAME, null);
+            nameBox.load(new StyledText());
+        })).tooltip(Component.translatable("gui.main.resetname"));
+        y += 21;
+        y = StyleTools.addInline(this, nameBox, fx, y, fieldW, height < 300, this::rebuildWidgets);
+        // Room for the "Item ID" label, unless the window is too short for it.
+        y += height - 28 >= 248 ? 10 : 0;
 
-        idField = add(new EditBox(font, fx, y, fieldW, 18, Component.translatable("gui.main.id")));
+        // The picker lists every item in the game, with nothing left out.
+        add(StyledButton.of(fx + fieldW - 20, y - 1, 20, 20, Component.literal("☰"),
+                () -> open(new IdPickerScreen(this, IdPickerScreen.source("item"), idField.getValue(), this::onIdPicked))))
+                .tooltip(Component.translatable("gui.main.id.pick"));
+        idField = add(new EditBox(font, fx, y, fieldW - 22, 18, Component.translatable("gui.main.id")));
         idField.setMaxLength(256);
         idField.setValue(idText != null ? idText : ItemData.itemId(s.getItem()));
         idField.setResponder(this::onIdChanged);
@@ -139,41 +142,61 @@ public class MainScreen extends ItemEditScreen {
         int maxCount = 99;
         // A typed field beside each slider, as the 1.16 NumberField + slider pair.
         int numW = 32;
-        NumberSlider countSlider = add(NumberSlider.ofInt(fx + numW + 2, y, fieldW - numW - 2, 20, Component.translatable("gui.main.count"), 1, maxCount, s.getCount(), this::onCountChanged));
-        numberField(fx, y, numW, s.getCount(), 1, maxCount, countSlider, this::onCountChanged);
-        y += 24;
-
         Integer maxDamage = s.get(DataComponents.MAX_DAMAGE);
-        if (maxDamage != null && maxDamage > 0) {
-            int dmg = s.getOrDefault(DataComponents.DAMAGE, 0);
-            NumberSlider damageSlider = add(NumberSlider.ofInt(fx + numW + 2, y, fieldW - 44 - numW - 2, 20, Component.translatable("gui.main.damage"), 0, maxDamage, dmg,
-                    v -> setComponent(DataComponents.DAMAGE, v)));
-            numberField(fx, y, numW, dmg, 0, maxDamage, damageSlider, v -> setComponent(DataComponents.DAMAGE, v));
-            add(StyledButton.of(fx + fieldW - 40, y, 40, 20, Component.translatable("gui.main.maxdamage"), () -> open(new ComponentFormScreen(this, session, DataComponents.MAX_DAMAGE))));
-        } else {
-            add(StyledButton.of(fx, y, fieldW, 20, Component.translatable("gui.main.makedamageable"), this::makeDamageable));
-        }
-        y += 24;
+        boolean damageable = maxDamage != null && maxDamage > 0;
+        // Squeezed on short windows, so the last row stays above the footer.
+        int step = Math.clamp((height - 28 - y) / (damageable ? 6 : 5), 14, 24);
+        int rowH = Math.min(20, step - 2);
+        numberRow(fx, y, fieldW, rowH, numW, Component.translatable("gui.main.count"), 1, maxCount, maxCount, s.getCount(), this::onCountChanged);
+        y += step;
 
-        add(new StyledToggle(fx, y, fieldW / 2 - 2, 20, Component.translatable("flag.unbreakable"), s.has(DataComponents.UNBREAKABLE),
+        if (damageable) {
+            // Wide enough for the highest number the game takes, 2147483647.
+            int damageW = 68;
+            // Kept, so typing 5 on the way to 500 doesn't lower the damage to 5 for good.
+            int[] wantedDamage = {s.getOrDefault(DataComponents.DAMAGE, 0)};
+            NumberRow damage = numberRow(fx, y, fieldW, rowH, damageW, Component.translatable("gui.main.damage"), 0, maxDamage, maxDamage, wantedDamage[0], v -> {
+                wantedDamage[0] = v;
+                setComponent(DataComponents.DAMAGE, v);
+            });
+            y += step;
+            Component maxLabel = Component.translatable("gui.main.maxdamage");
+            NumberRow max = numberRow(fx, y, fieldW, rowH, damageW, null, 1, Integer.MAX_VALUE, Math.max(2048, maxDamage), maxDamage, v -> {
+                int shown = Math.min(wantedDamage[0], v);
+                ItemStack copy = stack().copy();
+                copy.set(DataComponents.MAX_DAMAGE, v);
+                copy.set(DataComponents.DAMAGE, shown);
+                if (apply(ItemStack.validateStrict(copy))) damage.setRange(v, shown);
+            });
+            // The box has the number; the slider can't show one above its own range.
+            max.slider.format(v -> maxLabel.getString());
+        } else {
+            add(StyledButton.of(fx, y, fieldW, rowH, Component.translatable("gui.main.makedamageable"), this::makeDamageable));
+        }
+        y += step;
+
+        add(new StyledToggle(fx, y, fieldW / 2 - 2, rowH, Component.translatable("flag.unbreakable"), s.has(DataComponents.UNBREAKABLE),
                 v -> setComponent(DataComponents.UNBREAKABLE, v ? Unit.INSTANCE : null)));
         Boolean glint = s.getComponentsPatch().split().added().get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
-        add(new StyledCycle<>(fx + fieldW / 2 + 2, y, fieldW / 2 - 2, 20, Component.translatable("gui.main.glint"),
+        add(new StyledCycle<>(fx + fieldW / 2 + 2, y, fieldW / 2 - 2, rowH, Component.translatable("gui.main.glint"),
                 Arrays.asList(null, Boolean.TRUE, Boolean.FALSE), glint,
                 v -> v == null ? Component.translatable("gui.main.default") : (v ? Component.translatable("gui.toggle.on") : Component.translatable("gui.toggle.off")),
                 v -> setComponent(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, v)));
-        y += 24;
+        y += step;
 
         List<Rarity> rarities = new ArrayList<>(Arrays.asList(Rarity.values()));
-        add(new StyledCycle<>(fx, y, fieldW, 20, Component.translatable("gui.main.rarity"), rarities, s.getOrDefault(DataComponents.RARITY, Rarity.COMMON),
+        add(new StyledCycle<>(fx, y, fieldW, rowH, Component.translatable("gui.main.rarity"), rarities, s.getOrDefault(DataComponents.RARITY, Rarity.COMMON),
                 r -> Component.literal(r.getSerializedName()).withStyle(r.color()), r -> setComponent(DataComponents.RARITY, r)));
-        y += 24;
+        y += step;
 
-        add(new StyledToggle(fx, y, fieldW / 2 - 2, 20, Component.translatable("gui.main.namelore"), TooltipFlagsScreen.isNameLoreOnly(s), v -> {
+        // Split by what the labels need: halves cut off "Name & lore only".
+        Component nameLore = Component.translatable("gui.main.namelore");
+        int nameLoreW = Math.clamp(font.width(nameLore) + font.width(": ") + font.width(Component.translatable("gui.toggle.off")) + 12, fieldW / 2 - 2, Math.max(fieldW / 2, fieldW - 72));
+        add(new StyledToggle(fx, y, nameLoreW, rowH, nameLore, TooltipFlagsScreen.isNameLoreOnly(s), v -> {
             apply(ItemStack.validateStrict(TooltipFlagsScreen.withNameLoreOnly(stack(), v)));
             rebuildWidgets();
         })).tooltip(Component.translatable("gui.main.namelore.tooltip"));
-        add(StyledButton.of(fx + fieldW / 2 + 2, y, fieldW / 2 - 2, 20, Component.translatable("gui.main.hidelines"), () -> open(new TooltipFlagsScreen(this, session))))
+        add(StyledButton.of(fx + nameLoreW + 4, y, fieldW - nameLoreW - 4, rowH, Component.translatable("gui.main.hidelines"), () -> open(new TooltipFlagsScreen(this, session))))
                 .tooltip(Component.translatable("gui.main.hidelines.tooltip"));
 
         // A spawn egg: the Glow Color strip, as on the Spawn Egg screen (when there is room above the footer).
@@ -192,26 +215,84 @@ public class MainScreen extends ItemEditScreen {
         }
     }
 
-    /** A typed number field linked to a slider: typing moves the slider, the slider fills the field. */
-    private void numberField(int x, int y, int w, int value, int min, int max, NumberSlider slider, java.util.function.IntConsumer onChange) {
-        EditBox box = add(new EditBox(font, x, y + 1, w, 18, Component.empty()));
-        box.setMaxLength(6);
+    /** A number box and a slider for the same value. The box may allow more than the slider reaches. */
+    private static final class NumberRow {
+        private final EditBox box;
+        private final NumberSlider slider;
+        private int value;
+        private int max;
+
+        private NumberRow(EditBox box, NumberSlider slider, int value, int max) {
+            this.box = box;
+            this.slider = slider;
+            this.value = value;
+            this.max = max;
+        }
+
+        /** Shows another range and value without reporting a change. */
+        private void setRange(int max, int value) {
+            this.max = max;
+            this.value = value;
+            slider.setRange(max, value);
+            box.setValue(Integer.toString(value));
+        }
+    }
+
+    private NumberRow numberRow(int x, int y, int w, int h, int boxW, @Nullable Component label, int min, int max, int sliderMax, int value,
+                                java.util.function.IntConsumer onChange) {
+        NumberSlider slider = add(NumberSlider.ofInt(x + boxW + 2, y, w - boxW - 2, h, label, min, sliderMax, value, onChange));
+        EditBox box = add(new EditBox(font, x, y + 1, boxW, h - 2, Component.empty()));
+        box.setMaxLength(10);
         box.setValue(Integer.toString(value));
+        NumberRow row = new NumberRow(box, slider, value, max);
         box.setResponder(v -> {
-            boolean ok = v.matches("[0-9]{1,6}");
-            int n = ok ? Integer.parseInt(v) : 0;
-            ok = ok && n >= min && n <= max;
+            long n = v.matches("[0-9]{1,10}") ? Long.parseLong(v) : -1;
+            boolean ok = n >= min && n <= row.max;
             box.setTextColor(ok ? 0xFFE0E0E0 : 0xFFFF5555);
-            if (ok && n != (int) slider.getNumber()) {
+            if (ok && n != row.value) {
+                row.value = (int) n;
                 slider.setNumber(n);
-                onChange.accept(n);
+                onChange.accept((int) n);
             }
         });
         slider.setOnChange(v -> {
-            int n = (int) Math.round(v);
-            onChange.accept(n);
-            if (!box.isFocused()) box.setValue(Integer.toString(n));
+            row.value = (int) Math.round(v);
+            box.setValue(Integer.toString(row.value));
+            onChange.accept(row.value);
         });
+        return row;
+    }
+
+    private StyledText currentName() {
+        Component name = stack().get(DataComponents.CUSTOM_NAME);
+        return name == null ? new StyledText() : StyledText.of(name);
+    }
+
+    /** Wide enough for an icon and the longest label of every tab, as far as the window has room. */
+    private int columnWidth() {
+        int need = 104;
+        for (int tab = 0; tab < 3; tab++) {
+            for (Entry e : leftEntries(tab)) need = Math.max(need, font.width(Component.translatable(e.key())) + IconButton.ICON_TEXT);
+            for (Entry e : rightEntries(tab)) need = Math.max(need, font.width(Component.translatable(e.key())) + IconButton.ICON_TEXT);
+        }
+        return Math.clamp(need, 104, Math.max(104, Math.min(190, (width - 230) / 2)));
+    }
+
+    /** Three tabs over a column, each as wide as its label needs. */
+    private void addTabs(int x, int w, String[] keys, int selected, java.util.function.IntConsumer select) {
+        int spare = w - 2 * (keys.length - 1);
+        int[] needs = new int[keys.length];
+        for (int i = 0; i < keys.length; i++) spare -= needs[i] = font.width(Component.translatable(keys[i])) + 8;
+        for (int i = 0; i < keys.length; i++) {
+            int tab = i, extra = Math.floorDiv(spare, keys.length - i);
+            spare -= extra;
+            add(StyledButton.of(x, 20, needs[i] + extra, 16, Component.translatable(keys[i]), () -> {
+                select.accept(tab);
+                Config.save();
+                rebuildWidgets();
+            }).selected(selected == i));
+            x += needs[i] + extra + 2;
+        }
     }
 
     /** Adds a column of entry buttons; returns the y below the last one. */
@@ -224,15 +305,20 @@ public class MainScreen extends ItemEditScreen {
             if (!hide || entry.applies().test(s)) shown.add(entry);
         }
         // Squeeze the buttons when the window is short, so no entry is ever hidden. With a
-        // pane below, the buttons stay 16 high so the pane gets the rest.
-        int step = shown.isEmpty() ? 20 : Math.max(12, Math.min(compact ? 18 : 20, (height - 28 - y) / shown.size()));
+        // pane below, the buttons are a bit lower so the pane gets the rest.
+        int step = shown.isEmpty() ? 20 : Math.max(10, Math.min(compact && height < 400 ? 18 : 22, (height - 28 - y) / shown.size()));
         int h = step - 2;
         for (Entry entry : shown) {
             boolean applies = entry.applies().test(s);
-            StyledButton button = add(StyledButton.of(x, y, w, h, Component.translatable(entry.key()), () -> {
+            Component label = Component.translatable(entry.key());
+            java.util.function.Consumer<net.minecraft.client.input.InputWithModifiers> action = input -> {
                 Screen screen = entry.opener().get();
                 if (screen != null) open(screen);
-            })).dimmed(!applies);
+            };
+            // In a narrow window the label goes before the icon.
+            ItemStack icon = font.width(label) <= w - IconButton.ICON_TEXT ? EditorIcons.of(entry.key()) : null;
+            StyledButton button = add(icon != null ? new IconButton(x, y, w, h, label, icon, action) : new StyledButton(x, y, w, h, label, action))
+                    .dimmed(!applies);
             if (!applies) button.tooltip(Component.translatable("gui.main.notapplicable"));
             y += step;
         }
@@ -293,7 +379,8 @@ public class MainScreen extends ItemEditScreen {
                     showOk(Component.translatable("gui.main.stylechanged", StyleManager.get().name()));
                     return null;
                 }));
-                list.add(new Entry("gui.headcollection", () -> new HeadCollectionScreen(this)));
+                list.add(new Entry("gui.chatstyle", () -> new ChatStyleScreen(this, null)));
+                list.add(new Entry("gui.headcollection",() -> new HeadCollectionScreen(this)));
                 list.add(new Entry("gui.itemspawner", () -> new ItemSpawnerScreen(this)));
                 list.add(new Entry("gui.tagexplorer", () -> new TagExplorerScreen(this, stack())));
                 list.add(new Entry("gui.externalnbt", () -> new ExternalNbtScreen(this, session)));
@@ -380,6 +467,7 @@ public class MainScreen extends ItemEditScreen {
                 java.util.function.Predicate<ItemStack> entity = s -> s.has(DataComponents.ENTITY_DATA)
                         || s.getItem() instanceof net.minecraft.world.item.SpawnEggItem;
                 list.add(new Entry("gui.entity", () -> new EntityScreen(this, session), entity));
+                list.add(new Entry("gui.trades", () -> new TradesScreen(this, session), TradesScreen::isMerchant));
                 list.add(new Entry("gui.variants", () -> new VariantScreen(this, session),
                         entity.or(s -> s.getItem() instanceof net.minecraft.world.item.MobBucketItem)
                                 .or(is(net.minecraft.world.item.Items.PAINTING))));
@@ -412,11 +500,22 @@ public class MainScreen extends ItemEditScreen {
 
     // ---------------------------------------------------------------- field handlers
 
-    private void onNameChanged(String text) {
-        if (text.isEmpty()) {
-            setComponent(DataComponents.CUSTOM_NAME, null);
+    private void onNameChanged() {
+        setComponent(DataComponents.CUSTOM_NAME, nameBox.text().isEmpty() ? null : nameBox.text().toComponent());
+    }
+
+    /** The picker returns to this screen right after, which rebuilds the widgets from the new item. */
+    private void onIdPicked(String id) {
+        Optional<Item> item = ItemData.itemById(id);
+        if (item.isPresent()) {
+            if (apply(ItemData.withItem(stack(), item.get()))) idText = id;
+        } else if (ItemData.isAirId(id)) {
+            if (apply(ItemData.withAirLook(stack()))) {
+                idText = null;
+                showOk(Component.translatable("gui.main.id.air"));
+            }
         } else {
-            setComponent(DataComponents.CUSTOM_NAME, TextFormat.parse(text));
+            showError(Component.translatable("gui.main.id.notitem", id).getString());
         }
     }
 
@@ -491,8 +590,23 @@ public class MainScreen extends ItemEditScreen {
     }
 
     @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        nameHadFocus = getFocused() == nameBox;
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    /** Back to the name after using a button, so typing goes on. */
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        boolean handled = super.mouseReleased(event);
+        if (nameHadFocus && minecraft.gui.screen() == this && !(getFocused() instanceof EditBox)) setFocused(nameBox);
+        nameHadFocus = false;
+        return handled;
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
-        boolean typing = getFocused() instanceof EditBox;
+        boolean typing = getFocused() instanceof EditBox || getFocused() instanceof RichTextBox;
         if (!typing) {
             if (event.isCopy()) {
                 copySnbt();
@@ -522,8 +636,8 @@ public class MainScreen extends ItemEditScreen {
         if (idField != null) {
             g.text(font, Component.translatable("gui.main.id"), idField.getX(), idField.getY() - 9, StyleManager.get().mutedColor());
         }
-        if (nameField != null) {
-            g.text(font, Component.translatable("gui.main.name"), nameField.getX(), nameField.getY() - 9, StyleManager.get().mutedColor());
+        if (nameBox != null) {
+            g.text(font, Component.translatable("gui.main.name"), nameBox.getX(), nameBox.getY() - 9, StyleManager.get().mutedColor());
         }
         if (paneTop > 0) {
             int paneH = height - 30 - paneTop;
@@ -552,3 +666,4 @@ public class MainScreen extends ItemEditScreen {
         }
     }
 }
+

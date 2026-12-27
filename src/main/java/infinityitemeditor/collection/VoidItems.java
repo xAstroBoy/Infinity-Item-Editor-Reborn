@@ -17,15 +17,15 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -33,8 +33,10 @@ import java.util.stream.Stream;
  * equipment into a persistent searchable "Void" creative tab (newest first).
  */
 public final class VoidItems {
-    private static List<String> lines;
-    private static Set<String> seen;
+    /** The items as SNBT, newest first, by what makes them different (see {@link VoidKey}). */
+    private static LinkedHashMap<CompoundTag, String> entries;
+    /** If the entries were sorted out with colors ignored. */
+    private static boolean colorsIgnored;
     private static int scanTick;
     private static boolean importChecked;
 
@@ -51,29 +53,89 @@ public final class VoidItems {
     }
 
     private static void ensureLoaded() {
-        if (lines != null) return;
-        lines = new ArrayList<>();
-        seen = new LinkedHashSet<>();
-        Path file = file();
-        if (Files.isRegularFile(file)) {
+        boolean ignoreColors = Config.get().voidMergeColors;
+        if (entries != null && (colorsIgnored || !ignoreColors)) return;
+        colorsIgnored = ignoreColors;
+        List<String> lines = new ArrayList<>();
+        if (entries != null) {
+            // The setting was turned on: the same items, sorted out again.
+            lines.addAll(entries.values());
+        } else if (Files.isRegularFile(file())) {
             try {
-                for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                for (String line : Files.readAllLines(file(), StandardCharsets.UTF_8)) {
                     String trimmed = line.trim();
-                    if (!trimmed.isEmpty() && !trimmed.startsWith("#") && seen.add(trimmed)) {
-                        lines.add(trimmed);
-                    }
+                    if (!trimmed.isEmpty() && !trimmed.startsWith("#")) lines.add(trimmed);
                 }
             } catch (IOException e) {
                 InfinityItemEditor.LOGGER.warn("Could not read void items", e);
             }
         }
+        entries = new LinkedHashMap<>();
+        for (String line : lines) {
+            CompoundTag tag = parse(line);
+            if (tag == null) {
+                // Kept as it is: a later version of the game or a mod may read it.
+                CompoundTag unreadable = new CompoundTag();
+                unreadable.putString("unreadable", line);
+                entries.putIfAbsent(unreadable, line);
+            } else {
+                add(tag, line, false);
+            }
+        }
+        if (entries.size() < lines.size()) {
+            InfinityItemEditor.LOGGER.info("Void: {} items, {} duplicates removed", entries.size(), lines.size() - entries.size());
+            if (backup()) save();
+        }
     }
 
-    public static List<ItemStack> items() {
+    /** Copies the file before duplicates are taken out of it. Never replaces an earlier copy. */
+    private static boolean backup() {
+        if (!Files.isRegularFile(file())) return true;
+        try {
+            Path copy = file().resolveSibling("void_items-with-duplicates.snbt");
+            for (int i = 2; Files.exists(copy); i++) copy = file().resolveSibling("void_items-with-duplicates-" + i + ".snbt");
+            Files.copy(file(), copy);
+            return true;
+        } catch (IOException e) {
+            InfinityItemEditor.LOGGER.warn("Could not back up the void items, so the file is left as it is", e);
+            return false;
+        }
+    }
+
+    private static @Nullable CompoundTag parse(String snbt) {
+        return ItemData.parseSnbt(snbt).result().orElse(null) instanceof CompoundTag tag ? tag : null;
+    }
+
+    /** Adds an item. If it's there already, the less worn of the two stays. True if it's new. */
+    private static boolean add(CompoundTag tag, String line, boolean first) {
+        CompoundTag key = VoidKey.of(tag, colorsIgnored);
+        if (key == null) return false;
+        String known = entries.get(key);
+        if (known == null) {
+            if (first) entries.putFirst(key, line);
+            else entries.put(key, line);
+            return true;
+        }
+        int damage = VoidKey.damage(tag);
+        CompoundTag knownTag = parse(known);
+        if (knownTag != null && damage < VoidKey.damage(knownTag)) {
+            entries.put(key, line);
+            improved = true;
+        }
+        return false;
+    }
+
+    /** If a worn item was replaced by a better one since the last save. */
+    private static boolean improved;
+
+    public static synchronized List<ItemStack> items() {
         ensureLoaded();
-        boolean hideHeads = Config.get().voidTabHideHeads;
+        boolean hideHeads = Config.get().voidTabHideHeads, hideOrdinary = Config.get().voidHideOrdinary;
         List<ItemStack> result = new ArrayList<>();
-        for (String line : new ArrayList<>(lines)) {
+        for (var entry : new ArrayList<>(entries.entrySet())) {
+            // Only hidden: the file keeps them, for when the setting is turned off.
+            if (hideOrdinary && VoidKey.ordinary(entry.getKey())) continue;
+            String line = entry.getValue();
             ItemData.fromSnbt(line).result().ifPresent(stack -> {
                 if (!stack.isEmpty() && (!hideHeads || !stack.is(Items.PLAYER_HEAD))) {
                     result.add(stack);
@@ -85,7 +147,10 @@ public final class VoidItems {
 
     /** Records an item if it has custom components and is not already in the Void cache. */
     public static synchronized boolean record(ItemStack stack) {
-        if (!recordInternal(stack)) return false;
+        if (!recordInternal(stack)) {
+            if (improved) save();
+            return false;
+        }
         save();
         notifyAdded(stack);
         return true;
@@ -105,6 +170,8 @@ public final class VoidItems {
         if (added > 0) {
             save();
             if (lastAdded != null) notifyAdded(lastAdded);
+        } else if (improved) {
+            save();
         }
         return added;
     }
@@ -120,12 +187,9 @@ public final class VoidItems {
         } catch (RuntimeException e) {
             return false;
         }
-        if (!seen.add(snbt)) return false;
-        lines.addFirst(snbt);
-        while (lines.size() > maxEntries()) {
-            String removed = lines.removeLast();
-            seen.remove(removed);
-        }
+        CompoundTag tag = parse(snbt);
+        if (tag == null || Config.get().voidHideOrdinary && VoidKey.ordinary(tag) || !add(tag, snbt, true)) return false;
+        while (entries.size() > maxEntries()) entries.pollLastEntry();
         return true;
     }
 
@@ -240,20 +304,19 @@ public final class VoidItems {
                         failed++;
                         continue;
                     }
-                    boolean isNew = seen.add(snbt);
-                    if (!isNew) {
+                    CompoundTag tag = parse(snbt);
+                    if (tag == null) {
+                        failed++;
+                    } else if (add(tag, snbt, false)) {
+                        added++;
+                    } else {
                         duplicates++;
-                        continue;
                     }
-                    lines.add(snbt);
-                    added++;
                 }
             }
         }
-        while (lines.size() > maxEntries()) {
-            seen.remove(lines.removeLast());
-        }
-        if (added > 0) save();
+        while (entries.size() > maxEntries()) entries.pollLastEntry();
+        if (added > 0 || improved) save();
         try {
             Files.createDirectories(importMarker().getParent());
             Files.writeString(importMarker(), "Infinity Item Editor Re void imported\n", StandardCharsets.UTF_8);
@@ -293,20 +356,20 @@ public final class VoidItems {
         }
     }
 
-    public static void clear() {
+    public static synchronized void clear() {
         ensureLoaded();
-        lines.clear();
-        seen.clear();
+        entries.clear();
         save();
     }
 
     private static void save() {
+        improved = false;
         Path file = file();
         try {
             Files.createDirectories(file.getParent());
-            List<String> out = new ArrayList<>(lines.size() + 1);
+            List<String> out = new ArrayList<>(entries.size() + 1);
             out.add("# Infinity Item Editor Void cache: custom items collected from chat hovers & nearby entities");
-            out.addAll(lines);
+            out.addAll(entries.values());
             Files.write(file, out, StandardCharsets.UTF_8);
         } catch (IOException e) {
             InfinityItemEditor.LOGGER.warn("Could not save void items", e);

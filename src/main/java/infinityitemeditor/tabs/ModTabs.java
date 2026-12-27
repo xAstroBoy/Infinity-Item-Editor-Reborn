@@ -40,7 +40,7 @@ public final class ModTabs {
     private static volatile CreativeModeTab buildingOnSelect;
     /** Tabs with their own search bar whose items also show in the vanilla search tab. */
     private static final java.util.Set<String> IN_VANILLA_SEARCH = java.util.Set.of(
-            "hidden", "block_states", "unobtainable", "mob_variants", "sulfur_cubes", "banners", "fireworks", "void", "saved");
+            "mob_presets", "hidden", "block_states","unobtainable", "mob_variants", "sulfur_cubes", "banners", "fireworks", "void", "saved");
     /** World-dependent tabs that change while playing and should not run during global CreativeMenu open. */
     private static final java.util.Set<String> WORLD_LAZY = java.util.Set.of(
             "nearby_blocks", "nearby_players", "loaded_block_entities");
@@ -55,7 +55,8 @@ public final class ModTabs {
         Config config = Config.get();
         if (config.presetsTabEnabled) {
             register("presets", "itemGroup.infinityitemeditor.presets", () -> new ItemStack(Items.COMMAND_BLOCK), false, TabContents::presets);
-            register("tf_admin_toolkit", "itemGroup.infinityitemeditor.tf_admin_toolkit", () -> new ItemStack(Items.MACE), true, TabContents::tfAdminToolkit);
+            register("mob_presets", "itemGroup.infinityitemeditor.mob_presets", () -> new ItemStack(Items.HORSE_SPAWN_EGG), true, MobPresets::add);
+            register("tf_admin_toolkit","itemGroup.infinityitemeditor.tf_admin_toolkit", () -> new ItemStack(Items.MACE), true, TabContents::tfAdminToolkit);
         }
         if (config.armorTrimsTabEnabled) {
             register("armor_trims", "itemGroup.infinityitemeditor.trims", () -> new ItemStack(Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE), false, TabContents::trims);

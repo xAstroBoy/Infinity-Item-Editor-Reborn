@@ -73,10 +73,27 @@ public class StyledButton extends CompatButton {
         extractLabel(g, style, hovered);
     }
 
+    /** A label too wide for the button goes on more lines instead of being cut; the button must be high enough for them. */
+    protected boolean wrap;
+
+    public StyledButton wrap(boolean wrap) {
+        this.wrap = wrap;
+        return this;
+    }
+
     protected void extractLabel(GuiGraphicsExtractor g, Style style, boolean hovered) {
         var font = GuiUtil.font();
-        var text = GuiUtil.ellipsize(font, getMessage(), getWidth() - 6);
         int color = dimmed && !hovered ? style.mutedColor() : style.buttonTextColor(hovered, active, selected);
+        if (wrap && font.width(getMessage()) > getWidth() - 6) {
+            var lines = font.split(getMessage(), Math.max(1, getWidth() - 8));
+            int y = getY() + (getHeight() - (lines.size() * 10 - 2)) / 2;
+            for (var line : lines) {
+                g.text(font, line, getX() + (getWidth() - font.width(line)) / 2, y, color);
+                y += 10;
+            }
+            return;
+        }
+        var text = GuiUtil.ellipsize(font, getMessage(), getWidth() - 6);
         int textX = getX() + (getWidth() - font.width(text)) / 2;
         g.text(font, text, textX, getY() + (getHeight() - 8) / 2, color);
     }

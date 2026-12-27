@@ -98,8 +98,18 @@ public class Config {
     public boolean playerNameplatesEnabled = true;
     /** Hides a chat message that is identical to the one before it (the original's chat handler). */
     public boolean dedupeChat = false;
-    /** Scrambled (obfuscated, §k) text in chat is shown plainly. Toggled with the chat reveal key. */
+    /** Scrambled (obfuscated, §k) text is shown plainly everywhere, not only in chat. Toggled with the reveal key. */
     public boolean chatRevealObfuscated = false;
+    /** Items in the Void that differ only in color count as the same: leather, shields and banners. */
+    public boolean voidMergeColors = true;
+    /** Leaves things anyone can make out of the Void: normal enchantments, trims, dyes, plain potions, anvil names. */
+    public boolean voidHideOrdinary = true;
+    /** Color codes and a preview of the message on the chat screen. */
+    public boolean chatColorBar = true;
+    /** Sends styled messages as {@code &} codes instead of tags, for servers that only read those. */
+    public boolean chatOldCodes = false;
+    /** Turns tags in other plugins' commands (/msg, /itemrename...) into {@code &} codes, as they don't read tags. */
+    public boolean chatTagsEverywhere = true;
     /** Chat says who hit you with which potion (or tipped arrow) and what effect it gave you. */
     public boolean potionHitLog = true;
     /** Tooltips use the editor style's colors when a non-vanilla style is active. */

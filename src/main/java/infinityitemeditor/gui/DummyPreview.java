@@ -53,7 +53,27 @@ public final class DummyPreview {
         return collapsed ? TITLE : H;
     }
 
+    /** A fixed place a screen gives the panel in its own layout; it can't be dragged away from there. */
+    private boolean docked;
+    private int dockX, dockY;
+
+    public void dock(int x, int y) {
+        docked = true;
+        dockX = x;
+        dockY = y;
+    }
+
+    /** The size of the open panel, for a screen that docks it. */
+    public static int panelWidth() {
+        return W;
+    }
+
+    public static int panelHeight() {
+        return H;
+    }
+
     private int x(int screenW) {
+        if (docked) return dockX;
         Config c = Config.get();
         int w = width(c.dummyCollapsed);
         int x = c.dummyX < 0 ? screenW - w - 6 : c.dummyX;
@@ -61,6 +81,7 @@ public final class DummyPreview {
     }
 
     private int y(int screenH) {
+        if (docked) return dockY;
         Config c = Config.get();
         int h = height(c.dummyCollapsed);
         int y = c.dummyY < 0 ? 22 : c.dummyY;
@@ -277,6 +298,7 @@ public final class DummyPreview {
             return true;
         }
         if (my < y + TITLE) {
+            if (docked) return true;
             movingPanel = true;
             grabX = mx - x;
             grabY = my - y;

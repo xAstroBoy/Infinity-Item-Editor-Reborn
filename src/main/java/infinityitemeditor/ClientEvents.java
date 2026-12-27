@@ -36,6 +36,7 @@ public final class ClientEvents {
     private static KeyMapping copyInventory;
     private static KeyMapping revealObfuscated;
     private static KeyMapping settings;
+    private static KeyMapping chatStyle;
     private static KeyMapping revealModels;
 
     private ClientEvents() {
@@ -57,11 +58,13 @@ public final class ClientEvents {
         makeKey = LoaderPlatform.registerKey(new KeyMapping("key.makekey", InputConstants.KEY_J, CATEGORY));
         // Copies the looked-at player's (or mob's) armor and held items; with Shift, items into shulker boxes.
         copyInventory = LoaderPlatform.registerKey(new KeyMapping("key.copyinventory", InputConstants.KEY_O, CATEGORY));
-        // Shows scrambled (obfuscated, §k) chat text as plain text; again scrambles it back.
+        // Shows scrambled (obfuscated, §k) text as plain text; again scrambles it back.
         revealObfuscated = LoaderPlatform.registerKey(new KeyMapping("key.chatreveal", InputConstants.KEY_I, CATEGORY));
         // The settings screen (also a button in the Escape menu): unbound, set it in Controls.
         revealModels = LoaderPlatform.registerKey(new KeyMapping("key.revealdisguise", InputConstants.UNKNOWN.getValue(), CATEGORY));
         settings = LoaderPlatform.registerKey(new KeyMapping("key.settings", InputConstants.UNKNOWN.getValue(), CATEGORY));
+        // Chat prefix, nickname and tag; also the Aa button in chat.
+        chatStyle = LoaderPlatform.registerKey(new KeyMapping("key.chatstyle", InputConstants.UNKNOWN.getValue(), CATEGORY));
 
         LoaderPlatform.onClientTick(ClientEvents::tick);
         // As in the original, the keys also work while an inventory or container screen is open.
@@ -77,6 +80,7 @@ public final class ClientEvents {
             LoaderPlatform.onScreenAfterKey(screen, (s, key) -> containerKey(mc, s, key));
         });
         infinityitemeditor.gui.VanillaColorHelper.register();
+        infinityitemeditor.gui.ChatStyleBar.register();
         infinityitemeditor.gui.ChatItemGrab.register();
         infinityitemeditor.gui.ContainerPeek.register();
         infinityitemeditor.render.MobHeldItems.register();
@@ -288,6 +292,7 @@ public final class ClientEvents {
     }
 
     private static void tick(Minecraft mc) {
+        infinityitemeditor.core.ChatStyle.tick();
         infinityitemeditor.render.InvisiblePlayerNameplates.tick(mc);
         infinityitemeditor.render.DisguiseModels.tick(mc);
         if (mc.player == null) {
@@ -300,6 +305,7 @@ public final class ClientEvents {
             while (copyInventory.consumeClick()) ;
             while (revealObfuscated.consumeClick()) ;
             while (settings.consumeClick()) ;
+            while (chatStyle.consumeClick()) ;
             return;
         }
         infinityitemeditor.core.PotionHitLog.tick(mc);
@@ -319,6 +325,9 @@ public final class ClientEvents {
         }
         while (settings.consumeClick()) {
             if (mc.gui.screen() == null) mc.gui.setScreen(new infinityitemeditor.gui.screen.SettingsScreen(null));
+        }
+        while (chatStyle.consumeClick()) {
+            if (mc.gui.screen() == null) mc.gui.setScreen(new infinityitemeditor.gui.screen.ChatStyleScreen(null, null));
         }
         while (copyInventory.consumeClick()) {
             if (mc.gui.screen() == null) {

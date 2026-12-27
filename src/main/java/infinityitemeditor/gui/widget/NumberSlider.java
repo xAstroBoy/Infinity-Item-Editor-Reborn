@@ -18,7 +18,7 @@ import java.util.function.DoubleFunction;
 public class NumberSlider extends CompatSlider {
     private final Component label;
     private final double min;
-    private final double max;
+    private double max;
     private final int decimals;
     private DoubleConsumer onChange;
     private DoubleFunction<String> formatter;
@@ -52,6 +52,12 @@ public class NumberSlider extends CompatSlider {
         if (decimals == 0) return Math.round(v);
         double scale = Math.pow(10, decimals);
         return Math.round(v * scale) / scale;
+    }
+
+    /** Changes the top of the range and shows this number in it, without reporting a change. */
+    public void setRange(double max, double number) {
+        this.max = max;
+        setNumber(number);
     }
 
     public void setNumber(double number) {
