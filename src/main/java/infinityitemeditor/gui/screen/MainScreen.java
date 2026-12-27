@@ -357,7 +357,8 @@ public class MainScreen extends ItemEditScreen {
         List<Entry> list = new ArrayList<>();
         switch (tab) {
             case 0 -> {
-                if (CommandBinds.available()) list.add(new Entry("gui.bindcommand", () -> CommandBinds.screen(this, stack())));
+                if (CommandBinds.available()) list.add(new Entry("gui.bindcommand", () -> CommandBinds.screen(this, stack(),
+                        id -> session.stack = CommandBinds.withBindId(session.stack, id))));
                 list.add(new Entry("gui.abilities", () -> new AbilitiesScreen(this, session)));
                 list.add(new Entry("gui.components", () -> new ComponentBrowserScreen(this, session)));
                 list.add(new Entry("gui.nbt", () -> new NbtTreeScreen(this, session)));
