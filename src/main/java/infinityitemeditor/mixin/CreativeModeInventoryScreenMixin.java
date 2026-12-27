@@ -8,6 +8,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -31,6 +32,12 @@ public abstract class CreativeModeInventoryScreenMixin {
     @Shadow private EditBox searchBox;
     @Shadow private float scrollOffs;
     @Shadow private boolean ignoreTextInput;
+
+    /** The tab that was open when its setting was turned off (a head tab...) is gone: start on the default one. */
+    @Inject(method = "init()V", at = @At("HEAD"))
+    private void infinityitemeditor$leaveHiddenTab(CallbackInfo ci) {
+        if (ModTabs.isOff(selectedTab)) selectedTab = CreativeModeTabs.getDefaultTab();
+    }
 
     @Inject(method = "selectTab", at = @At("HEAD"))
     private void infinityitemeditor$rebuildTab(CreativeModeTab tab, CallbackInfo ci) {
