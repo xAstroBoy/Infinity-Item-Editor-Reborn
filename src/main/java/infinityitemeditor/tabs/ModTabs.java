@@ -19,6 +19,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -52,53 +53,52 @@ public final class ModTabs {
     }
 
     public static void register() {
-        Config config = Config.get();
-        if (config.presetsTabEnabled) {
+        if (on(config -> config.presetsTabEnabled)) {
             register("presets", "itemGroup.infinityitemeditor.presets", () -> new ItemStack(Items.COMMAND_BLOCK), false, TabContents::presets);
             register("mob_presets", "itemGroup.infinityitemeditor.mob_presets", () -> new ItemStack(Items.HORSE_SPAWN_EGG), true, MobPresets::add);
             register("tf_admin_toolkit","itemGroup.infinityitemeditor.tf_admin_toolkit", () -> new ItemStack(Items.MACE), true, TabContents::tfAdminToolkit);
         }
-        if (config.armorTrimsTabEnabled) {
+        if (on(config -> config.armorTrimsTabEnabled)) {
             register("armor_trims", "itemGroup.infinityitemeditor.trims", () -> new ItemStack(Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE), false, TabContents::trims);
         }
-        if (config.bannersTabEnabled) {
+        if (on(config -> config.bannersTabEnabled)) {
             register("banners", "itemGroup.infinityitemeditor.banners",
                     () -> new ItemStack(infinityitemeditor.core.ItemData.itemById("minecraft:cyan_banner").orElse(Items.SHIELD)), true, TabContents::banners);
         }
-        if (config.fireworksTabEnabled) {
+        if (on(config -> config.fireworksTabEnabled)) {
             register("fireworks", "itemGroup.infinityitemeditor.fireworks", () -> new ItemStack(Items.FIREWORK_ROCKET), true, TabContents::fireworks);
         }
-        if (config.voidTabEnabled) {
+        if (on(config -> config.voidTabEnabled)) {
             register("void", "itemGroup.infinityitemeditor.void", () -> new ItemStack(Items.ENDER_EYE), true,
                     (params, out) -> infinityitemeditor.collection.VoidItems.items().forEach(out::accept));
         }
-        if (config.updateTabsEnabled) {
+        if (on(config -> config.updateTabsEnabled)) {
             register("aquatic", "itemGroup.aquatic", () -> new ItemStack(Items.TRIDENT), false, TabContents::aquatic);
             register("villageandpillage", "itemGroup.villageandpillage", () -> new ItemStack(Items.CROSSBOW), false, TabContents::villageAndPillage);
         }
-        if (config.hiddenItemsTabEnabled) {
+        if (on(config -> config.hiddenItemsTabEnabled)) {
             register("hidden", "itemGroup.unavailable", () -> new ItemStack(Items.BARRIER), true, TabContents::hidden);
             register("block_states", "itemGroup.infinityitemeditor.blockstates", () -> new ItemStack(Items.SCULK_SHRIEKER), true, TabContents::blockStates);
             register("unobtainable", "itemGroup.infinityitemeditor.unobtainable", () -> new ItemStack(Items.BEDROCK), true, TabContents::unobtainable);
         }
-        if (config.savedItemsTabEnabled) {
+        if (on(config -> config.savedItemsTabEnabled)) {
             saved = register("saved", "itemGroup.ItemCollections", () -> new ItemStack(Items.ENDER_CHEST), true,
                     (params, out) -> {
                         SavedItems.items().forEach(out::accept);
                         infinityitemeditor.collection.LegacyCollections.boxes().forEach(out::accept);
                     });
         }
-        if (config.nearbyBlocksTabEnabled) {
+        if (on(config -> config.nearbyBlocksTabEnabled)) {
             register("nearby_blocks", "itemGroup.nearbyblocks", () -> new ItemStack(Items.GRASS_BLOCK), true, TabContents::nearbyBlocks);
         }
-        if (config.variantsTabEnabled) {
+        if (on(config -> config.variantsTabEnabled)) {
             register("mob_variants", "itemGroup.infinityitemeditor.variants", () -> {
                 ItemStack icon = new ItemStack(Items.AXOLOTL_BUCKET);
                 icon.set(net.minecraft.core.component.DataComponents.AXOLOTL_VARIANT, net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.BLUE);
                 return icon;
             }, true, TabContents::variants);
         }
-        if (config.sulfurCubesTabEnabled) {
+        if (on(config -> config.sulfurCubesTabEnabled)) {
             register("sulfur_cubes", "itemGroup.infinityitemeditor.sulfurcubes", () -> {
                 ItemStack icon = new ItemStack(Items.SULFUR_CUBE_BUCKET);
                 icon.set(net.minecraft.core.component.DataComponents.SULFUR_CUBE_CONTENT,
@@ -106,15 +106,15 @@ public final class ModTabs {
                 return icon;
             }, true, TabContents::sulfurCubes);
         }
-        if (config.nearbyPlayersTabEnabled) {
+        if (on(config -> config.nearbyPlayersTabEnabled)) {
             nearbyPlayers = register("nearby_players", "itemGroup.infinityitemeditor.nearbyplayers", () -> new ItemStack(Items.PLAYER_HEAD), true,
                     TabContents::nearbyPlayers);
         }
-        if (config.loadedBlockEntitiesTabEnabled) {
+        if (on(config -> config.loadedBlockEntitiesTabEnabled)) {
             register("loaded_block_entities", "itemGroup.tileentities",
                     () -> new ItemStack(infinityitemeditor.core.ItemData.itemById("minecraft:lime_shulker_box").orElse(Items.CHEST)), true, TabContents::loadedBlockEntities);
         }
-        if (config.headTabsEnabled) {
+        if (on(config -> config.headTabsEnabled)) {
             for (Heads.Category category : Heads.Category.values()) {
                 CreativeModeTab headTab = register("heads_" + category.id.replace('-', '_'),
                         "gui.headcollection.category." + category.id, category::icon, true,
@@ -123,6 +123,22 @@ public final class ModTabs {
                 LAZY_ON_SELECT.add(headTab);
             }
         }
+    }
+
+    /** The setting of the tabs being registered. */
+    private static Predicate<Config> setting = config -> true;
+    private static final Map<CreativeModeTab, Predicate<Config>> SETTINGS = new IdentityHashMap<>();
+
+    /** Whether the tabs of this setting are registered; the ones registered next belong to it. */
+    private static boolean on(Predicate<Config> of) {
+        setting = of;
+        return of.test(Config.get());
+    }
+
+    /** A tab whose setting was turned off after the game started: it is hidden, as a tab can't be unregistered. */
+    public static boolean isOff(CreativeModeTab tab) {
+        Predicate<Config> of = SETTINGS.get(tab);
+        return of != null && !of.test(Config.get());
     }
 
     private static @org.jspecify.annotations.Nullable CreativeModeTab saved;
@@ -209,6 +225,7 @@ public final class ModTabs {
                 })
                 .build();
         ref[0] = tab;
+        SETTINGS.put(tab, setting);
         LoaderPlatform.registerCreativeTab(Identifier.fromNamespaceAndPath(InfinityItemEditor.MODID, id), tab);
         if (searchable) SEARCHABLE.add(tab);
         if (lazyWorld) {
