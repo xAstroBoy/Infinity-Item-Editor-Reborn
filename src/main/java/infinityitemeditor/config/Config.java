@@ -63,7 +63,7 @@ public class Config {
      */
     public boolean nearbyBlocksTabMultipleStacks = false;
 
-    /** Which creative inventory opens: the game's original, or the compact one in either look. */
+    /** Which creative inventory opens: the game's original, with or without the editor's buttons, or the compact one in either look. */
     public infinityitemeditor.creative.CreativeLook creativeLook = infinityitemeditor.creative.CreativeLook.ORIGINAL;
     /** Leaves the game's Saved Hotbars tab out of the compact creative inventory; its keys still work. */
     public boolean hideSavedHotbarsTab = false;

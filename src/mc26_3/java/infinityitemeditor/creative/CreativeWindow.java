@@ -1,6 +1,5 @@
 package infinityitemeditor.creative;
 
-import infinityitemeditor.ClientEvents;
 import infinityitemeditor.InfinityItemEditor;
 import infinityitemeditor.compat.McCompat;
 import infinityitemeditor.config.Config;
@@ -17,7 +16,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -32,6 +30,7 @@ import java.util.Set;
  */
 public final class CreativeWindow {
     public final CreativeLayout layout;
+    public final CreativeToolbar toolbar;
     /** The game's tabs, above and below the window in the places the game gives them. */
     private final List<CreativeModeTab> gameTabs;
     /** The editor's tabs and then other mods', at the sides. */
@@ -41,6 +40,7 @@ public final class CreativeWindow {
 
     private CreativeWindow(CreativeLayout layout, List<CreativeModeTab> gameTabs, List<CreativeModeTab> sideTabs) {
         this.layout = layout;
+        this.toolbar = new CreativeToolbar(layout.buttons, layout.delete);
         this.gameTabs = gameTabs;
         this.sideTabs = sideTabs;
     }
@@ -97,14 +97,6 @@ public final class CreativeWindow {
             }
         }
         return false;
-    }
-
-    /** The button under a point of the window (CreativeLayout.EDIT...), or -1. */
-    public int buttonAt(double x, double y) {
-        for (int i = 0; i < layout.buttons.length; i++) {
-            if (layout.buttons[i].contains(x, y)) return i;
-        }
-        return -1;
     }
 
     /** Scrolls the side tabs with the mouse wheel; false when the mouse is not over them or all are shown. */
@@ -187,12 +179,7 @@ public final class CreativeWindow {
         }
 
         // The survival inventory has a delete slot of its own, in the same place.
-        boolean deleteHovered = !inventory && layout.delete.contains(mx, my);
-        if (!inventory) {
-            Rect d = layout.delete;
-            skin.slot(font, d.x() + 1, d.y() + 1, true);
-            if (deleteHovered) g.fill(left + d.x() + 1, top + d.y() + 1, left + d.right() - 1, top + d.bottom() - 1, 0x80FFFFFF);
-        }
+        if (!inventory) toolbar.drawDelete(g, font, skin, left, top, mx, my);
         if (inventory && player != null) {
             Rect doll = layout.doll();
             skin.doll(doll);
@@ -203,69 +190,13 @@ public final class CreativeWindow {
             skin.scrollbar(layout.scrollbar, thumb, thumb.contains(mx, my), canScroll, scrolling);
         }
 
-        // Buttons
-        ItemStack deleted = DeletedItems.last();
-        int hoveredButton = buttonAt(mx, my);
-        button(g, font, skin, left, top, CreativeLayout.EDIT, hoveredButton, true, false, new ItemStack(Items.ANVIL), "gui.creative.edit");
-        button(g, font, skin, left, top, CreativeLayout.SAVE, hoveredButton, true, false, new ItemStack(Items.BOOKSHELF), "gui.creative.save");
-        button(g, font, skin, left, top, CreativeLayout.UNDO, hoveredButton, !deleted.isEmpty(), false, ItemStack.EMPTY, null);
-        button(g, font, skin, left, top, CreativeLayout.LOCK, hoveredButton, true, SlotLocks.lockMode, ItemStack.EMPTY, null);
-        skin.undoArrow(layout.buttons[CreativeLayout.UNDO], !deleted.isEmpty());
-        Rect lock = layout.buttons[CreativeLayout.LOCK];
-        SlotLocks.drawLock(g, left + lock.x() + 6, top + lock.y() + 5);
+        toolbar.drawButtons(g, font, skin, left, top, mx, my);
 
         // Tooltips, when no item is on the cursor to cover
         if (hoveredTab != null) {
             GuiUtil.tooltip(g, hoveredTab.getDisplayName(), mouseX, mouseY);
-        } else if (hoveredButton >= 0) {
-            GuiUtil.tooltip(g, buttonTip(hoveredButton, deleted, carried), mouseX, mouseY);
-        } else if (deleteHovered) {
-            GuiUtil.tooltip(g, List.of(Component.translatable("gui.creative.delete.tip"),
-                    Component.translatable("gui.creative.delete.key").withStyle(net.minecraft.ChatFormatting.GRAY),
-                    Component.translatable("gui.creative.delete.all").withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
-        } else if (searchHovered && !searchBox.isVisible()) {
+        } else if (!toolbar.tooltip(g, mouseX, mouseY, mx, my, !inventory, carried) && searchHovered && !searchBox.isVisible()) {
             GuiUtil.tooltip(g, Component.translatable("gui.creative.search.tip"), mouseX, mouseY);
         }
-    }
-
-    private void button(GuiGraphicsExtractor g, Font font, CreativeSkin skin, int left, int top, int index, int hovered, boolean active,
-                        boolean selected, ItemStack icon, @Nullable String label) {
-        Rect r = layout.buttons[index];
-        boolean isHovered = hovered == index;
-        skin.button(r, isHovered, active, selected);
-        if (label == null) {
-            if (!icon.isEmpty()) g.item(icon, left + r.x() + 1, top + r.y() + 1);
-            return;
-        }
-        Component text = Component.translatable(label);
-        int contentW = 16 + 3 + font.width(text);
-        if (contentW > r.w() - 4) {
-            // A long translation: the icon alone, its name in the tooltip.
-            g.item(icon, left + r.x() + (r.w() - 16) / 2, top + r.y() + 1);
-            return;
-        }
-        int x = left + r.x() + (r.w() - contentW) / 2;
-        g.item(icon, x, top + r.y() + 1);
-        g.text(font, text, x + 19, top + r.y() + 5, skin.buttonTextColor(isHovered, active, selected));
-    }
-
-    private static List<Component> buttonTip(int button, ItemStack deleted, ItemStack carried) {
-        return switch (button) {
-            case CreativeLayout.EDIT -> List.of(
-                    Component.translatable(carried.isEmpty() ? "gui.creative.edit.hand" : "gui.creative.edit.cursor"),
-                    Component.translatable("gui.creative.edit.key", ClientEvents.editorKeyName()).withStyle(net.minecraft.ChatFormatting.GRAY));
-            case CreativeLayout.SAVE -> List.of(
-                    Component.translatable(carried.isEmpty() ? "gui.creative.save.hand" : "gui.creative.save.cursor"),
-                    Component.translatable("gui.creative.save.key", ClientEvents.saveKeyName()).withStyle(net.minecraft.ChatFormatting.GRAY));
-            case CreativeLayout.UNDO -> deleted.isEmpty()
-                    ? List.of(Component.translatable("gui.creative.undo.none"))
-                    : List.of(DeletedItems.lastCount() > 1
-                                    ? Component.translatable("gui.creative.undo.tip.many", DeletedItems.lastCount())
-                                    : Component.translatable("gui.creative.undo.tip", deleted.getHoverName()),
-                            Component.translatable("gui.creative.undo.key").withStyle(net.minecraft.ChatFormatting.GRAY));
-            default -> List.of(
-                    Component.translatable(SlotLocks.lockMode ? "gui.creative.lock.tip.on" : "gui.creative.lock.tip"),
-                    Component.translatable("gui.creative.lock.key").withStyle(net.minecraft.ChatFormatting.GRAY));
-        };
     }
 }

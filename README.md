@@ -37,6 +37,7 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
   - **Edit** and **Save** buttons for the item on the cursor or in your hand, and **U** over any item to edit it; you come back to the same tab, search and row
   - **Undo** for deleted items (the button or **Ctrl+Z**): they go back to their slot, and nothing is overwritten
   - **Delete** over an inventory slot deletes its item, **Shift+Delete** every item of that kind
+  - only want the buttons? **Original + buttons** keeps Minecraft's own menu and adds Edit, Save, Undo, Lock and the delete slot to it
 - **Slot locks:** Alt+click an inventory, armor or offhand slot to lock it. A locked slot's item can't be moved, swapped, dropped or deleted from an inventory screen until you unlock it.
 - **Extras:**
   - container contents previewed in tooltips

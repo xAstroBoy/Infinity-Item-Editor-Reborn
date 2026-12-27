@@ -5,6 +5,8 @@ import infinityitemeditor.compat.LoaderPlatform;
 import infinityitemeditor.compat.McCompat;
 import infinityitemeditor.config.Config;
 import infinityitemeditor.creative.CreativeLayout;
+import infinityitemeditor.creative.CreativeLook;
+import infinityitemeditor.creative.CreativeToolbar;
 import infinityitemeditor.creative.CreativeWindow;
 import infinityitemeditor.creative.DeletedItems;
 import infinityitemeditor.creative.SlotLocks;
@@ -46,7 +48,8 @@ import java.util.List;
 /**
  * The editor's creative inventory (26.3): the game's own screen, menu and slots, drawn as a
  * compact window with every tab on one page (see CreativeWindow), plus undo for deleted items
- * and locked slots. With the setting off, or in a window too small, the screen is the game's.
+ * and locked slots. With the setting off, or in a window too small, the screen is the game's; the
+ * setting can also add only the row of buttons and the delete slot to it (see CreativeToolbar).
  * Runs before other mods' hooks on this screen, so page keys never reach their paging.
  */
 @Mixin(value = CreativeModeInventoryScreen.class, priority = 1500)
@@ -65,6 +68,8 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
 
     /** Null while the screen is the game's own. */
     @Unique private @Nullable CreativeWindow infinityitemeditor$window;
+    /** The row of buttons and the delete slot, in the window above or added to the game's own; null without them. */
+    @Unique private @Nullable CreativeToolbar infinityitemeditor$toolbar;
     /** The tab, search text and row to come back to after the editor or a resize. */
     @Unique private @Nullable CreativeModeTab infinityitemeditor$backTab;
     @Unique private String infinityitemeditor$backSearch = "";
@@ -103,10 +108,14 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
                 && minecraft.player != null && minecraft.player.hasInfiniteMaterials();
         infinityitemeditor$window = wanted ? CreativeWindow.create(width, height) : null;
         CreativeWindow window = infinityitemeditor$window;
-        // The window is centred by the game, and other mods read its place and size as usual.
+        boolean added = Config.get().creativeLook == CreativeLook.ORIGINAL_BUTTONS && CreativeToolbar.fits(height);
+        infinityitemeditor$toolbar = window != null ? window.toolbar : added ? CreativeToolbar.forGameScreen() : null;
+        // The window is centred by the game, and other mods read its place and size as usual. The
+        // game puts its lower tabs under the window, however tall.
         AbstractContainerScreenAccessor size = (AbstractContainerScreenAccessor) this;
-        size.infinityitemeditor$setImageWidth(window != null ? window.layout.width : 195);
-        size.infinityitemeditor$setImageHeight(window != null ? window.layout.height : 136);
+        size.infinityitemeditor$setImageWidth(window != null ? window.layout.width : CreativeToolbar.GAME_W);
+        size.infinityitemeditor$setImageHeight(window != null ? window.layout.height
+                : CreativeToolbar.GAME_H + (added ? CreativeToolbar.EXTRA : 0));
         CreativeLayout.activeRows = window != null ? window.layout.rows : 5;
     }
 
@@ -237,6 +246,22 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
         ci.cancel();
     }
 
+    /** The row added to the game's own window: over its picture, before its scrollbar and open tab. */
+    @Inject(method = "extractBackground", at = @At(value = "INVOKE", ordinal = 0,
+            target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;insideScrollbar(DD)Z"))
+    private void infinityitemeditor$drawAdded(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+        CreativeToolbar toolbar = infinityitemeditor$toolbar;
+        if (toolbar == null || infinityitemeditor$window != null) return;
+        toolbar.drawOnGameScreen(graphics, font, leftPos, topPos, mouseX, mouseY,
+                selectedTab.getType() == CreativeModeTab.Type.INVENTORY, selectedTab.canScroll(), this.menu.getCarried());
+    }
+
+    /** The game's scrollbar ends above the added delete slot. */
+    @ModifyConstant(method = {"extractBackground", "insideScrollbar", "mouseDragged"}, constant = @Constant(intValue = CreativeToolbar.GAME_SCROLLBAR))
+    private int infinityitemeditor$scrollbarHeight(int height) {
+        return infinityitemeditor$toolbar != null && infinityitemeditor$window == null ? CreativeToolbar.SCROLLBAR : height;
+    }
+
     /** The window draws the tab's title itself. */
     @Inject(method = "extractLabels", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$noLabels(GuiGraphicsExtractor graphics, int xm, int ym, CallbackInfo ci) {
@@ -280,17 +305,19 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$click(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
         CreativeWindow window = infinityitemeditor$window;
-        if (window == null || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return;
+        CreativeToolbar toolbar = infinityitemeditor$toolbar;
+        if (toolbar == null || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return;
         double x = event.x() - leftPos, y = event.y() - topPos;
-        if (window.clickArrow(x, y)) {
+        if (window != null && window.clickArrow(x, y)) {
             minecraft.getSoundManager().play(McCompat.uiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
             cir.setReturnValue(true);
             return;
         }
-        CreativeModeTab tab = window.tabAt(x, y);
-        int button = window.buttonAt(x, y);
-        boolean search = !searchBox.isVisible() && window.onSearchHint(font, selectedTab, x, y);
-        if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY && window.layout.delete.contains(x, y)) {
+        // On the game's own screen its tabs and search stay the game's.
+        CreativeModeTab tab = window != null ? window.tabAt(x, y) : null;
+        int button = toolbar.buttonAt(x, y);
+        boolean search = window != null && !searchBox.isVisible() && window.onSearchHint(font, selectedTab, x, y);
+        if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY && toolbar.delete().contains(x, y)) {
             infinityitemeditor$pressDelete(event);
             cir.setReturnValue(true);
             return;

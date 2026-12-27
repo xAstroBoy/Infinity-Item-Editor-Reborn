@@ -825,6 +825,7 @@
   "gui.creative.delete.all": "Shift + click clears your inventory, except locked slots",
   "gui.creative.look.minecraft": "Compact, Minecraft look",
   "gui.creative.look.editor": "Compact, editor look",
+  "gui.creative.look.original_buttons": "Original + buttons",
   "gui.creative.look.original": "Original",
   "gui.creative.search": "Search",
   "gui.creative.search.tip": "Search every item",

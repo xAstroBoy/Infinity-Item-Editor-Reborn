@@ -78,7 +78,7 @@ public class SettingsScreen extends ParentScreen {
             Row.flag("serverGuard", "Server guard", "Keeps you under anti-cheat limits: caps your speed and throttles what the editor sends."),
             Row.number("serverGuardMaxSpeed", "Server guard speed cap (blocks/s)", "Your horizontal speed cap on multiplayer.", 10, 95, 5),
             Row.section("Creative tabs (a tab that was off at launch needs a restart to show)"),
-            Row.flag("creativeLook", "Creative inventory", "Compact (every tab on one page) in Minecraft's look or the editor's, or the game's original menu."),
+            Row.flag("creativeLook", "Creative inventory", "Compact (every tab on one page) in Minecraft's look or the editor's, or the game's original menu, with or without the Edit, Save, Undo, Lock and delete buttons."),
             Row.flag("hideSavedHotbarsTab", "Hide the Saved Hotbars tab", "Leaves it out of the compact creative inventory. The keys to save and load hotbars still work."),
             Row.flag("headTabsEnabled", "Head collection tabs", "The minecraft-heads.com head tabs (needs your API key below)."),
             Row.flag("nearbyBlocksTabEnabled", "Nearby Blocks tab", "Every block around you, with its data."),

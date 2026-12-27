@@ -46,7 +46,7 @@ final class CreativeSkin {
 
     private final GuiGraphicsExtractor g;
     private final Style style = StyleManager.get();
-    private final boolean minecraft = Config.get().creativeLook == CreativeLook.MINECRAFT;
+    private final boolean minecraft = Config.get().creativeLook != CreativeLook.EDITOR;
     private final int left, top;
 
     CreativeSkin(GuiGraphicsExtractor g, int left, int top) {
@@ -79,6 +79,26 @@ final class CreativeSkin {
         part(ITEMS, left, top + e, 0, e, e, midH, e, 8);
         part(ITEMS, right, top + e, r, e, e, midH, e, 8);
         part(ITEMS, left + e, top + e, e, e, midW, midH, 8, 8);
+    }
+
+    /**
+     * Makes the game's own window taller for the row of buttons. Its picture is already drawn:
+     * the bottom border moves down, and the scrollbar's groove ends above the delete slot.
+     */
+    void extendGameWindow(boolean cutGroove, boolean scrollbar) {
+        int e = EDGE, r = PICTURE_W - e, b = PICTURE_H - e, midW = PICTURE_W - 2 * e, extra = CreativeToolbar.EXTRA;
+        part(ITEMS, left, top + b, 0, e, e, extra, e, 8);
+        part(ITEMS, left + e, top + b, e, e, midW, extra, 8, 8);
+        part(ITEMS, left + r, top + b, r, e, e, extra, e, 8);
+        int bottom = top + b + extra;
+        part(ITEMS, left, bottom, 0, b, e, e, e, e);
+        part(ITEMS, left + e, bottom, e, b, midW, e, 8, e);
+        part(ITEMS, left + r, bottom, r, b, e, e, e, e);
+        if (!cutGroove) return;
+        // The groove is 14 wide, from 174,17 down to 128.
+        int end = 128 - extra;
+        part(ITEMS, left + 174, top + end, e, e, 14, extra + 1, 8, 8);
+        if (scrollbar) part(ITEMS, left + 174, top + end, 174, 128, 14, 1, 14, 1);
     }
 
     /** Titles and captions: dark without a shadow on the game's light panel. */
