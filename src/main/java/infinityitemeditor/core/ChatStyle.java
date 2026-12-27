@@ -69,6 +69,7 @@ public final class ChatStyle {
         if (loaded.nick == null) loaded.nick = "";
         if (loaded.tag == null) loaded.tag = "";
         instance = loaded;
+        MessageFont.load(messageFile());
     }
 
     public void save() {
@@ -83,8 +84,8 @@ public final class ChatStyle {
 
     /** What to send for a typed message. */
     public static String outgoing(String message) {
-        if (CHAT_PREFIX == null) return get().apply(message);
-        if (!oldCodes()) return message;
+        if (CHAT_PREFIX == null) return get().preview(message);
+        if (!oldCodes()) return STYLED != null ? message : styled(message, get().room());
         // ChatPrefix can't write & codes, so it's kept out of this one message.
         try {
             if (!jarPaused) {
@@ -119,11 +120,26 @@ public final class ChatStyle {
     }
 
     private static boolean asTyped(String message) {
-        return STYLED != null && message.startsWith("\\\\") && message.length() > 2;
+        return (CHAT_PREFIX == null || STYLED != null) && message.startsWith("\\\\") && message.length() > 2;
+    }
+
+    private static Path messageFile() {
+        return LoaderPlatform.configDir().resolve("chatprefix-message.json");
+    }
+
+    /** Sets the font and effect of messages, right away. */
+    public static void setMessageFont(ChatFont font, MessageFont.Effect effect) {
+        MessageFont.save(messageFile(), font, effect);
+        if (STYLED == null) return;
+        try {
+            CHAT_PREFIX.getMethod("load", Path.class).invoke(null, LoaderPlatform.configDir());
+        } catch (ReflectiveOperationException e) {
+            InfinityItemEditor.LOGGER.warn("Could not give ChatPrefix the font", e);
+        }
     }
 
     private static String styled(String message, int room) {
-        if (STYLED == null) return message;
+        if (STYLED == null) return MessageFont.apply(message, room);
         try {
             return (String) STYLED.invoke(null, message, room);
         } catch (ReflectiveOperationException e) {

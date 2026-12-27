@@ -1,7 +1,9 @@
 package infinityitemeditor.gui.screen;
 
 import infinityitemeditor.config.Config;
+import infinityitemeditor.core.ChatFont;
 import infinityitemeditor.core.ChatStyle;
+import infinityitemeditor.core.MessageFont;
 import infinityitemeditor.core.MiniText;
 import infinityitemeditor.gui.CodeStyler;
 import infinityitemeditor.gui.GuiUtil;
@@ -35,7 +37,9 @@ public class ChatStyleScreen extends ParentScreen {
     private final ChatStyle style;
     private String sample;
     private EditBox field;
-    private int left, previewY, noteY;
+    private int left, previewY, noteY, fontY, effectY;
+    /** The text before its font was changed, and after. */
+    private @Nullable String fontSource, fontResult;
 
     public ChatStyleScreen(@Nullable Screen parent, @Nullable String draft) {
         super(Component.translatable("gui.chatstyle"), parent);
@@ -125,13 +129,54 @@ public class ChatStyleScreen extends ParentScreen {
             }));
         }
 
-        StyleTools.add(this, new CodeStyler(() -> field, () -> part == Part.MESSAGE), rightX, 20, rightW);
+        CodeStyler styler = new CodeStyler(() -> field, () -> part == Part.MESSAGE);
+        StyleTools.add(this, styler, rightX, 20, rightW);
+        addFonts(y + 32, w, styler);
 
         int fw = 90, fx = width / 2 - fw - 2;
         backButton(fx, height - 24, fw);
         add(StyledButton.of(fx + fw + 4, height - 24, fw, 20, Component.translatable(part == Part.MESSAGE ? "gui.main.save" : "gui.chatstyle.apply"), this::saveAndRun))
                 .tooltip(Component.translatable(part.key() + ".save"));
         setInitialFocus(field);
+    }
+
+    /** Fonts, and effects for messages, in the room above the buttons at the bottom. */
+    private void addFonts(int y, int w, CodeStyler styler) {
+        int columns = 7, rows = (ChatFont.values().length + columns - 1) / columns, bottom = height - 28;
+        boolean message = part == Part.MESSAGE, effects = message && bottom - y >= rows * 18 + 32;
+        int h = Math.clamp((bottom - y - (effects ? 14 : 0)) / (rows + (effects ? 1 : 0)) - 2, 12, 20);
+        fontY = y - 11;
+        effectY = -1;
+        for (ChatFont chosen : ChatFont.values()) {
+            int i = chosen.ordinal(), x = left + i % columns * w / columns, bw = left + (i % columns + 1) * w / columns - 2 - x;
+            String title = chosen.sample(chosen.title);
+            if (font.width(title) > bw - 6) title = chosen.sample("Abc");
+            add(StyledButton.of(x, y + i / columns * (h + 2), bw, h, Component.literal(title), () -> {
+                if (message) {
+                    ChatStyle.setMessageFont(chosen, MessageFont.effect());
+                    rebuildWidgets();
+                } else {
+                    // Trying one font after another starts from the text as it was, as some have no capitals.
+                    if (field.getValue().equals(fontResult) && field.getHighlighted().isEmpty()) field.setValue(fontSource);
+                    String before = field.getValue();
+                    boolean all = field.getHighlighted().isEmpty();
+                    styler.rewrite(chosen::apply);
+                    fontSource = all ? before : null;
+                    fontResult = all ? field.getValue() : null;
+                }
+            }).selected(message && MessageFont.font() == chosen)).tooltip(Component.literal(chosen.title));
+        }
+        if (!effects) return;
+        y += rows * (h + 2) + 14;
+        effectY = y - 11;
+        int count = MessageFont.Effect.values().length;
+        for (MessageFont.Effect effect : MessageFont.Effect.values()) {
+            int x = left + effect.ordinal() * w / count, bw = left + (effect.ordinal() + 1) * w / count - 2 - x;
+            add(StyledButton.of(x, y, bw, h, Component.literal(effect.title), () -> {
+                ChatStyle.setMessageFont(MessageFont.font(), effect);
+                rebuildWidgets();
+            }).selected(MessageFont.effect() == effect)).tooltip(Component.literal(effect.title));
+        }
     }
 
     /** The command that sets the nickname or tag, or null. */
@@ -169,9 +214,11 @@ public class ChatStyleScreen extends ParentScreen {
         int muted = StyleManager.get().mutedColor(), w = field.getWidth();
         g.text(font, GuiUtil.ellipsize(font, Component.translatable(part.key() + ".help").getString(), w), left, noteY, muted);
         g.text(font, Component.translatable("gui.texteditor.preview"), left, previewY, muted);
+        g.text(font, GuiUtil.ellipsize(font, Component.translatable(part == Part.MESSAGE ? "gui.chatstyle.font.message" : "gui.chatstyle.font").getString(), w), left, fontY, muted);
+        if (effectY >= 0) g.text(font, Component.translatable("gui.chatstyle.effect"), left, effectY, muted);
 
         String name = minecraft.player != null ? minecraft.player.getGameProfile().name() : "Player";
-        String sent = style.apply(sample.strip());
+        String sent = style.preview(sample.strip());
         MutableComponent line = Component.empty();
         if (!style.tag.isBlank()) line.append(look(style.tag, "")).append(" ");
         line.append(look(style.nick, name)).append(Component.literal(": ").withStyle(net.minecraft.ChatFormatting.DARK_GRAY)).append(look(sent, " "));

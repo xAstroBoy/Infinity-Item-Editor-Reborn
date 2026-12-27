@@ -92,7 +92,7 @@ public record CodeStyler(Supplier<EditBox> field, BooleanSupplier wholeMessage) 
     }
 
     /** Changes the selection, or all of it without one. */
-    private void rewrite(UnaryOperator<String> change) {
+    public void rewrite(UnaryOperator<String> change) {
         EditBox box = field.get();
         String value = box.getValue();
         if (!hasSelection()) {
