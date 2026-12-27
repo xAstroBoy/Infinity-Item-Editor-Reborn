@@ -2,51 +2,37 @@ package infinityitemeditor.tabs;
 
 import java.util.List;
 
-import static infinityitemeditor.tabs.MobCreatures.CORAL;
 import static infinityitemeditor.tabs.MobCreatures.FLOATING;
-import static infinityitemeditor.tabs.MobCreatures.shell;
 import static infinityitemeditor.tabs.MobKit.*;
 
-/** Flying dishes with a meal on top, angry household items, animals and people from the internet, in the Custom Mobs tab. */
+/** Dishes, angry household items, animals and people from the internet, in the Custom Mobs tab. */
 final class MobOddities {
     private MobOddities() {
     }
 
-    static void add(List<Mob> out) {
-        dishes(out);
-        household(out);
-        animals(out);
-        people(out);
-    }
-
-    /** A floating nautilus as the plate, with the food riding on it. */
-    private static Mob dish(String head, String name, String colors, String lore, String armor, double scale, String food) {
-        return mob("zombie_nautilus", head, name, colors, lore, CORAL, FLOATING, hp(250, "scale", scale, "movement_speed", 0.45), shell(armor), riders(food));
-    }
-
-    private static void dishes(List<Mob> out) {
-        out.add(dish("burger", "Dish of the Day", "#FFB300,#D84315", "Same as yesterday. It remembers you.", "golden", 1.4,
-                rider("husk", hp(120), dress("burger", item("iron_shovel", enchanted("sharpness", 4)), null, cloth(0xD32F2F, 0xFFC107, 0x212121)))));
-        out.add(dish("frying_pan", "Pan Am Flight 1", "#90A4AE,#FFFFFF,#1E88E5", "Non-stick, non-stop", "netherite", 1.5,
-                rider("zombie", hp(150), dress("frying_pan", item("iron_shovel", enchanted("knockback", 4)), null, plate("iron", null, null)))));
-        out.add(dish("ramen", "Soup, There It Is", "#FF7043,#FFECB3", "Served hot, at eye level", "copper", 1.4,
-                rider("husk", hp(120), dress("ramen", item("trident"), null, cloth(0xD32F2F, 0xFFECB3, 0x212121)))));
-        out.add(dish("strawberry", "Just Desserts", "#FF1744,#F8BBD0,#FFFFFF", "You get exactly what you deserve", "golden", 1.2,
-                rider("skeleton", hp(110), dress("strawberry", item("bow", enchanted("power", 4)), null, cloth(0xFF1744, 0xF8BBD0, 0xFFFFFF)))));
-        out.add(dish("lobster", "Surf and Turf War", "#FF3D00,#FFD740", "The market price is your life", "diamond", 1.6,
-                rider("husk", hp(200), dress("lobster", item("shears", enchanted("sharpness", 5)), item("shears"), cloth(0xD50000, 0xD50000, 0xD50000)))));
-        out.add(dish("fries", "Comes with Fries", "#FFEB3B,#D50000", "You ordered a salad. He took that personally.", "golden", 1.2,
-                rider("skeleton", hp(110), dress("fries", item("bow", enchanted("flame", 1, "power", 3)), null, cloth(0xD50000, 0xFFEB3B, 0xD50000)))));
-        out.add(dish("cake", "Birthday Dishaster", "#F8BBD0,#FFFFFF,#FF80AB", "Make a wish. Wish harder.", "iron", 1.5,
-                rider("zombie", "IsBaby:1b", hp(100), dress("cake", item("candle", enchanted("fire_aspect", 2, "sharpness", 4)), null, cloth(0xFFFFFF, 0xF8BBD0, 0xD50000)))));
-        out.add(dish("teapot", "Tea Time Is Over", "#FFFFFF,#F48FB1", "One lump or two? He means on your head.", "copper", 1.1,
-                rider("stray", hp(120), dress("teapot", item("bow", enchanted("punch", 2, "power", 3)), null, cloth(0xFFFFFF, 0xFFFFFF, 0xF48FB1)))));
+    static void dishes(List<Mob> out) {
+        out.add(mob("husk", "burger", "Dish of the Day", "#FFB300,#D84315", "Same as yesterday. It remembers you.",
+                hp(220), dress("burger", item("iron_shovel", enchanted("sharpness", 4)), null, cloth(0xD32F2F, 0xFFC107, 0x212121))));
+        out.add(mob("zombie", "frying_pan", "Pan Am Flight 1", "#90A4AE,#FFFFFF,#1E88E5", "Non-stick, non-stop, and you're the one who flies",
+                hp(250, "attack_knockback", 3), dress("frying_pan", item("iron_shovel", enchanted("knockback", 4)), null, plate("iron", null, null))));
+        out.add(mob("husk", "ramen", "Soup, There It Is", "#FF7043,#FFECB3", "Served hot, at eye level",
+                hp(200, "scale", 1.3), dress("ramen", item("trident"), null, cloth(0xD32F2F, 0xFFECB3, 0x212121))));
+        out.add(mob("skeleton", "strawberry", "Just Desserts", "#FF1744,#F8BBD0,#FFFFFF", "You get exactly what you deserve",
+                hp(180), dress("strawberry", item("bow", enchanted("power", 4)), null, cloth(0xFF1744, 0xF8BBD0, 0xFFFFFF))));
+        out.add(mob("husk", "lobster", "Surf and Turf War", "#FF3D00,#FFD740", "The market price is your life",
+                hp(300, "water_movement_efficiency", 1), dress("lobster", item("shears", enchanted("sharpness", 5)), item("shears"), cloth(0xD50000, 0xD50000, 0xD50000))));
+        out.add(mob("skeleton", "fries", "Comes with Fries", "#FFEB3B,#D50000", "You ordered a salad. He took that personally.",
+                hp(180), dress("fries", item("bow", enchanted("flame", 1, "power", 3)), null, cloth(0xD50000, 0xFFEB3B, 0xD50000))));
+        out.add(mob("zombie", "cake", "Birthday Dishaster", "#F8BBD0,#FFFFFF,#FF80AB", "Make a wish. Wish harder.",
+                "IsBaby:1b", hp(200), dress("cake", item("candle", enchanted("fire_aspect", 2, "sharpness", 4)), null, cloth(0xFFFFFF, 0xF8BBD0, 0xD50000))));
+        out.add(mob("stray", "teapot", "Tea Time Is Over", "#FFFFFF,#F48FB1", "One lump or two? He means on your head.",
+                hp(200), dress("teapot", item("bow", enchanted("punch", 2, "power", 3)), null, cloth(0xFFFFFF, 0xFFFFFF, 0xF48FB1))));
         out.add(mob("nautilus", null, "Dish Washed Up", "#4FC3F7,#90A4AE", "Used to be on TV", FLOATING, hp(60, "scale", 0.6, "movement_speed", 0.1), effects("weakness", 0)));
         out.add(mob("zombie_nautilus", null, "Stack of Dirty Dishes", "#8D6E63,#CFD8DC", "It's your turn. It has been your turn for a week.",
-                CORAL, FLOATING, hp(200, "scale", 1.4), tower(List.of(rider("zombie_nautilus", stats("scale", 1.2)), rider("zombie_nautilus", stats("scale", 1)), rider("zombie_nautilus", stats("scale", 0.8))))));
+                FLOATING, hp(200, "scale", 1.8), effects("infested", 0)));
     }
 
-    private static void household(List<Mob> out) {
+    static void household(List<Mob> out) {
         out.add(mob("zombie", "toaster", "Toast Malone", "#CFD8DC,#FF7043", "Pops up when you least expect it",
                 hp(140), effects("jump_boost", 5), dress("toaster", item("bread", enchanted("fire_aspect", 2)), null, plate("iron", null, null))));
         out.add(mob("husk", "alarm_clock", "Five More Minutes", "#FFB300,#FFFFFF", "It is never five more minutes",
@@ -81,7 +67,7 @@ final class MobOddities {
                 hp(222, "movement_speed", 0.22), effects("infested", 0), dress("poop", item("brown_dye"), item("paper"), cloth(0x5D4037, 0x5D4037, 0x4E342E))));
     }
 
-    private static void animals(List<Mob> out) {
+    static void animals(List<Mob> out) {
         out.add(mob("zombie", "goose", "Peace Was Never an Option", "#FFFFFF,#FF9100", "HONK. He has your keys.",
                 hp(200, "movement_speed", 0.5, "scale", 0.7, "attack_knockback", 3), dress("goose", item("tripwire_hook", enchanted("sharpness", 5)), null, cloth(0xFFFFFF, 0xFFFFFF, 0xFF9100))));
         out.add(mob("zombie", "capybara", "Okay, I Pull Up", "#A1887F,#FFCC80", "Friends with everyone. Except you.",
@@ -116,7 +102,7 @@ final class MobOddities {
                 "variant:\"minecraft:cold\"", hp(100, "scale", 2, "movement_speed", 1), effects("jump_boost", 3)));
     }
 
-    private static void people(List<Mob> out) {
+    static void people(List<Mob> out) {
         out.add(mob("vindicator", "karen", "Get Me the Admin", "#FFD54F,#FF1744", "She knows her rights and your home coordinates",
                 hp(250, "movement_speed", 0.45, "follow_range", 128), effects("strength", 0), dress("karen", item("iron_axe", enchanted("sharpness", 4)), null)));
         out.add(mob("skeleton", "nerd", "Erm, Actually", "#FFEB3B,#FF9100", "It's a stray, not a skeleton. No wait.",
@@ -127,8 +113,8 @@ final class MobOddities {
                 hp(1024, "movement_speed", 0.12, "scale", 2.2, "knockback_resistance", 1), effects("resistance", 2), dress("moai", item("stone"), null, cloth(0x757575, 0x757575, 0x757575))));
         out.add(mob("husk", "null", "NullPointerException", "#FF1744,#212121", "at java.lang.You.die(You.java:404)",
                 hp(404, "movement_speed", 0.4), effects("invisibility", 0), gear("head", head("null"))));
-        out.add(mob("silverfish", "bug_report", "It's a Feature", "#FF1744,#FFFFFF", "Reported in 2012. Still open.",
-                hp(200, "scale", 3, "movement_speed", 0.4, "attack_damage", 6), riders(rider("zombie", "IsBaby:1b", hp(60), dress("bug_report", item("writable_book"), null, cloth(0xFFFFFF, 0x1565C0, 0x212121))))));
+        out.add(mob("zombie", "bug_report", "It's a Feature", "#FF1744,#FFFFFF", "Reported in 2012. Still open.",
+                hp(200, "movement_speed", 0.4), effects("infested", 0), dress("bug_report", item("writable_book"), null, cloth(0xFFFFFF, 0x1565C0, 0x212121))));
         out.add(mob("skeleton", "sans", "Bad Time", "#FFFFFF,#40C4FF", "It's a beautiful day outside. For him.",
                 hp(1, "movement_speed", 0.6), effects("glowing", 0), dress("sans", item("bow", enchanted("power", 5)), item("bone"), cloth(0x1E88E5, 0x212121, 0xF8BBD0))));
         out.add(mob("husk", "starfish", "No, This Is Him", "#FF8A80,#76FF03", "The inner machinations of his mind are an enigma",

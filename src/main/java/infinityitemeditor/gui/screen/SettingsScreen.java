@@ -52,6 +52,7 @@ public class SettingsScreen extends ParentScreen {
             Row.flag("invisibleEntitiesVisible", "Show invisible players & entities", "Renders invisible players, armor stands, item frames, and mobs as fully visible."),
             Row.flag("spectatorsVisible", "Show players in spectator mode", "Their heads, while you are in any game mode. Needs op, and you must have had them in view once since they joined."),
             Row.flag("forceNametags", "Force player nametags", "Shows names above players, named mobs and disguised players (op finds existing disguises). Within 64 blocks."),
+            Row.flag("mobDescriptions", "Custom mob descriptions", "The description of a mob from the Custom Mobs tab, under its name, within 24 blocks. Only players with this mod see it."),
             Row.flag("revealDisguiseModels", "Reveal disguised player models", "Draws disguised players as themselves, only for you. Has its own key under Controls."),
             Row.flag("containerPeekEnabled", "Container peek", "Shows a looked-at container's items under the crosshair (needs op)."),
             Row.flag("playerNameplatesEnabled", "Player nameplates", "Extra nameplates from infinityitemeditor-data/players."),

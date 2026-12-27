@@ -65,6 +65,11 @@ public abstract class CreativeModeInventoryScreenMixin {
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$keySearch(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        if (infinityitemeditor.creative.CreativeDrop.keyPressed((CreativeModeInventoryScreen) (Object) this, event,
+                infinityitemeditor.compat.McCompat.hoveredSlot((CreativeModeInventoryScreen) (Object) this))) {
+            cir.setReturnValue(true);
+            return;
+        }
         // Delete over one of your own slots deletes its item, also while the search field has the
         // keyboard. (Without a search field ClientEvents does it.)
         if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DELETE && searchBox != null && searchBox.isVisible()
@@ -113,7 +118,8 @@ public abstract class CreativeModeInventoryScreenMixin {
         menu.items.clear();
         String term = searchBox.getValue().trim().toLowerCase(Locale.ROOT);
         for (ItemStack stack : selectedTab.getDisplayItems()) {
-            if (term.isEmpty() || infinityitemeditor$matches(stack, term)) menu.items.add(stack);
+            // The dividers between sections only fit the whole list.
+            if (term.isEmpty() || !infinityitemeditor.tabs.MobDividers.isDivider(stack) && infinityitemeditor$matches(stack, term)) menu.items.add(stack);
         }
         scrollOffs = 0.0F;
         menu.scrollTo(0.0F);

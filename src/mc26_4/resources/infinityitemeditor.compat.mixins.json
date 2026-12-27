@@ -5,7 +5,8 @@
 	"client": [
 		"AbstractContainerScreenAccessor",
 		"BannerRendererMixin",
-		"ConditionalItemModelPropertiesMixin"
+		"ConditionalItemModelPropertiesMixin",
+		"MobDividersMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

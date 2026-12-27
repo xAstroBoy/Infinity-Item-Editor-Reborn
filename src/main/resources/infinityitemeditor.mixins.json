@@ -38,7 +38,9 @@
 		"LibsDisguisesNameplateMixin",
 		"FallingBlockRendererMixin",
 		"EntityRenderDispatcherMixin",
-		"DisguiseNameTagMixin"
+		"DisguiseNameTagMixin",
+		"EntityRenderStateMixin",
+		"MobDescriptionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

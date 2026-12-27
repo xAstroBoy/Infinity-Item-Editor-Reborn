@@ -104,6 +104,8 @@ public class Config {
     public boolean spectatorsVisible = false;
     /** Always draws names above players and named mobs, even when the server hides name tags. */
     public boolean forceNametags = false;
+    /** The description of a mob from the Custom Mobs tab, under its name. */
+    public boolean mobDescriptions = true;
     /** Draws disguised players with their own model instead of the disguise. */
     public boolean revealDisguiseModels = false;
     /** Nameplates from infinityitemeditor-data/players/&lt;uuid&gt;.json under player names. */

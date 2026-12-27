@@ -44,6 +44,11 @@ final class SafeOutput {
         }
     }
 
+    /** Adds a stack that only makes sense in this tab, so the search of every item leaves it out. It counts as no item. */
+    void divider(ItemStack stack) {
+        if (!stack.isEmpty()) output.accept(stack, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+    }
+
     int size() {
         return seen.size();
     }

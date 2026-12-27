@@ -10,11 +10,6 @@ final class MobLegends {
     private MobLegends() {
     }
 
-    static void add(List<Mob> out) {
-        overpowered(out);
-        casters(out);
-    }
-
     /** A mob with everything at the top: 1024 health, as much absorption, full armor, fast healing. */
     private static Mob op(String entity, String head, String name, String colors, String lore, int damage, double speed, double scale, String... nbt) {
         List<String> all = new ArrayList<>(List.of("AbsorptionAmount:1024.0f",
@@ -25,7 +20,7 @@ final class MobLegends {
         return mob(entity, head, name, colors, lore, all.toArray(String[]::new)).note("Super OP: 2048 health, heals itself, hits for " + damage + " or more");
     }
 
-    private static void overpowered(List<Mob> out) {
+    static void overpowered(List<Mob> out) {
         out.add(op("husk", "cthulhu", "Cthulhu After Coffee", "#1DE9B6,#FFFFFF,#00E676", "Triple espresso. He remembers the iron golems.", 80, 0.48, 3.5,
                 dress("cthulhu", item("trident", enchanted("impaling", 5, "sharpness", 5)), lives(3, "heart_of_the_sea", true), plate("netherite", "tide", "emerald"))));
         out.add(op("wither_skeleton", "reaper", "Death, But Punctual", "#FFFFFF,#616161,#D50000", "Your appointment is now", 100, 0.42, 1.6,
@@ -42,8 +37,8 @@ final class MobLegends {
                 dress("nerd", item("bow", enchanted("power", 30, "punch", 2, "flame", 1)), lives(3, "ender_eye", true), plate("diamond", "bolt", "redstone"))));
         out.add(op("evoker", "wizard", "Dungeon Master", "#7C4DFF,#FFD740", "Rolled a natural 20. Again. With the same die.", 20, 0.6, 1.4,
                 dress("wizard", item("book"), lives(3, "amethyst_shard", false))));
-        out.add(op("illusioner", "jester", "Which One Is It", "#FF4081,#40C4FF,#FFEA00", "There are five of him. All of them are smug.", 20, 0.6, 1,
-                dress("jester", item("bow", enchanted("power", 20)), lives(3, "glass_pane", false))));
+        out.add(op("stray", "jester", "Which One Is It", "#FF4081,#40C4FF,#FFEA00", "There's only one of him. You'd swear there are five.", 20, 0.6, 1,
+                dress("jester", item("bow", enchanted("power", 20)), lives(3, "glass_pane", true), cloth(0xD500F9, 0xFFEA00, 0x00E5FF))));
         out.add(op("blaze", null, "Burnout", "#FF6D00,#FFEB3B,#D50000", "Works 24/7 and hates it. Now it's your problem.", 60, 0.4, 2.2));
         out.add(op("spider", null, "Arachno-Phoebe", "#7B1FA2,#212121", "Smelly cat was a warning", 70, 0.55, 3));
         out.add(op("hoglin", null, "Ham Solo", "#FFB300,#6D4C41", "Shot first. With his face.", 90, 0.5, 2, "IsImmuneToZombification:1b"));
@@ -58,31 +53,23 @@ final class MobLegends {
         out.add(op("warden", null, "Do Not Disturb", "#004D40,#1DE9B6", "You sneezed three chunks away. He's coming.", 120, 0.5, 1.6));
         out.add(op("wither", null, "Three Heads Are Better", "#212121,#7C4DFF,#FFFFFF", "They finally agreed on something: you", 60, 0.7, 1.3));
         out.add(op("iron_golem", null, "Rust in Pieces", "#FF7043,#CFD8DC", "On your side. Everyone else should be worried.", 150, 0.45, 1.8, "PlayerCreated:1b"));
-        out.add(op("ravager", "viking", "Triple Threat", "#FF1744,#FFD740,#7C4DFF", "Bites, shoots and casts, all at once", 90, 0.5, 1.6,
-                tower(List.of(
-                        rider("pillager", hp(500, "armor", 20), dress("bandit", item("crossbow", enchanted("multishot", 1, "power", 15)), null)),
-                        rider("evoker", hp(500, "armor", 20), dress("dark_wizard", null, null))))));
+        out.add(op("ravager", null, "Triple Threat", "#FF1744,#FFD740,#7C4DFF", "Bites, charges and roars. Pick a favorite.", 90, 0.5, 1.6));
     }
 
-    /** A wizard who flies on something invisible that does the casting. */
-    private static Mob caster(String entity, String head, String name, String colors, String lore, String description, String look, String... mount) {
-        return costume(entity, head, name, colors, lore, description, look, mount).note("The robe can't be hurt. Aim at the feet.");
-    }
-
-    private static void casters(List<Mob> out) {
+    static void casters(List<Mob> out) {
         // All in the off hand: it's light and quick because of what the item adds, and the stack is its lives.
         out.add(mob("zombie", "wizard", "Gale Force Gary", "#B3E5FC,#5C6BC0,#FFFFFF", "One slap and you're in the next chunk. Three breeze rods, three comebacks.",
                 hp(240, "movement_speed", 0.25, "attack_knockback", 5, "attack_damage", 8, "follow_range", 64, "safe_fall_distance", 200),
                 dress("wizard", item("mace", enchanted("knockback", 5, "wind_burst", 2)),
                         lives(3, "breeze_rod", true, modifiers("offhand", "movement_speed", 0.12, "gravity", -0.06, "jump_strength", 0.3)),
                         plate("chainmail", "flow", "quartz"))).note("Floats down, hits you far and comes back three times"));
-        out.add(caster("breeze", "wizard", "Gust of Honor", "#E1F5FE,#7986CB", "Throws real wind charges and never lands on his invitation", "Blow dry included",
-                dress("wizard", item("breeze_rod", GLINT), item("wind_charge"), cloth(0xB3E5FC, 0x5C6BC0, 0xFFFFFF)), hp(240, "scale", 0.6, "movement_speed", 0.75, "follow_range", 48)));
-        out.add(caster("blaze", "fire_demon", "Pyro Technician", "#FF6D00,#FFEB3B", "Certified in fire. Not in fire safety.", "Has a permit somewhere",
-                dress("fire_demon", item("blaze_rod", GLINT), item("fire_charge"), cloth(0xD50000, 0xFF6D00, 0x212121)), hp(240, "scale", 0.5, "movement_speed", 0.35, "follow_range", 48)));
-        out.add(caster("wither", "necromancer", "Skull and Void Warranty", "#7C4DFF,#212121,#76FF03", "Throws skulls. Keeps the receipts.", "No refunds after death",
-                dress("necromancer", item("wither_skeleton_skull"), item("book", GLINT), cloth(0x1A0033, 0x1A0033, 0x111111)), hp(400, "scale", 0.3, "movement_speed", 0.6, "follow_range", 40)));
-        out.add(caster("llama", "genie", "Spit Take", "#CE93D8,#40C4FF", "His only spell is spit. Hit him and he'll cast it.", "Bachelor of Spitting",
-                dress("genie", item("water_bucket"), null, cloth(0x7C4DFF, 0x40C4FF, 0xFFD740)), "Strength:5", hp(150, "scale", 0.4, "movement_speed", 0.3)));
+        out.add(mob("breeze", null, "Gust of Honor", "#E1F5FE,#7986CB", "Throws real wind charges and never lands on his invitation",
+                hp(240, "scale", 1.3, "movement_speed", 0.75, "follow_range", 48)));
+        out.add(mob("blaze", null, "Pyro Technician", "#FF6D00,#FFEB3B", "Certified in fire. Not in fire safety.",
+                hp(240, "scale", 1.3, "movement_speed", 0.35, "follow_range", 48)));
+        out.add(mob("wither", null, "Skull and Void Warranty", "#7C4DFF,#212121,#76FF03", "Throws skulls. Keeps the receipts.",
+                hp(400, "scale", 0.5, "movement_speed", 0.6, "follow_range", 40)));
+        out.add(mob("llama", null, "Spit Take", "#CE93D8,#40C4FF", "His only spell is spit. Hit him and he'll cast it.",
+                "Strength:5,Variant:3", hp(150, "movement_speed", 0.3), gear("body", item("purple_carpet"))));
     }
 }

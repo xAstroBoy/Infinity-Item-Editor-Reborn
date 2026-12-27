@@ -297,6 +297,8 @@ public final class ServerSafety {
             checkBudget(custom, "minecraft:custom_data", depth, out);
         }
         if (components.get("minecraft:block_entity_data") instanceof CompoundTag block) {
+            // TotalFreedom can't read it on its Paper version and deletes every item that has it.
+            problem(out, depth, "blockentity");
             checkBudget(block, "minecraft:block_entity_data", depth, out);
         }
         for (String key : new String[]{"minecraft:entity_data", "minecraft:bucket_entity_data"}) {

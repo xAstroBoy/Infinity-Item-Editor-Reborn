@@ -5,14 +5,14 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static infinityitemeditor.tabs.MobKit.*;
 
 /**
- * The Custom Mobs tab, ready-made mobs on spawn eggs, or in spawners when an egg can't hold them: the first set is here,
- * the rest in the other Mob classes.
+ * The Custom Mobs tab, ready-made mobs on spawn eggs, in sections: the first set is here, the rest in the other Mob classes.
  * They keep within what the TotalFreedom server allows: scale up to 4, cubes up to size 8, no owners, and none of
- * the mobs it blocks (ender dragon, ghast, slime, giant, bat).
+ * the mobs it blocks (ender dragon, ghast, slime, giant, bat), and no block entity data.
  */
 final class MobPresets {
     private MobPresets() {
@@ -33,21 +33,56 @@ final class MobPresets {
         return "Health:" + health + ".0f";
     }
 
+    /**
+     * A part of the tab, under its own divider.
+     *
+     * @param icon  the item on the divider
+     * @param color the divider's color, as RRGGBB
+     */
+    record Section(String title, String icon, int color, List<Mob> mobs) {
+    }
+
+    @SafeVarargs
+    private static Section section(String title, String icon, int color, Consumer<List<Mob>>... parts) {
+        List<Mob> mobs = new ArrayList<>();
+        for (Consumer<List<Mob>> part : parts) part.accept(mobs);
+        return new Section(title, icon, color, mobs);
+    }
+
+    static List<Section> sections() {
+        return List.of(
+                section("Mounts", "saddle", 0x8D6E63, MobPresets::mounts, MobCreatures::mounts),
+                section("Pets & animals", "bone", 0x43A047, MobPresets::pets, MobCreatures::pets, MobNpcs::animals),
+                section("On your side", "shield", 0x1E88E5, MobAllies::add),
+                section("TotalFreedom staff", "command_block", 0xFB8C00, MobStaff::add),
+                section("Warriors", "iron_sword", 0x78909C, MobPresets::fighters, MobFighters::warriors, MobNpcs::union),
+                section("Gods & legends", "golden_helmet", 0xF9A825, MobFighters::legends),
+                section("Monsters", "wither_skeleton_skull", 0x5E35B1, MobFighters::monsters, MobKitchen::monsters, MobCreatures::monsters),
+                section("Villains & sci-fi", "redstone", 0xC62828, MobFighters::villains),
+                section("PvP players & heroes", "totem_of_undying", 0x00897B, MobFighters::players),
+                section("Casters", "blaze_rod", 0x7E57C2, MobLegends::casters),
+                section("Super OP", "nether_star", 0xD81B60, MobLegends::overpowered),
+                section("Bosses (bring friends)", "dragon_head", 0x880E4F, MobBosses::bosses),
+                section("Only the head shows", "skeleton_skull", 0x263238, MobBosses::skulls),
+                section("Food", "cooked_beef", 0xEF6C00, MobKitchen::food),
+                section("Dishes", "nautilus_shell", 0x039BE5, MobCreatures::dishes, MobOddities::dishes),
+                section("Plants", "sunflower", 0x2E7D32, MobKitchen::plants),
+                section("Household items", "hopper", 0x546E7A, MobOddities::household),
+                section("Animals gone wrong", "feather", 0xAD1457, MobOddities::animals),
+                section("Memes & internet people", "writable_book", 0x3949AB, MobFighters::memes, MobOddities::people),
+                section("Holidays", "firework_rocket", 0xB71C1C, MobFighters::holidays),
+                section("Decoration", "armor_stand", 0x6D4C41, MobNpcs::people),
+                section("Riders (use on a spawner)", "spawner", 0x37474F, MobPresets::riding, MobCreatures::stacks));
+    }
+
     static List<Mob> all() {
         List<Mob> out = new ArrayList<>();
-        basics(out);
-        MobCreatures.add(out);
-        MobFighters.add(out);
-        MobKitchen.add(out);
-        MobOddities.add(out);
-        MobAllies.add(out);
-        MobLegends.add(out);
-        MobNpcs.add(out);
+        for (Section section : sections()) out.addAll(section.mobs());
         return out;
     }
 
-    private static void basics(List<Mob> out) {
-        // Mounts, tame and saddled.
+    /** Tame and saddled. */
+    private static void mounts(List<Mob> out) {
         out.add(mob("horse", "Reindeer", "red", 0x55FF55, "Fast, jumps high, freezes water under it",
                 "Tame:1b,Variant:771", health(200),
                 stats("max_health", 200, "movement_speed", 0.45, "jump_strength", 1.2, "safe_fall_distance", 100, "step_height", 1.5, "knockback_resistance", 1),
@@ -88,8 +123,9 @@ final class MobPresets {
         out.add(mob("happy_ghast", "Storm Cloud", "#B0BEC5", 0x311B92, "A bigger, darker happy ghast",
                 health(300), stats("max_health", 300, "flying_speed", 0.12, "scale", 1.6),
                 gear("body", item("black_harness"))));
+    }
 
-        // Pets and friendly mobs.
+    private static void pets(List<Mob> out) {
         out.add(mob("wolf", "Royal Hound", "gold", 0x6A0DAD, "Wears dyed wolf armor. Tame it with a bone.",
                 health(100), stats("max_health", 100, "attack_damage", 12, "movement_speed", 0.4, "scale", 1.3),
                 gear("body", dyed("wolf_armor", 0x8A2BE2))));
@@ -104,8 +140,10 @@ final class MobPresets {
                 stats("max_health", 1024, "attack_damage", 40, "scale", 2, "step_height", 2, "movement_speed", 0.35)));
         out.add(mob("snow_golem", "Frosty", "white", 0x2196F3, "A big snowman without his pumpkin",
                 "Pumpkin:0b", health(100), stats("max_health", 100, "scale", 1.8)));
+    }
 
-        // Fighters, in full gear.
+    /** In full gear. */
+    private static void fighters(List<Mob> out) {
         out.add(mob("zombie", "Santa Claws", "red", 0xFFFFFF, "Red suit, sharp axe",
                 health(200), stats("max_health", 200, "movement_speed", 0.3, "scale", 1.2, "knockback_resistance", 0.6),
                 gear("mainhand", item("golden_axe", GLINT), "head", dyed("leather_helmet", 0xD32F2F), "chest", dyed("leather_chestplate", 0xD32F2F),
@@ -123,17 +161,23 @@ final class MobPresets {
                 health(120), stats("max_health", 120, "movement_speed", 0.3),
                 gear("mainhand", item("bow", enchanted("power", 5, "flame", 1)), "head", item("golden_helmet", GLINT), "chest", item("golden_chestplate", GLINT),
                         "legs", item("golden_leggings", GLINT), "feet", item("golden_boots", GLINT))));
+    }
 
-        // Mobs riding mobs.
-        out.add(mob("chicken", "Chicken Tower", "yellow", 0xD50000, "Four chickens on top of each other", health(20),
-                "Passengers:[{id:\"minecraft:chicken\",Passengers:[{id:\"minecraft:chicken\",Passengers:[{id:\"minecraft:chicken\"}]}]}]"));
+    private static void riding(List<Mob> out) {
+        out.add(mob("chicken", "Chicken Tower", "yellow", 0xD50000, "Four chickens on top of each other", health(4),
+                tower(List.of(rider("chicken"), rider("chicken"), rider("chicken")))));
         out.add(mob("polar_bear", "Bear Rider", "#B3E5FC", 0x01579B, "A stray archer on a polar bear", health(100),
-                stats("max_health", 100, "movement_speed", 0.35),
-                "Passengers:[{id:\"minecraft:stray\",PersistenceRequired:1b,equipment:{mainhand:{id:\"minecraft:bow\",count:1}}}]"));
+                stats("max_health", 100, "movement_speed", 0.35), riders(rider("stray", gear("mainhand", item("bow"))))));
     }
 
     static void add(CreativeModeTab.ItemDisplayParameters params, SafeOutput out) {
-        accept(all(), params, out);
+        int cells = 0;
+        for (Section section : sections()) {
+            cells = MobDividers.add(params, out, cells, section);
+            int before = out.size();
+            accept(section.mobs(), params, out);
+            cells += out.size() - before;
+        }
     }
 
     static void accept(List<Mob> mobs, CreativeModeTab.ItemDisplayParameters params, SafeOutput out) {

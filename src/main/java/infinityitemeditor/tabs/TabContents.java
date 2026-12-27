@@ -362,11 +362,8 @@ final class TabContents {
         addItemFrameVariants(params, out);
         addLightLevels(out);
         for (String[] mob : SPECIAL_MOBS) {
-            // An egg leaves out the riders, and servers may only allow an egg with its own mob.
-            boolean caged = mob[1].contains("Passengers:[") || mob[1].contains("minecraft:illusioner");
-            ItemStack egg = caged ? preset(params, "spawner", "{" + MobKit.cage(mob[1]) + MobKit.cageModel(mob[0])
-                    + ",\"minecraft:lore\":[{text:\"" + MobKit.CAGE_NOTE + "\",color:\"yellow\",italic:0b}]}")
-                    : preset(params, mob[0], "{\"minecraft:entity_data\":" + mob[1] + "}");
+            ItemStack egg = preset(params, mob[0], "{\"minecraft:entity_data\":" + mob[1]
+                    + (mob[1].contains("Passengers:[") ? ",\"minecraft:lore\":[{text:\"" + MobKit.RIDERS_NOTE + "\",color:\"yellow\",italic:0b}]" : "") + "}");
             if (!egg.isEmpty()) out.accept(name(egg, mob[2]));
         }
         addNoSpawnEggEntities(params, out);

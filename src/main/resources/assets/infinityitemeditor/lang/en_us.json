@@ -908,6 +908,7 @@
   "gui.serversafe.predicates": "%s block entries in can_break / can_place_on / tool (at most %s)",
   "gui.serversafe.events.component": "%s holds a click event or a non-text hover event",
   "gui.serversafe.customdata.legacy": "Custom data has the old pre-1.20.5 key \"%s\"",
+  "gui.serversafe.blockentity": "It has block entity data, and TotalFreedom deletes every item with that",
   "gui.serversafe.nbt.size": "%s is too big (over %s tags, or nested over %s deep)",
   "gui.serversafe.entity.projectile": "Entity data for a projectile (%s)",
   "gui.serversafe.entity.egg": "The spawn egg holds %s but is the egg of %s: use Make egg in the entity editor",

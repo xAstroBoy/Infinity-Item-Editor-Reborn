@@ -9,17 +9,7 @@ final class MobFighters {
     private MobFighters() {
     }
 
-    static void add(List<Mob> out) {
-        warriors(out);
-        legends(out);
-        monsters(out);
-        villains(out);
-        players(out);
-        memes(out);
-        holidays(out);
-    }
-
-    private static void warriors(List<Mob> out) {
+    static void warriors(List<Mob> out) {
         out.add(mob("zombie", "knight", "⚔ Sir Slays-a-Lot ⚔", "#ECEFF1,#90A4AE,#1E88E5", "Has slain a lot. Mostly chickens.",
                 hp(250, "movement_speed", 0.28, "knockback_resistance", 0.6),
                 dress("knight", item("iron_sword", enchanted("sharpness", 5)), item("shield"), plate("iron", "sentry", "lapis"))));
@@ -57,7 +47,7 @@ final class MobFighters {
                 dress("dwarf", item("netherite_axe", enchanted("efficiency", 5)), null, plate("diamond", "wayfinder", "copper"))));
     }
 
-    private static void legends(List<Mob> out) {
+    static void legends(List<Mob> out) {
         out.add(mob("zombie", "herobrine", "Herobrine", "#FFFFFF,#B0BEC5,#FF1744", "Removed in every update. Still here.",
                 hp(666, "movement_speed", 0.36, "knockback_resistance", 1), effects("fire_resistance", 0, "regeneration", 1),
                 dress("herobrine", item("diamond_pickaxe", enchanted("sharpness", 5), GLINT), null, cloth(0x00A8A8, 0x3F3FBF, 0x555555))));
@@ -90,7 +80,7 @@ final class MobFighters {
                 hp(200, "scale", 1.5), effects("regeneration", 2)));
     }
 
-    private static void monsters(List<Mob> out) {
+    static void monsters(List<Mob> out) {
         out.add(mob("wither_skeleton", "reaper", "☠ Soul Collector ☠", "#9E9E9E,#212121,#D50000", "Works nights, weekends and holidays",
                 hp(350, "movement_speed", 0.3, "scale", 1.25), dress("reaper", item("netherite_hoe", enchanted("sharpness", 5), GLINT), item("soul_lantern"), cloth(0x0A0A0A, 0x0A0A0A, 0x0A0A0A))));
         out.add(mob("evoker", "necromancer", "Mortimer Gravely", "#B388FF,#00E676", "Raises the dead and his electric bill",
@@ -133,7 +123,7 @@ final class MobFighters {
                 hp(200, "water_movement_efficiency", 1, "movement_speed", 0.33), dress("shark", item("writable_book"), null, cloth(0x212121, 0x212121, 0x000000))));
     }
 
-    private static void villains(List<Mob> out) {
+    static void villains(List<Mob> out) {
         out.add(mob("zombie", "evil_clown", "Giggles the Unfunny", "#FF1744,#FFFFFF,#2979FF", "One joke. Four hundred deaths.",
                 hp(200, "movement_speed", 0.36), dress("evil_clown", item("iron_axe", enchanted("sharpness", 4)), item("poppy"), cloth(0xF44336, 0x2196F3, 0xFFEB3B))));
         out.add(mob("husk", "sewer_clown", "Everybody Floats", "#FFFFFF,#FF6D00,#D50000", "Has a balloon for you, down in the drain",
@@ -166,7 +156,7 @@ final class MobFighters {
                 hp(800, "movement_speed", 0.27, "scale", 1.7, "knockback_resistance", 1, "attack_damage", 20), dress("thanos", item("golden_axe", GLINT), item("nether_star"), plate("golden", "wayfinder", "amethyst"))));
     }
 
-    private static void players(List<Mob> out) {
+    static void players(List<Mob> out) {
         out.add(mob("zombie", "steve", "xX_Sweat_Xx", "#00E5FF,#FF1744", "Plays 14 hours a day. Has a macro for breathing.",
                 hp(200, "movement_speed", 0.4, "knockback_resistance", 0.4), effects("strength", 1, "speed", 1),
                 dress("steve", item("netherite_sword", enchanted("sharpness", 5, "fire_aspect", 2, "knockback", 1)), item("totem_of_undying", secondLife(true)), plate("netherite", "ward", "diamond"))));
@@ -186,8 +176,8 @@ final class MobFighters {
                 hp(700, "movement_speed", 0.3, "scale", 2, "attack_damage", 25, "attack_knockback", 4, "knockback_resistance", 1), dress("hulk", null, null, null, dyed("leather_leggings", 0x6A1B9A), null)));
         out.add(mob("zombie", "bat_hero", "Prep Time", "#FFEA00,#212121", "Can beat anyone, given a week",
                 hp(250, "movement_speed", 0.36), dress("bat_hero", item("iron_sword", enchanted("knockback", 2)), null, cloth(0x424242, 0x212121, 0x000000))));
-        out.add(mob("spider", "spider_hero", "Friendly Neighborhood Spider", "#FF1744,#2979FF", "A baby web-slinger on his ride",
-                hp(120, "movement_speed", 0.4), riders(rider("zombie", "IsBaby:1b", hp(80, "movement_speed", 0.4), dress("spider_hero", item("cobweb"), null, cloth(0xD32F2F, 0x1565C0, 0xD32F2F))))));
+        out.add(mob("zombie", "spider_hero", "Friendly Neighborhood Spider", "#FF1744,#2979FF", "Still in high school. Homework won't stop him.",
+                "IsBaby:1b", hp(160, "movement_speed", 0.4, "safe_fall_distance", 200), effects("jump_boost", 4), dress("spider_hero", item("cobweb"), null, cloth(0xD32F2F, 0x1565C0, 0xD32F2F))));
         out.add(mob("zombie", "iron_hero", "Genius Billionaire", "#FFD740,#D50000", "Built this in a cave, with scraps",
                 hp(350, "gravity", 0.04, "movement_speed", 0.35, "safe_fall_distance", 200), dress("iron_hero", item("firework_rocket"), item("nether_star"), plate("golden", "flow", "redstone"))));
         out.add(mob("vindicator", "police", "Officer Lag", "#2979FF,#FFFFFF,#FF1744", "License and render distance, please",
@@ -196,7 +186,7 @@ final class MobFighters {
                 hp(500, "movement_speed", 0.3, "scale", 1.3, "attack_knockback", 5), dress("judge", item("mace", GLINT, enchanted("knockback", 2)), item("book", GLINT), cloth(0x111111, 0x111111, 0x111111))));
     }
 
-    private static void memes(List<Mob> out) {
+    static void memes(List<Mob> out) {
         out.add(mob("zombie", "burger", "Would You Like Fists With That", "#FFB300,#76FF03,#D84315", "Extra beef, no pickles",
                 hp(150, "movement_speed", 0.3), dress("burger", item("iron_shovel"), item("baked_potato"), cloth(0xD32F2F, 0xFFC107, 0x212121))));
         out.add(mob("husk", "donut", "Donut Disturb", "#FF80AB,#FFE0B2", "Has a hole where the brain should be",
@@ -237,7 +227,7 @@ final class MobFighters {
                 hp(1000, "movement_speed", 0.35, "scale", 1.8, "attack_damage", 25, "attack_knockback", 3, "knockback_resistance", 1), dress("gorilla", null, null, cloth(0x212121, 0x212121, 0x212121))));
     }
 
-    private static void holidays(List<Mob> out) {
+    static void holidays(List<Mob> out) {
         out.add(mob("wither_skeleton", "krampus", "Krampus", "#FF1744,#3E2723,#FFFFFF", "Santa's HR department",
                 hp(400, "movement_speed", 0.32, "scale", 1.4), dress("krampus", item("netherite_axe", enchanted("sharpness", 5)), item("iron_chain"), cloth(0x3E2723, 0x3E2723, 0x212121))));
         out.add(mob("zombie", "grinch", "Your Presents, My Presents", "#76FF03,#FF1744", "Heart three sizes too small, bag three sizes too big",

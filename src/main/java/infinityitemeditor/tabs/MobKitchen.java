@@ -9,13 +9,7 @@ final class MobKitchen {
     private MobKitchen() {
     }
 
-    static void add(List<Mob> out) {
-        food(out);
-        plants(out);
-        monsters(out);
-    }
-
-    private static void food(List<Mob> out) {
+    static void food(List<Mob> out) {
         out.add(mob("husk", "bread", "Bready or Not", "#FFCC80,#8D6E63", "Here he crumbs",
                 hp(140, "movement_speed", 0.33), dress("bread", item("bread", enchanted("sharpness", 5)), null, cloth(0xD7A86E, 0xD7A86E, 0x8D6E63))));
         out.add(mob("zombie", "avocado", "Avocadon't", "#C5E1A5,#558B2F,#8D6E63", "Ripe for exactly four minutes, then furious",
@@ -52,12 +46,12 @@ final class MobKitchen {
                 hp(150), effects("infested", 0), dress("milk", item("bow", enchanted("power", 3)), item("milk_bucket"), cloth(0xFFFFFF, 0xFFFFFF, 0x7986CB))));
         out.add(mob("creeper", "cola", "Mentos Incoming", "#D50000,#FFFFFF,#6D4C41", "Shaken, not stirred. Its blast leaves a cloud of sugar rush.",
                 "Fuse:15s,ExplosionRadius:0b", hp(20, "movement_speed", 0.35), "active_effects:" + effectList(2400, "speed", 4, "haste", 2, "jump_boost", 2)));
-        out.add(mob("chicken", "garlic_bread", "Vampire Repellent", "#FFD54F,#66BB6A", "Garlic bread on a chicken. Dinner has cavalry now.",
-                hp(80, "scale", 1.6, "movement_speed", 0.35), riders(rider("husk", "IsBaby:1b", hp(80), dress("garlic_bread", item("bread", enchanted("smite", 5)), null, cloth(0xD7A86E, 0xD7A86E, 0x43A047))))));
-        out.add(mob("pig", "ketchup", "Condiment Couple", "#FF1744,#FFEB3B", "They only fight each other. And you. And the pig.",
-                hp(100, "movement_speed", 0.35, "scale", 1.3), tower(List.of(
-                        rider("zombie", "IsBaby:1b", hp(60), dress("ketchup", item("red_dye"), null, cloth(0xD50000, 0xD50000, 0xFFFFFF))),
-                        rider("zombie", "IsBaby:1b", hp(60), dress("mustard", item("yellow_dye"), null, cloth(0xFFEB3B, 0xFFEB3B, 0xFFFFFF)))))));
+        out.add(mob("husk", "garlic_bread", "Vampire Repellent", "#FFD54F,#66BB6A", "Works on vampires. Also on dates.",
+                "IsBaby:1b", hp(120), dress("garlic_bread", item("bread", enchanted("smite", 5)), null, cloth(0xD7A86E, 0xD7A86E, 0x43A047))));
+        out.add(mob("zombie", "ketchup", "Condiment Couple, Him", "#FF1744,#FFFFFF", "Tomato jam with anger issues",
+                "IsBaby:1b", hp(100), dress("ketchup", item("red_dye", enchanted("sharpness", 4)), null, cloth(0xD50000, 0xD50000, 0xFFFFFF))));
+        out.add(mob("zombie", "mustard", "Condiment Couple, Her", "#FFEB3B,#FFFFFF", "Can't keep up? She must-ard. Sorry.",
+                "IsBaby:1b", hp(100), dress("mustard", item("yellow_dye", enchanted("sharpness", 4)), null, cloth(0xFFEB3B, 0xFFEB3B, 0xFFFFFF))));
         out.add(mob("skeleton", "broccoli", "Eat Me, Coward", "#66BB6A,#1B5E20", "Your mother sent him",
                 hp(150), dress("broccoli", item("bow", enchanted("punch", 2, "power", 3)), null, cloth(0x9CCC65, 0x9CCC65, 0x558B2F))));
         out.add(mob("cow", null, "Rare Steak", "#EF5350,#6D4C41", "Not cooked at all. Moos if you poke it.",
@@ -66,7 +60,7 @@ final class MobKitchen {
                 "Size:5", hp(120)));
     }
 
-    private static void plants(List<Mob> out) {
+    static void plants(List<Mob> out) {
         out.add(mob("skeleton", "peashooter", "Pea Shooter McGee", "#76FF03,#33691E", "There's a zombie on your lawn. He's on it.",
                 hp(120, "movement_speed", 0, "follow_range", 64), dress("peashooter", item("bow", enchanted("power", 4, "punch", 2)), null, cloth(0x43A047, 0x43A047, 0x2E7D32))));
         out.add(mob("vindicator", "piranha_plant", "Pipe Dream", "#FF1744,#FFFFFF,#00C853", "The plumbers never call, only jump on him",
@@ -101,16 +95,15 @@ final class MobKitchen {
                 hp(220, "movement_speed", 0.3, "scale", 1.5), effects("glowing", 0), dress("christmas_tree", item("bow", enchanted("power", 4, "flame", 1)), item("nether_star"), cloth(0x1B5E20, 0x1B5E20, 0x5D4037))));
         out.add(mob("zombie", "turnip", "Turnip for What", "#FFFFFF,#CE93D8,#76FF03", "The party starts when he's out of the ground",
                 "IsBaby:1b", hp(80, "movement_speed", 0.45), effects("jump_boost", 4), dress("turnip", item("jukebox"), null, cloth(0xF3E5F5, 0xCE93D8, 0x66BB6A))));
-        out.add(mob("camel", "melon_king", "Melon Drama", "#66BB6A,#FF5252,#FFD740", "Cried in the pilot, conquered in the finale",
-                "Tame:1b", hp(200, "movement_speed", 0.22), gear("saddle", SADDLE),
-                riders(rider("husk", hp(200), dress("melon_king", item("golden_spear"), item("melon_slice"), plate("golden", "coast", "emerald"))))));
+        out.add(mob("husk", "melon_king", "Melon Drama", "#66BB6A,#FF5252,#FFD740", "Cried in the pilot, conquered in the finale",
+                hp(300, "scale", 1.3), dress("melon_king", item("golden_spear"), item("melon_slice"), plate("golden", "coast", "emerald"))));
         out.add(mob("iron_golem", null, "Lawn Mower Man", "#CFD8DC,#76FF03", "Every plant's worst nightmare. On your side, for now.",
                 "PlayerCreated:1b", hp(400, "movement_speed", 0.45, "attack_damage", 25, "scale", 0.8)));
         out.add(mob("bogged", "flower_pot", "Potted, Not Planted", "#FF8A65,#FFEB3B,#43A047", "Rents the pot. Water not included.",
                 hp(110, "scale", 0.6), dress("flower_pot", item("bow", enchanted("power", 3)), item("bone_meal"), cloth(0xBF360C, 0xBF360C, 0x3E2723))));
     }
 
-    private static void monsters(List<Mob> out) {
+    static void monsters(List<Mob> out) {
         out.add(mob("vindicator", "mimic", "Free Loot, Trust Me", "#FFB300,#6D4C41", "Is a chest. Has teeth. Has your diamonds.",
                 "DeathLootTable:\"minecraft:chests/simple_dungeon\"", hp(200, "movement_speed", 0.45, "scale", 0.8), effects("jump_boost", 2), dress("mimic", item("iron_axe"), null)));
         out.add(mob("zombie", "frankenstein", "Some Assembly Required", "#90A4AE,#76FF03", "There were three screws left over",
@@ -138,14 +131,10 @@ final class MobKitchen {
         out.add(mob("stray", "gargoyle", "Taken for Granite", "#B0BEC5,#546E7A", "Sat on a roof for 800 years. Knees are gone.",
                 hp(350, "movement_speed", 0.2, "knockback_resistance", 1), effects("resistance", 2), gear("head", head("gargoyle"), "mainhand", item("bow", enchanted("power", 4)), "chest", item("elytra"),
                         "legs", item("iron_leggings", trim("sentry", "iron")), "feet", item("iron_boots", trim("sentry", "iron")))));
-        out.add(mob("skeleton_horse", "dragon", "Dragon, Assembly Line B", "#E040FB,#00BFA5", "The real one was over budget",
-                "Tame:1b,HasVisualFire:1b", hp(300, "movement_speed", 0.4, "scale", 1.5, "jump_strength", 1.2), effects("fire_resistance", 0),
-                riders(rider("wither_skeleton", hp(250), effects("fire_resistance", 0), dress("dragon", item("netherite_spear", enchanted("fire_aspect", 2)), item("dragon_egg"), plate("netherite", "dune", "amethyst"))))));
-        out.add(mob("hoglin", "hydra", "Group Project", "#7C4DFF,#1A237E", "Three heads, one does all the work",
-                "IsImmuneToZombification:1b", hp(300, "scale", 1.6), tower(List.of(
-                        rider("wither_skeleton", hp(120), dress("hydra", item("netherite_sword"), null, plate("netherite", "tide", "lapis"))),
-                        rider("wither_skeleton", hp(120), dress("hydra", item("stone_sword"), null, plate("netherite", "tide", "lapis"))),
-                        rider("wither_skeleton", hp(120), dress("hydra", item("writable_book"), null, plate("netherite", "tide", "lapis")))))));
+        out.add(mob("wither_skeleton", "dragon", "Dragon, Assembly Line B", "#E040FB,#00BFA5", "The real one was over budget",
+                "HasVisualFire:1b", hp(400, "scale", 2), effects("fire_resistance", 0), dress("dragon", item("netherite_spear", enchanted("fire_aspect", 2)), item("dragon_egg"), plate("netherite", "dune", "amethyst"))));
+        out.add(mob("wither_skeleton", "hydra", "Group Project", "#7C4DFF,#1A237E", "Three heads, one does all the work",
+                hp(360, "scale", 1.6), dress("hydra", item("netherite_sword", enchanted("sharpness", 5)), item("writable_book"), plate("netherite", "tide", "lapis"))));
         out.add(mob("zombie", "cookie_monster", "C Is for Concussion", "#2979FF,#8D6E63", "That's good enough for him",
                 hp(260, "movement_speed", 0.38, "scale", 1.2), dress("cookie_monster", item("cookie", enchanted("sharpness", 5)), item("cookie"), cloth(0x1565C0, 0x1565C0, 0x1565C0))));
         out.add(mob("husk", "swamp_monster", "Bog Standard", "#827717,#4E342E", "The basic model. Leather seats extra.",

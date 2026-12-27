@@ -10,15 +10,7 @@ final class MobCreatures {
     private MobCreatures() {
     }
 
-    static void add(List<Mob> out) {
-        mounts(out);
-        pets(out);
-        monsters(out);
-        dishes(out);
-        stacks(out);
-    }
-
-    private static void mounts(List<Mob> out) {
+    static void mounts(List<Mob> out) {
         out.add(mob("horse", null, "Speeding Ticket", "#FF1744,#FFEA00", "Way over the limit. Hold on.",
                 "Tame:1b,Variant:4", hp(100, "movement_speed", 0.9, "jump_strength", 1, "step_height", 2, "safe_fall_distance", 200),
                 gear("saddle", SADDLE, "body", dyed("leather_horse_armor", 0xFF1744, GLINT))));
@@ -50,7 +42,7 @@ final class MobCreatures {
                 hp(200, "movement_speed", 0.35, "scale", 2.2), gear("saddle", SADDLE)));
     }
 
-    private static void pets(List<Mob> out) {
+    static void pets(List<Mob> out) {
         out.add(mob("wolf", null, "Chihuahua of Doom", "#FF1744,#FFAB91", "Two kilos of pure hatred",
                 "variant:\"minecraft:rusty\"", hp(100, "scale", 0.35, "attack_damage", 40, "movement_speed", 0.5)));
         out.add(mob("wolf", null, "Good Boy 9000", "#FFE082,#8D6E63", "It's over 9000. The size, we mean.",
@@ -102,7 +94,7 @@ final class MobCreatures {
         return "carriedBlockState:{id:\"minecraft:" + block + "\",Name:\"minecraft:" + block + "\"}";
     }
 
-    private static void monsters(List<Mob> out) {
+    static void monsters(List<Mob> out) {
         out.add(mob("creeper", null, "Party Popper", RAINBOW, "Its blast leaves a cloud of speed and jump boost",
                 "ExplosionRadius:0b", hp(20, "movement_speed", 0.3), "active_effects:" + effectList(12000, "speed", 2, "jump_boost", 3)));
         out.add(mob("creeper", null, "Free Hugs", "#FF80AB,#FFFFFF", "Its blast leaves a healing cloud",
@@ -156,7 +148,7 @@ final class MobCreatures {
     }
 
     /** Floating nautiluses, after a saved item called Dish. */
-    private static void dishes(List<Mob> out) {
+    static void dishes(List<Mob> out) {
         out.add(mob("zombie_nautilus", null, "Satellite Dish", "#40C4FF,#FFFFFF,#7C4DFF", "Floats and glows. 900 channels, nothing on.",
                 CORAL, FLOATING, hp(500, "scale", 1.5, "knockback_resistance", 1), effects("resistance", 1), shell("diamond", "protection", 4, "thorns", 3)));
         out.add(mob("zombie_nautilus", null, "Main Dish", "#FF6D00,#FFD740", "Feeds a family of forty. Or eats it.",
@@ -167,21 +159,17 @@ final class MobCreatures {
                 FLOATING, hp(200, "scale", 0.8), effects("infested", 0, "regeneration", 2), shell("copper")));
         out.add(mob("nautilus", null, "Dish Soap", "#80D8FF,#F8BBD0,#FFFFFF", "Tough on grease, soft on hands",
                 FLOATING, hp(150, "scale", 1.2), effects("regeneration", 1), shell("iron")));
-        out.add(mob("zombie_nautilus", "ice_queen", "A Dish Best Served Cold", "#E1F5FE,#0091EA", "Revenge, with a side of frostbite",
-                CORAL, FLOATING, hp(400, "scale", 1.6), shell("netherite", "protection", 4),
-                riders(rider("stray", hp(200), dress("ice_queen", item("bow", enchanted("power", 5, "punch", 2)), null, plate("diamond", "spire", "quartz"))))));
-        out.add(mob("nautilus", "alien", "Flying Saucer", "#69F0AE,#CFD8DC,#D500F9", "He parked it on your roof",
-                FLOATING, hp(300, "scale", 2), shell("copper"),
-                riders(rider("skeleton", hp(100), effects("glowing", 0), dress("alien", item("bow", enchanted("flame", 1, "power", 3)), null, cloth(0xB2DFDB, 0xB2DFDB, 0x00695C))))));
-        out.add(mob("zombie_nautilus", "washing_machine", "Dishwasher", "#CFD8DC,#29B6F6", "Do not put knives in it. It has one.",
-                CORAL, FLOATING, hp(250, "scale", 1.4), shell("iron", "thorns", 3),
-                riders(rider("husk", hp(150), dress("washing_machine", item("iron_sword", enchanted("sharpness", 5)), null, cloth(0xFFFFFF, 0xFFFFFF, 0x90A4AE))))));
-        out.add(mob("zombie_nautilus", "samurai", "Dishonor on Your Cow", "#FF1744,#FFD740", "And on you, and on your dish",
-                CORAL, FLOATING, hp(400, "scale", 1.6, "movement_speed", 0.5), shell("netherite", "thorns", 3),
-                riders(rider("zombie", hp(250), dress("samurai", item("netherite_spear", enchanted("lunge", 3, "sharpness", 5)), null, plate("netherite", "bolt", "redstone"))))));
+        out.add(mob("stray", "ice_queen", "A Dish Best Served Cold", "#E1F5FE,#0091EA", "Revenge, with a side of frostbite",
+                hp(400), dress("ice_queen", item("bow", enchanted("power", 5, "punch", 2)), item("packed_ice"), plate("diamond", "spire", "quartz"))));
+        out.add(mob("nautilus", null, "Flying Saucer", "#69F0AE,#CFD8DC,#D500F9", "He parked it on your roof",
+                FLOATING, hp(300, "scale", 2.5), shell("copper")));
+        out.add(mob("husk", "washing_machine", "Dishwasher", "#CFD8DC,#29B6F6", "Do not put knives in it. It has one.",
+                hp(250), dress("washing_machine", item("iron_sword", enchanted("sharpness", 5)), null, cloth(0xFFFFFF, 0xFFFFFF, 0x90A4AE))));
+        out.add(mob("zombie", "samurai", "Dishonor on Your Cow", "#FF1744,#FFD740", "And on you, and on your dish",
+                hp(400, "movement_speed", 0.4), dress("samurai", item("netherite_spear", enchanted("lunge", 3, "sharpness", 5)), null, plate("netherite", "bolt", "redstone"))));
     }
 
-    private static void stacks(List<Mob> out) {
+    static void stacks(List<Mob> out) {
         out.add(mob("skeleton_horse", "pumpkin_king", "The Headless Horseman", "#FF6D00,#212121", "Found a head. It's a pumpkin.",
                 "Tame:1b", hp(200, "movement_speed", 0.4, "scale", 1.2), effects("fire_resistance", 0),
                 riders(rider("wither_skeleton", hp(200), dress("pumpkin_king", item("netherite_axe", enchanted("sharpness", 5)), null, plate("netherite", "wild", "resin"))))));
