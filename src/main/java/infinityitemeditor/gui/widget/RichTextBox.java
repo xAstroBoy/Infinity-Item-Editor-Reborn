@@ -8,7 +8,6 @@ import infinityitemeditor.core.StyledText;
 import infinityitemeditor.core.TextFormat;
 import infinityitemeditor.gui.GuiUtil;
 import infinityitemeditor.gui.style.StyleManager;
-import infinityitemeditor.util.Color;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -634,7 +633,7 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
     private int rainbowAt(int pos) {
         int column = 0;
         while (pos - column > 0 && text.charAt(pos - column - 1) != '\n') column++;
-        return Color.HSBtoRGB(column % RAINBOW_LETTERS / (float) RAINBOW_LETTERS, 1, 1) & 0xFFFFFF;
+        return Gradient.rainbow().at(column % RAINBOW_LETTERS / (double) RAINBOW_LETTERS);
     }
 
     /** Turns a code just typed into formatting. Undo brings the letters back. */

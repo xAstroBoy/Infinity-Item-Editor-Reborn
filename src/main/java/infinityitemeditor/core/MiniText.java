@@ -385,7 +385,8 @@ public final class MiniText {
 
     /** Text wrapped in a gradient, as tags the server reads. */
     public static String gradient(String text, Gradient gradient) {
-        if (gradient.equals(Gradient.rainbow())) return "<rainbow>" + text + "</rainbow>";
+        // Colors already in it would win over the new ones.
+        text = strip(text, false);
         List<Integer> even = gradient.evenColors();
         if (even != null) {
             StringBuilder out = new StringBuilder("<gradient");

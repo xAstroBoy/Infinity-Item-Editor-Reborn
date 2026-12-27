@@ -1,7 +1,5 @@
 package infinityitemeditor.core;
 
-import infinityitemeditor.util.Color;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -25,10 +23,14 @@ public record Gradient(List<Stop> stops) {
         return new Gradient(stops);
     }
 
+    /**
+     * Colors that look equally bright and equally far apart, so short text blends too. The server's own
+     * {@code <rainbow>} goes from bright yellow to dark blue in a few letters.
+     */
+    private static final Gradient RAINBOW = even(List.of(0xFF7172, 0xCB9E07, 0x0AC46E, 0x09B7DC, 0x9E94FF, 0xF66EB0));
+
     public static Gradient rainbow() {
-        List<Integer> colors = new ArrayList<>();
-        for (int i = 0; i < 7; i++) colors.add(Color.HSBtoRGB(i / 7f, 1, 1) & 0xFFFFFF);
-        return even(colors);
+        return RAINBOW;
     }
 
     public int at(double t) {
