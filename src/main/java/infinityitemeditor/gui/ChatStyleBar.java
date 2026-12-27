@@ -69,7 +69,7 @@ public final class ChatStyleBar {
             return text.toComponent().getSiblings().isEmpty() && text.styleAt(0).isEmpty() ? null : text.toComponent();
         }
         if (message.isEmpty() || message.startsWith("/")) return null;
-        String sent = ChatStyle.get().apply(message);
+        String sent = ChatStyle.get().preview(message);
         StyledText text = MiniText.parse(sent);
         return text.string().equals(message) && text.equals(StyledText.of(message, net.minecraft.network.chat.Style.EMPTY)) ? null : text.toComponent();
     }

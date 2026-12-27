@@ -98,10 +98,42 @@ public final class ChatStyle {
                 }
                 paused = now;
             }
+            if (asTyped(message)) return message;
+            message = styled(message, MAX_MESSAGE);
+            if (STYLED != null) CHAT_PREFIX.getField("skipStyle").setBoolean(null, true);
             return paused.apply(message);
         } catch (ReflectiveOperationException e) {
             return message;
         }
+    }
+
+    /** ChatPrefix's font, color and effects for messages, which it has since 1.4. */
+    private static final java.lang.reflect.@Nullable Method STYLED = findStyled();
+
+    private static java.lang.reflect.@Nullable Method findStyled() {
+        try {
+            return CHAT_PREFIX == null ? null : CHAT_PREFIX.getMethod("styled", String.class, int.class);
+        } catch (NoSuchMethodException e) {
+            return null;
+        }
+    }
+
+    private static boolean asTyped(String message) {
+        return STYLED != null && message.startsWith("\\\\") && message.length() > 2;
+    }
+
+    private static String styled(String message, int room) {
+        if (STYLED == null) return message;
+        try {
+            return (String) STYLED.invoke(null, message, room);
+        } catch (ReflectiveOperationException e) {
+            return message;
+        }
+    }
+
+    /** How a typed message will arrive. */
+    public String preview(String message) {
+        return asTyped(message) ? message.substring(2) : apply(styled(message, oldCodes() ? MAX_MESSAGE : room()));
     }
 
     private static boolean jarPaused;
@@ -113,6 +145,7 @@ public final class ChatStyle {
         jarPaused = false;
         try {
             CHAT_PREFIX.getField("enabled").setBoolean(null, true);
+            if (STYLED != null) CHAT_PREFIX.getField("skipStyle").setBoolean(null, false);
         } catch (ReflectiveOperationException e) {
             InfinityItemEditor.LOGGER.warn("Could not turn ChatPrefix back on", e);
         }
