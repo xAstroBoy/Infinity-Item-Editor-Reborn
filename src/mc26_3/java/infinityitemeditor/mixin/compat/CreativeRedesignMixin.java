@@ -12,6 +12,7 @@ import infinityitemeditor.creative.DeletedItems;
 import infinityitemeditor.creative.SlotLocks;
 import infinityitemeditor.creative.UndoSlots;
 import infinityitemeditor.gui.EditSession;
+import infinityitemeditor.gui.RidingTabs;
 import infinityitemeditor.gui.screen.MainScreen;
 import infinityitemeditor.tabs.ModTabs;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -117,6 +118,7 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
         size.infinityitemeditor$setImageHeight(window != null ? window.layout.height
                 : CreativeToolbar.GAME_H + (added ? CreativeToolbar.EXTRA : 0));
         CreativeLayout.activeRows = window != null ? window.layout.rows : 5;
+        CreativeLayout.open = window != null ? window.layout : null;
     }
 
     @Inject(method = "init", at = @At("TAIL"))
@@ -272,7 +274,7 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
     /** The window has the tabs itself, so the game's own tab clicks and hovers are off. */
     @Inject(method = "checkTabClicked", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$noTabClick(CreativeModeTab tab, double xm, double ym, CallbackInfoReturnable<Boolean> cir) {
-        if (infinityitemeditor$window != null) cir.setReturnValue(false);
+        if (infinityitemeditor$window != null || RidingTabs.justSwapped) cir.setReturnValue(false);
     }
 
     @Inject(method = "checkTabHovering", at = @At("HEAD"), cancellable = true)
@@ -305,6 +307,7 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$click(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+        RidingTabs.justSwapped = false;
         CreativeWindow window = infinityitemeditor$window;
         CreativeToolbar toolbar = infinityitemeditor$toolbar;
         if (toolbar == null || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return;

@@ -31,6 +31,8 @@ public final class CreativeLayout {
     public static int activeRows = 5;
     /** How many rows of grid slots the last creative inventory was built with. */
     public static int builtRows = 5;
+    /** The layout of the last creative inventory opened; null when that was the game's own window. */
+    public static CreativeLayout open;
 
     public record Rect(int x, int y, int w, int h) {
         public int right() {

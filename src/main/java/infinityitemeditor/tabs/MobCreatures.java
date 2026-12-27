@@ -148,10 +148,10 @@ final class MobCreatures {
     }
 
     /** A nautilus that floats in the air and glows. */
-    private static final String FLOATING = "NoGravity:1b,Glowing:1b";
-    private static final String CORAL = "variant:\"minecraft:warm\"";
+    static final String FLOATING = "NoGravity:1b,Glowing:1b";
+    static final String CORAL = "variant:\"minecraft:warm\"";
 
-    private static String shell(String material, Object... enchantments) {
+    static String shell(String material, Object... enchantments) {
         return gear("saddle", SADDLE, "body", enchantments.length == 0 ? item(material + "_nautilus_armor") : item(material + "_nautilus_armor", enchanted(enchantments)));
     }
 
@@ -206,8 +206,9 @@ final class MobCreatures {
         out.add(mob("sheep", null, "Taste the Rainbow", RAINBOW, "Seven sheep, seven colors, one spine", "Color:14b", hp(40), tower(flock)));
         out.add(mob("cow", null, "Farm Sandwich", "#A1887F,#F8BBD0,#FFFFFF", "Beef, pork, mutton, chicken. Hold the bread.",
                 hp(40), tower(List.of(rider("pig"), rider("sheep"), rider("chicken")))));
-        out.add(mob("bee", null, "Pig Airlines", "#FFEB3B,#FF80AB", "Now boarding. Oink.",
-                hp(80, "scale", 1.5, "flying_speed", 0.7), riders(rider("pig", stats("scale", 0.6)))));
+        // Three pigs, as it seats four: a player who gets on goes in front of them and steers.
+        out.add(mob("happy_ghast", null, "Pig Airlines", "#FFEB3B,#FF80AB", "The pigs have window seats. You're the pilot.",
+                hp(200, "flying_speed", 0.15), gear("body", item("pink_harness")), riders(rider("pig"), rider("pig"), rider("pig"))));
         out.add(mob("turtle", "frog_prince", "Slow and Royal", "#66BB6A,#FFD740", "Kiss the frog, tip the turtle",
                 hp(80, "scale", 1.3), riders(rider("frog", "variant:\"minecraft:temperate\"", "CustomName:" + text("Prince Ribbit", "#66BB6A,#FFD740", true)))));
         out.add(mob("zombie_nautilus", "diver", "Sunken Cost", "#00BFA5,#0D47A1", "He bought a boat once",

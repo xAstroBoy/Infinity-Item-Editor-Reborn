@@ -31,7 +31,7 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
   - saved items
   - copy and paste SNBT or `/give` commands
 - **Creative tabs:** nearby blocks, loaded block entities, saved items, hidden items, presets, and the old "Update Aquatic" and "Village & Pillage" tabs. Armor trims, banners and fireworks have tabs too, off by default (the editor's own screens do the same).
-- **Custom Mobs tab:** over 200 ready-made mobs on spawn eggs: fighters and bosses in full gear, mounts, pets, stacks, and memes wearing heads. The Void tab starts with 21 villager and trader shops that sell their own silly items.
+- **Custom Mobs tab:** over 300 ready-made mobs on spawn eggs: fighters and bosses in full gear, mounts, pets, stacks, angry food, plants and household items, monsters, flying dishes, and memes wearing heads. The Void tab starts with 21 villager and trader shops that sell their own silly items.
 - **Creative inventory** (Minecraft 26.3, off by default). Turn it on under **Creative inventory** in the mod settings, in Minecraft's look (resource packs apply) or the editor's:
   - every tab at once, without pages: Minecraft's where they always are, the editor's and other mods' at the sides
   - a taller item grid and a search field on every tab
@@ -40,6 +40,7 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
   - **Delete** over an inventory slot deletes its item, **Shift+Delete** every item of that kind
   - only want the buttons? **Original + buttons** keeps Minecraft's own menu and adds Edit, Save, Undo, Lock and the delete slot to it
 - **Slot locks:** Alt+click an inventory, armor or offhand slot to lock it. A locked slot's item can't be moved, swapped, dropped or deleted from an inventory screen until you unlock it.
+- **Inventory while riding:** the mount's screen gets a tab for your own or the creative inventory, and those get one back to the mount. On an untamed mount the inventory key opens yours directly.
 - **Extras:**
   - container contents previewed in tooltips
   - a barrier and marker visibility toggle (**B**)

@@ -25,6 +25,13 @@ public abstract class MultiPlayerGameModeMixin {
         if (infinityitemeditor.creative.SlotLocks.intercept(slot, buttonNum, input, player.containerMenu.getCarried())) ci.cancel();
     }
 
+    /** On an untamed mount the server opens nothing: the inventory key opens your own inventory instead. */
+    @Inject(method = "isServerControlledInventory", at = @At("HEAD"), cancellable = true)
+    private void infinityitemeditor$untamedMount(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player != null && infinityitemeditor.gui.RidingTabs.opensNothing(player.getVehicle())) cir.setReturnValue(false);
+    }
+
     @Inject(method = "handleCreativeModeItemDrop", at = @At("HEAD"))
     private void infinityitemeditor$recordDrop(ItemStack clicked, CallbackInfo ci) {
         CursedItemLog.sent(clicked, "drop");

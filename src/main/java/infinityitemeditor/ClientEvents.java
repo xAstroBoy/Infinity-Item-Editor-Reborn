@@ -78,6 +78,7 @@ public final class ClientEvents {
             }
             if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) return;
             LoaderPlatform.onScreenAfterKey(screen, (s, key) -> containerKey(mc, s, key));
+            infinityitemeditor.gui.RidingTabs.addTo(mc, screen, addWidget);
             // A small padlock on every slot the user locked.
             infinityitemeditor.compat.McCompat.afterExtract(screen, (s, g, mouseX, mouseY) -> {
                 if (!infinityitemeditor.creative.SlotLocks.any()) return;
