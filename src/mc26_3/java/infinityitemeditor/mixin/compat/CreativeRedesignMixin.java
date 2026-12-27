@@ -69,8 +69,6 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
     @Unique private @Nullable CreativeModeTab infinityitemeditor$backTab;
     @Unique private String infinityitemeditor$backSearch = "";
     @Unique private int infinityitemeditor$backRow;
-    /** The tab the Inventory button goes back to. */
-    @Unique private @Nullable CreativeModeTab infinityitemeditor$tabBefore;
     /** What was on the cursor before a click that may delete it. */
     @Unique private ItemStack infinityitemeditor$carriedBefore = ItemStack.EMPTY;
 
@@ -245,7 +243,7 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
         if (infinityitemeditor$window != null) ci.cancel();
     }
 
-    /** The game's tabs above and below the picture are gone: nothing to click or hover there. */
+    /** The window has the tabs itself, so the game's own tab clicks and hovers are off. */
     @Inject(method = "checkTabClicked", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$noTabClick(CreativeModeTab tab, double xm, double ym, CallbackInfoReturnable<Boolean> cir) {
         if (infinityitemeditor$window != null) cir.setReturnValue(false);
@@ -267,11 +265,6 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
     @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$dragScrollbar(MouseButtonEvent event, double dx, double dy, CallbackInfoReturnable<Boolean> cir) {
         CreativeWindow window = infinityitemeditor$window;
-        if (window != null && window.draggingTabs) {
-            window.dragTabs(event.y() - topPos);
-            cir.setReturnValue(true);
-            return;
-        }
         if (window == null || !scrolling) return;
         scrollOffs = window.layout.scrollAt(event.y() - topPos);
         this.menu.scrollTo(scrollOffs);
@@ -284,25 +277,19 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
         if (window != null && window.scrollTabs(x - leftPos, y - topPos, scrollY)) cir.setReturnValue(true);
     }
 
-    @Inject(method = "mouseReleased", at = @At("HEAD"))
-    private void infinityitemeditor$endTabDrag(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
-        if (infinityitemeditor$window != null) infinityitemeditor$window.draggingTabs = false;
-    }
-
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$click(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
         CreativeWindow window = infinityitemeditor$window;
         if (window == null || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return;
         double x = event.x() - leftPos, y = event.y() - topPos;
-        if (window.onTabBar(x, y)) {
-            window.draggingTabs = true;
-            window.dragTabs(y);
+        if (window.clickArrow(x, y)) {
+            minecraft.getSoundManager().play(McCompat.uiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
             cir.setReturnValue(true);
             return;
         }
         CreativeModeTab tab = window.tabAt(x, y);
         int button = window.buttonAt(x, y);
-        boolean search = !searchBox.isVisible() && window.search(font, selectedTab).contains(x, y);
+        boolean search = !searchBox.isVisible() && window.onSearchHint(font, selectedTab, x, y);
         if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY && window.layout.delete.contains(x, y)) {
             infinityitemeditor$pressDelete(event);
             cir.setReturnValue(true);
@@ -352,17 +339,7 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
                 minecraft.gui.setScreen(editor);
             }
             case CreativeLayout.SAVE -> ModTabs.toggleSaved(carried.isEmpty() ? minecraft.player.getMainHandItem() : carried);
-            case CreativeLayout.INVENTORY -> {
-                // Opens the survival inventory; again goes back to the tab before it.
-                CreativeModeTab inventory = infinityitemeditor$window.inventoryTab;
-                if (selectedTab == inventory) {
-                    infinityitemeditor$pick(infinityitemeditor$tabBefore != null ? infinityitemeditor$tabBefore : CreativeModeTabs.getDefaultTab());
-                } else if (inventory != null) {
-                    infinityitemeditor$tabBefore = selectedTab;
-                    infinityitemeditor$pick(inventory);
-                }
-            }
-            case CreativeLayout.UNDO ->DeletedItems.undo();
+            case CreativeLayout.UNDO -> DeletedItems.undo();
             case CreativeLayout.LOCK -> SlotLocks.lockMode = !SlotLocks.lockMode;
             default -> {
             }

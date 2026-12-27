@@ -1,32 +1,31 @@
 package infinityitemeditor.creative;
 
 /**
- * Where everything goes in the editor's creative inventory: a compact, centred window with every
- * tab as an icon on the left, a box for each group, the item grid, the hotbar and a row of
- * buttons. Only numbers, no drawing, so it can be checked without the game. Positions are
- * relative to the window.
+ * Where everything goes in the editor's creative inventory: the game's own window with a taller
+ * grid and a row of buttons, the game's tabs above and below it where they always are, and every
+ * other tab down its left and right side. Only numbers, no drawing, so it can be checked without
+ * the game. Positions are relative to the whole of it, tabs included.
  */
 public final class CreativeLayout {
     public static final int SLOT = 18;
-    /** A tab's square: the biggest that shows every tab, so its icon has room around it. */
-    public static final int MIN_TAB = 20, MAX_TAB = 22;
-    public static final int MIN_TAB_COLS = 3, MAX_TAB_COLS = 8;
-    /** Between two groups: more when there is room left over. */
-    public static final int MIN_BOX_GAP = 2, MAX_BOX_GAP = 10;
+    /** How far the tabs stick out of the panel, above and below it and at its sides. */
+    public static final int TOP = 28, SIDE = 28;
+    /** The panel is as wide as the game's, so the game's tabs end where it ends. */
+    public static final int PANEL_W = 195, PAD_LEFT = 8;
+    /** A tab at the side with the gap below it. */
+    public static final int MIN_PITCH = 24, MAX_PITCH = 28;
     public static final int PAD = 6;
     public static final int HEADER = 16;
     public static final int GAP = 4;
     public static final int BUTTON_H = 18;
     public static final int COLS = 9;
-    public static final int MIN_ROWS = 6;
+    public static final int MIN_ROWS = 5;
     public static final int MAX_ROWS = 9;
-    /** The tabs' scrollbar with the gap beside it; only there when they don't fit. */
-    public static final int TAB_BAR = 8;
     /** The grid, a gap and the scrollbar. */
     public static final int CONTENT_W = COLS * SLOT + 6 + 12;
     /** Room kept free around the window. */
     public static final int MARGIN = 4;
-    public static final int EDIT = 0, SAVE = 1, UNDO = 2, LOCK = 3, INVENTORY = 4;
+    public static final int EDIT = 0, SAVE = 1, UNDO = 2, LOCK = 3;
 
     /** How many rows of grid slots the open creative inventory has; the game's own is 5. */
     public static int activeRows = 5;
@@ -59,16 +58,11 @@ public final class CreativeLayout {
     public final boolean fits;
     public final int width, height;
     public final int rows;
-    public final int tabCols;
-    /** A tab's width and height. */
-    public final int tab;
-    /** The room for the tabs, and for their scrollbar. */
-    public final Rect sidebar;
-    /** The frame around each group's tabs, before scrolling; null for an empty group. */
-    public final Rect[] boxes;
-    /** One per tab, before scrolling. */
-    public final Rect[] tabs;
-    /** How far the tabs can scroll; 0 when all of them fit. */
+    /** The window without its tabs. */
+    public final Rect panel;
+    /** How many tabs each side shows, and the distance from one to the next. */
+    public final int sideRows, pitch;
+    /** How many rows the side tabs can scroll; 0 when all of them fit. */
     public final int maxTabScroll;
     public final Rect header;
     public final Rect grid;
@@ -78,105 +72,66 @@ public final class CreativeLayout {
     /** The delete slot's frame, in the same place on every tab. */
     public final Rect delete;
 
-    private CreativeLayout(boolean fits, int rows, int tabCols, int tab, int[] groups) {
+    private CreativeLayout(boolean fits, int rows, int sideTabs) {
         this.fits = fits;
         this.rows = rows;
-        this.tabCols = tabCols;
-        this.tab = tab;
-        width = widthFor(tabCols, tab, groups, rows);
-        height = fixed() + rows * SLOT;
-        int sideH = height - 2 * PAD;
-        int tabsH = tabsHeight(groups, tabCols, tab, MIN_BOX_GAP);
-        maxTabScroll = Math.max(0, tabsH - sideH);
-        int boxW = tabCols * tab + 2;
-        sidebar = new Rect(PAD, PAD, boxW + (maxTabScroll > 0 ? TAB_BAR : 0), sideH);
+        panel = new Rect(SIDE, TOP, PANEL_W, fixed() + rows * SLOT);
+        width = PANEL_W + 2 * SIDE;
+        height = panel.h + 2 * TOP;
+        int needed = (sideTabs + 1) / 2;
+        sideRows = Math.min(needed, panel.h / MIN_PITCH);
+        pitch = Math.min(MAX_PITCH, panel.h / Math.max(1, sideRows));
+        maxTabScroll = needed - sideRows;
 
-        int used = 0, count = 0;
-        for (int n : groups) {
-            count += n;
-            if (n > 0) used++;
-        }
-        // What is left over goes between the groups, so the last one ends with the window.
-        int gap = used < 2 ? 0 : Math.min(MAX_BOX_GAP, MIN_BOX_GAP + Math.max(0, sideH - tabsH) / (used - 1));
-        boxes = new Rect[groups.length];
-        tabs = new Rect[count];
-        int y = PAD, index = 0;
-        for (int g = 0; g < groups.length; g++) {
-            if (groups[g] == 0) continue;
-            boxes[g] = new Rect(PAD, y, boxW, (groups[g] + tabCols - 1) / tabCols * tab + 2);
-            for (int i = 0; i < groups[g]; i++) {
-                tabs[index++] = new Rect(PAD + 1 + i % tabCols * tab, y + 1 + i / tabCols * tab, tab, tab);
-            }
-            y = boxes[g].bottom() + gap;
-        }
-
-        int cx = sidebar.right() + 6;
-        header = new Rect(cx, PAD, CONTENT_W, HEADER - 2);
-        grid = new Rect(cx, PAD + HEADER, COLS * SLOT, rows * SLOT);
+        int cx = panel.x + PAD_LEFT, top = panel.y + PAD;
+        header = new Rect(cx, top, CONTENT_W, HEADER - 2);
+        grid = new Rect(cx, top + HEADER, COLS * SLOT, rows * SLOT);
         scrollbar = new Rect(cx + COLS * SLOT + 6, grid.y, 12, grid.h);
         hotbar = new Rect(cx, grid.bottom() + GAP, COLS * SLOT, SLOT);
         delete = new Rect(cx + CONTENT_W - SLOT, hotbar.y, SLOT, SLOT);
-        // Edit and Save with their names, then Undo, Lock and the survival inventory as square icons.
+        // Edit and Save with their names, then Undo and Lock as square icons.
         int by = hotbar.bottom() + GAP, square = BUTTON_H + 3;
-        int wide = (CONTENT_W - 3 * square - 3) / 2, right = cx + CONTENT_W;
+        int wide = (CONTENT_W - 2 * square - 3) / 2, right = cx + CONTENT_W;
         buttons = new Rect[]{
                 new Rect(cx, by, wide, BUTTON_H),
                 new Rect(cx + wide + 3, by, wide, BUTTON_H),
-                new Rect(right - 2 * square - BUTTON_H, by, BUTTON_H, BUTTON_H),
                 new Rect(right - square - BUTTON_H, by, BUTTON_H, BUTTON_H),
                 new Rect(right - BUTTON_H, by, BUTTON_H, BUTTON_H)};
     }
 
-    /** Everything above and below the grid. */
+    /** The panel's height without the grid. */
     private static int fixed() {
         return PAD + HEADER + GAP + SLOT + GAP + BUTTON_H + PAD;
     }
 
-    private static int tabsHeight(int[] groups, int cols, int tab, int gap) {
-        int h = 0;
-        for (int n : groups) if (n > 0) h += (n + cols - 1) / cols * tab + 2 + gap;
-        return Math.max(0, h - gap);
+    /** The layout for a screen of this size (in GUI units) with this many tabs at the sides. */
+    public static CreativeLayout compute(int screenW, int screenH, int sideTabs) {
+        int rows = Math.min(MAX_ROWS, (screenH - 2 * MARGIN - 2 * TOP - fixed()) / SLOT);
+        boolean fits = rows >= MIN_ROWS && PANEL_W + 2 * SIDE + 2 * MARGIN <= screenW;
+        return new CreativeLayout(fits, fits ? rows : MIN_ROWS, sideTabs);
     }
 
-    private static int widthFor(int cols, int tab, int[] groups, int rows) {
-        boolean scrolls = tabsHeight(groups, cols, tab, MIN_BOX_GAP) > fixed() + rows * SLOT - 2 * PAD;
-        return PAD + cols * tab + 2 + (scrolls ? TAB_BAR : 0) + 6 + CONTENT_W + PAD;
+    /** One of the game's tabs, in the place the game gives it: columns 0 to 6, the last ones from the right end. */
+    public Rect gameTab(int column, boolean alignedRight, boolean bottom) {
+        int x = alignedRight ? PANEL_W - 27 * (7 - column) + 1 : 27 * column;
+        return new Rect(panel.x + x, bottom ? panel.bottom() : 0, 26, TOP);
     }
 
-    /** The layout for a screen of this size (in GUI units) with these many tabs in each group. */
-    public static CreativeLayout compute(int screenW, int screenH, int[] groups) {
-        int rows = Math.min(MAX_ROWS, (screenH - 2 * MARGIN - fixed()) / SLOT);
-        int room = screenW - 2 * MARGIN;
-        if (rows < MIN_ROWS || widthFor(MIN_TAB_COLS, MIN_TAB, groups, rows) > room) {
-            return new CreativeLayout(false, MIN_ROWS, MIN_TAB_COLS, MIN_TAB, groups);
-        }
-        int sideH = fixed() + rows * SLOT - 2 * PAD;
-        // The fewest columns that show every tab, with the biggest squares.
-        int widest = MIN_TAB_COLS;
-        for (int cols = MIN_TAB_COLS; cols <= MAX_TAB_COLS; cols++) {
-            for (int tab = MAX_TAB; tab >= MIN_TAB; tab--) {
-                if (widthFor(cols, tab, groups, rows) > room) continue;
-                if (tabsHeight(groups, cols, tab, MIN_BOX_GAP) <= sideH) return new CreativeLayout(true, rows, cols, tab, groups);
-                if (tab == MIN_TAB) widest = cols;
-            }
-        }
-        // Too many tabs for this screen: they scroll.
-        return new CreativeLayout(true, rows, widest, MIN_TAB, groups);
+    /** A tab at the side, left and right in turn; null when it is scrolled out of view. */
+    public Rect sideTab(int index, int scroll) {
+        int row = index / 2 - scroll;
+        if (row < 0 || row >= sideRows) return null;
+        return new Rect(index % 2 == 0 ? 0 : panel.right(), panel.y + row * pitch, SIDE, pitch - 1);
     }
 
-    public Rect tabBar() {
-        return new Rect(sidebar.right() - 6, sidebar.y, 6, sidebar.h);
+    /** The arrow above or below the tabs of a side, for scrolling them. */
+    public Rect tabArrow(boolean right, boolean down) {
+        return new Rect(right ? panel.right() : 0, down ? panel.bottom() + 2 : panel.y - 12, SIDE, 10);
     }
 
-    public Rect tabThumb(int scroll) {
-        int h = Math.max(15, sidebar.h * sidebar.h / (sidebar.h + maxTabScroll));
-        return new Rect(tabBar().x, sidebar.y + (maxTabScroll == 0 ? 0 : (sidebar.h - h) * scroll / maxTabScroll), 6, h);
-    }
-
-    /** The tabs' scroll position for the mouse dragging their scrollbar. */
-    public int tabScrollAt(double mouseY) {
-        int h = tabThumb(0).h;
-        return (int) Math.round(Math.clamp((mouseY - sidebar.y - h / 2.0) / (sidebar.h - h), 0.0, 1.0) * maxTabScroll);
+    /** With the fewest rows, the armor on the survival inventory tab needs the room of the title. */
+    public boolean hasHeader(boolean inventory) {
+        return !inventory || rows > MIN_ROWS;
     }
 
     /** Left edge of the item in a grid slot (the frame is one unit bigger all around). */

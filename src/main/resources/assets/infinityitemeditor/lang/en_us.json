@@ -820,8 +820,6 @@
   "gui.saved.removed": "Removed %s from Item Collections",
   "gui.tooltip.shift": "Hold Shift for enchantment descriptions",
   "gui.tooltip.signsides": "Front & Back Text:",
-  "gui.creative.inventory": "Survival inventory",
-  "gui.creative.inventory.back": "Back to the items",
   "gui.creative.delete.tip": "Delete: click with an item on your cursor",
   "gui.creative.delete.key": "Or press Delete over one of your slots",
   "gui.creative.delete.all": "Shift + click clears your inventory, except locked slots",

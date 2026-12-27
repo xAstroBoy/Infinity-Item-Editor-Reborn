@@ -27,6 +27,8 @@ final class CreativeSkin {
     private static final Identifier BUTTON_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
     private static final Identifier FIELD = Identifier.withDefaultNamespace("widget/text_field");
     private static final Identifier FIELD_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/text_field_highlighted");
+    /** Laid over a tab under the mouse. */
+    private static final int HOVER = 0x50FFFFFF;
     private static final String[] UNDO_ARROW = {
             "...X......",
             "..XX......",
@@ -59,7 +61,8 @@ final class CreativeSkin {
     }
 
     /** The window's background. */
-    void panel(int w, int h) {
+    void panel(Rect panel) {
+        int left = this.left + panel.x(), top = this.top + panel.y(), w = panel.w(), h = panel.h();
         if (!minecraft) {
             style.panel(g, left, top, w, h);
             return;
@@ -84,45 +87,51 @@ final class CreativeSkin {
         else g.text(font, text, left + x, top + y, muted ? style.mutedColor() : style.textColor());
     }
 
-    /** The frame around a group's tabs, sunk in like a slot. */
-    void tabBox(Rect r) {
-        int x = left + r.x(), y = top + r.y(), right = x + r.w(), bottom = y + r.h();
-        if (!minecraft) {
-            g.fill(x, y, right, bottom, 0x60000000);
-            g.outline(x, y, r.w(), r.h(), style.mutedColor());
-            return;
-        }
-        g.fill(x, y, right, bottom, 0xFF373737);
-        g.fill(x + 1, y + 1, right, bottom, 0xFFFFFFFF);
-        g.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFF8B8B8B);
-    }
-
-    /** A tab: its icon, on a light square when it is the open one. */
-    void tab(Rect r, ItemStack icon, boolean hovered, boolean selected) {
+    /**
+     * One of the game's tabs, above or below the panel. Its picture reaches 4 units into the
+     * panel: the panel is drawn over the closed tabs, and the open one over the panel.
+     */
+    void gameTab(Rect r, int column, boolean bottom, ItemStack icon, boolean hovered, boolean selected) {
         int x = left + r.x(), y = top + r.y();
         if (minecraft) {
-            if (selected) {
-                g.fill(x, y, x + r.w(), y + r.h(), 0xFFFFFFFF);
-                g.fill(x + 1, y + 1, x + r.w() - 1, y + r.h() - 1, 0xFFC6C6C6);
-            } else if (hovered) {
-                g.fill(x, y, x + r.w(), y + r.h(), 0x60FFFFFF);
-            }
-        } else if (selected || hovered) {
-            style.button(g, x, y, r.w(), r.h(), hovered, true, selected);
+            Identifier sprite = Identifier.withDefaultNamespace("container/creative_inventory/tab_" + (bottom ? "bottom" : "top")
+                    + (selected ? "_selected_" : "_unselected_") + (column + 1));
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, bottom ? y - 4 : y, 26, 32);
+            if (hovered && !selected) g.fill(x + 3, bottom ? y : y + 5, x + 23, bottom ? y + 23 : y + 28, HOVER);
+        } else {
+            style.button(g, x, bottom ? y + 1 : y + 2, r.w(), r.h() - 3, hovered, true, selected);
         }
-        g.item(icon, x + (r.w() - 16) / 2, y + (r.h() - 16) / 2);
+        g.item(icon, x + 5, bottom ? y + 3 : y + 9);
     }
 
-    void tabBar(Rect bar, Rect thumb, boolean hovered) {
-        int x = left + thumb.x(), y = top + thumb.y(), right = x + thumb.w(), bottom = y + thumb.h();
-        g.fill(left + bar.x(), top + bar.y(), left + bar.right(), top + bar.bottom(), minecraft ? 0xFF555555 : 0x60000000);
-        if (!minecraft) {
-            g.fill(x + 1, y, right, bottom, hovered ? style.accentColor() : style.mutedColor());
-            return;
+    /** A tab at the left or right side, like those of the game's advancements. */
+    void sideTab(Rect r, boolean right, boolean first, ItemStack icon, boolean hovered, boolean selected) {
+        int x = left + r.x(), y = top + r.y();
+        if (minecraft) {
+            Identifier sprite = Identifier.withDefaultNamespace("advancements/tab_" + (right ? "right" : "left")
+                    + (first ? "_top" : "_middle") + (selected ? "_selected" : ""));
+            // The picture is 32x28: a lower tab leaves out some of its middle.
+            int px = right ? x - 4 : x, upper = r.h() / 2, lower = r.h() - upper;
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 32, 28, 0, 0, px, y, 32, upper);
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 32, 28, 0, 28 - lower, px, y + upper, 32, lower);
+            if (hovered && !selected) g.fill(right ? x : x + 7, y + 3, right ? x + 21 : x + 28, y + r.h() - 3, HOVER);
+        } else {
+            style.button(g, right ? x + 1 : x + 2, y, r.w() - 3, r.h(), hovered, true, selected);
         }
-        g.fill(x, y, right, bottom, 0xFF373737);
-        g.fill(x, y, right - 1, bottom - 1, 0xFFFFFFFF);
-        g.fill(x + 1, y + 1, right - 1, bottom - 1, hovered ? 0xFFDDDDDD : 0xFFC6C6C6);
+        g.item(icon, right ? x + 4 : x + 8, y + (r.h() - 16) / 2);
+    }
+
+    /** The arrow that scrolls the side tabs. */
+    void tabArrow(Rect r, boolean down, boolean hovered) {
+        int x = left + r.x() + (r.w() - 9) / 2, y = top + r.y() + 2;
+        for (int row = 0; row < 5; row++) {
+            int half = down ? 4 - row : row;
+            g.fill(x + 5 - half, y + row + 1, x + 6 + half, y + row + 2, 0xFF3F3F3F);
+        }
+        for (int row = 0; row < 5; row++) {
+            int half = down ? 4 - row : row;
+            g.fill(x + 4 - half, y + row, x + 5 + half, y + row + 1, hovered ? 0xFFFFFFA0 : 0xFFFFFFFF);
+        }
     }
 
     /** The arrow on the Undo button. */
