@@ -3,6 +3,7 @@ package infinityitemeditor.gui.widget;
 import infinityitemeditor.core.Gradient;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 /** Text that {@link StyleTools} works on: its selection, or what's typed next. */
@@ -27,7 +28,28 @@ public interface StyleTarget {
     /** Without a selection, all of the text. */
     void gradient(Gradient gradient);
 
+    /** Without a selection, all of the text. */
     void clear();
+
+    /** One kind of formatting. */
+    enum Part {COLORS, FORMATS, SHADOW, FONT}
+
+    /** Takes one kind of formatting off and leaves the rest. Without a selection, all of the text. */
+    void strip(Part part);
+
+    /** If letters can be in another font. Chat can't. */
+    default boolean hasFonts() {
+        return false;
+    }
+
+    /** Null for the normal font. */
+    default void font(@Nullable Identifier font) {
+    }
+
+    /** The font at the cursor, or null for the normal one. */
+    default @Nullable Identifier currentFont() {
+        return null;
+    }
 
     /** If letters can have a shadow in a color of their own. Chat can't. */
     default boolean hasShadows() {

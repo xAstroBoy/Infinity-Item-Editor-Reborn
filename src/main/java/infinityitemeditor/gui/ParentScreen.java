@@ -2,6 +2,7 @@ package infinityitemeditor.gui;
 
 import infinityitemeditor.compat.CompatScreen;
 import infinityitemeditor.gui.style.StyleManager;
+import infinityitemeditor.gui.widget.ContextMenu;
 import infinityitemeditor.gui.widget.StyledButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -9,8 +10,14 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import org.joml.Vector2i;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /** A screen that returns to the screen that opened it. */
 public abstract class ParentScreen extends CompatScreen {
@@ -93,6 +100,55 @@ public abstract class ParentScreen extends CompatScreen {
             g.centeredText(font, status, width / 2, y, statusColor);
         }
         extractContentAbove(g, mouseX, mouseY, partialTick);
+        if (popup != null) {
+            g.nextStratum();
+            popup.extract(g, mouseX, mouseY, width, height);
+            // Tooltips of what's under the menu would cover it, so an empty one out of sight takes their place.
+            g.setTooltipForNextFrame(font, List.of(FormattedCharSequence.EMPTY), (sw, sh, x, y, w, h) -> new Vector2i(-10000, -10000), mouseX, mouseY, true);
+        }
+    }
+
+    /** A menu over the screen. The next click picks from it or closes it. */
+    private @Nullable ContextMenu popup;
+
+    public void popup(List<ContextMenu.Option> options, int x, int y) {
+        popup = new ContextMenu(font, options, x, y, width, height);
+    }
+
+    /** Gives a click to the open menu. False if there's none. */
+    protected boolean popupClicked(MouseButtonEvent event) {
+        ContextMenu menu = popup;
+        if (menu == null) return false;
+        // An option may open another menu, which stays.
+        if (!menu.click(event.x(), event.y()) && popup == menu) popup = null;
+        return true;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        return popupClicked(event) || super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double dx, double dy) {
+        if (popup == null) return super.mouseScrolled(x, y, dx, dy);
+        popup.scroll(dy);
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (popup != null && event.isEscape()) {
+            popup = null;
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    protected void rebuildWidgets() {
+        popup = null;
+        super.rebuildWidgets();
     }
 
     /** Drawn after the background, before the widgets. */

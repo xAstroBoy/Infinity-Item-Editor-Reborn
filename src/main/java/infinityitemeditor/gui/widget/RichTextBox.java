@@ -17,8 +17,10 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
@@ -487,7 +489,34 @@ public class RichTextBox extends CompatWidget implements StyleTarget {
 
     @Override
     public void clear() {
-        restyleName(s -> plain);
+        restyleAll(s -> plain);
+    }
+
+    @Override
+    public void strip(Part part) {
+        restyleAll(switch (part) {
+            case COLORS -> s -> s.withColor((TextColor) null);
+            case FORMATS -> s -> s.withBold(null).withItalic(plain.equals(Style.EMPTY) ? null : false).withUnderlined(null)
+                    .withStrikethrough(null).withObfuscated(null);
+            case SHADOW -> RichTextBox::withDefaultShadow;
+            case FONT -> s -> s.withFont(null);
+        });
+    }
+
+    @Override
+    public boolean hasFonts() {
+        return true;
+    }
+
+    @Override
+    public void font(@Nullable Identifier font) {
+        FontDescription wanted = font == null ? null : new FontDescription.Resource(font);
+        restyleName(s -> s.withFont(wanted));
+    }
+
+    @Override
+    public @Nullable Identifier currentFont() {
+        return typingStyle().getFont() instanceof FontDescription.Resource r && !r.equals(FontDescription.DEFAULT) ? r.id() : null;
     }
 
     @Override

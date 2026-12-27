@@ -62,6 +62,47 @@ public final class MiniText {
         return DECORATIONS.get(name);
     }
 
+    /** Takes the codes and tags for colors out of written text, or those for bold and the like. */
+    public static String strip(String input, boolean formats) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i), next = i + 1 < input.length() ? input.charAt(i + 1) : 0;
+            if (c == '\\' && (next == '<' || next == '\\')) {
+                out.append(c).append(next);
+                i++;
+                continue;
+            }
+            if (TextFormat.isCodeStart(c) && next != 0) {
+                if (next == '#' && isHex(input, i + 2)) {
+                    if (formats) out.append(input, i, i + 8);
+                    i += 7;
+                    continue;
+                }
+                ChatFormatting format = ChatFormatting.getByCode(Character.toLowerCase(next));
+                if (format != null) {
+                    if (format == ChatFormatting.RESET || TextFormat.isColor(format) == formats) out.append(c).append(next);
+                    i++;
+                    continue;
+                }
+            }
+            int end = c == '<' ? input.indexOf('>', i) : -1;
+            if (end > 0 && isTag(input.substring(i + 1, end), formats)) {
+                i = end;
+                continue;
+            }
+            out.append(c);
+        }
+        return out.toString();
+    }
+
+    private static boolean isTag(String body, boolean format) {
+        boolean closing = body.startsWith("/");
+        String name = (closing ? body.substring(1) : body).split(":", 2)[0].toLowerCase(Locale.ROOT);
+        boolean fits = format ? DECORATIONS.containsKey(name.startsWith("!") ? name.substring(1) : name)
+                : isGradient(name) || name.equals("color") || name.equals("colour") || name.equals("c") || color(name) != null;
+        return fits && (closing || hasTags("<" + body + ">"));
+    }
+
     private static StyledText parse(String input, int[] tags) {
         StringBuilder text = new StringBuilder();
         List<Style> styles = new ArrayList<>();

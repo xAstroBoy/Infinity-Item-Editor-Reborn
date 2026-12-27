@@ -86,11 +86,20 @@ public class ContextMenu {
         for (Option o : options) width = Math.max(width, font.width(o.getOptionName()) + 16);
         this.w = width;
         this.x = Math.min(x, screenW - w - 2);
-        this.y = Math.min(y, screenH - options.size() * ROW - 4);
+        rows = Math.clamp((screenH - 8) / ROW, 1, Math.max(1, options.size()));
+        this.y = Math.max(2, Math.min(y, screenH - height()));
     }
 
+    /** Rows shown at once; a longer list scrolls. */
+    private final int rows;
+    private int scroll;
+
     private int height() {
-        return options.size() * ROW + 4;
+        return rows * ROW + 4;
+    }
+
+    public void scroll(double dy) {
+        scroll = Math.clamp(scroll - (int) Math.signum(dy) * 2, 0, Math.max(0, options.size() - rows));
     }
 
     private boolean inside(double mx, double my) {
@@ -100,7 +109,7 @@ public class ContextMenu {
     private int rowAt(double mx, double my) {
         if (!inside(mx, my)) return -1;
         int row = (int) ((my - y - 2) / ROW);
-        return row >= 0 && row < options.size() ? row : -1;
+        return row >= 0 && row < rows && row + scroll < options.size() ? row + scroll : -1;
     }
 
     public void extract(GuiGraphicsExtractor g, int mouseX, int mouseY, int screenW, int screenH) {
@@ -108,9 +117,14 @@ public class ContextMenu {
         g.fill(x, y, x + w, y + height(), 0xF0101010);
         g.outline(x, y, w, height(), accent);
         int hovered = rowAt(mouseX, mouseY);
-        for (int i = 0; i < options.size(); i++) {
+        if (options.size() > rows) {
+            int track = height() - 4, bar = Math.max(6, track * rows / options.size());
+            int by = y + 2 + (track - bar) * scroll / (options.size() - rows);
+            g.fill(x + w - 3, by, x + w - 1, by + bar, accent);
+        }
+        for (int i = scroll; i < Math.min(options.size(), scroll + rows); i++) {
             Option o = options.get(i);
-            int ry = y + 2 + i * ROW;
+            int ry = y + 2 + (i - scroll) * ROW;
             boolean enabled = o.isEnabled();
             if (i == hovered && enabled) g.fill(x + 1, ry, x + w - 1, ry + ROW, 0x50FFFFFF);
             g.text(font, o.getOptionName(), x + 4, ry + 2, enabled ? 0xFFFFFFFF : 0xFF707070);
@@ -119,7 +133,7 @@ public class ContextMenu {
         if (hovered >= 0 && hovered != subIndex) {
             List<Option> subs = options.get(hovered).getSubOptions();
             subIndex = hovered;
-            sub = subs != null && options.get(hovered).isEnabled() ? new ContextMenu(font, subs, x + w - 1, y + 2 + hovered * ROW, screenW, screenH) : null;
+            sub = subs != null && options.get(hovered).isEnabled() ? new ContextMenu(font, subs, x + w - 1, y + 2 + (hovered - scroll) * ROW, screenW, screenH) : null;
         }
         if (sub != null) sub.extract(g, mouseX, mouseY, screenW, screenH);
     }

@@ -251,6 +251,7 @@ public abstract class ItemEditScreen extends ParentScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (popupClicked(event)) return true;
         if (dummyActive() && dummy.mouseClicked(event.x(), event.y(), width, height)) return true;
         if (badgeShown && GuiUtil.inside(event.x(), event.y(), badgeX, badgeY, 10, 10)) {
             makeSafe();

@@ -9,12 +9,16 @@ import infinityitemeditor.gui.GuiUtil;
 import infinityitemeditor.gui.ParentScreen;
 import infinityitemeditor.gui.style.StyleManager;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -57,10 +61,11 @@ public final class StyleTools {
     private int buildInline(ParentScreen screen, int x, int y, int w, boolean small, Runnable rebuild) {
         inline = true;
         if (small) {
-            int formats = x + w - 6 * 13 + 1;
+            int formats = x + w - 7 * 13 + 1;
             screen.add(new Swatches(x, y, formats - x - 2, 16));
             for (int i = 0; i < FORMATS.length; i++) addFormat(screen, formats + i * 13, y, 12, 12, FORMATS[i]);
-            addClear(screen, formats + 5 * 13, y, 12, 12);
+            addFont(screen, formats + 5 * 13, y, 12, 12);
+            addClear(screen, formats + 6 * 13, y, 12, 12);
             return y + 14;
         }
         // With the gradient open, the picker is for its selected color. Short windows have room for one of them.
@@ -87,16 +92,22 @@ public final class StyleTools {
         Component gradient = Component.translatable("gui.style.gradient"), rainbow = Component.translatable("gui.style.rainbow"),
                 shadow = Component.translatable("gui.style.shadow");
         int[] widths = {GuiUtil.font().width(gradient) + 7, GuiUtil.font().width(rainbow) + 7, GuiUtil.font().width(shadow) + 7};
-        int spare = w - FORMATS.length * 16 - 16 - 4 - widths[0] - widths[1] - widths[2];
+        int fontW = GuiUtil.font().width(FONT) + 8, clearW = GuiUtil.font().width(CLEAR) + 8;
+        int spare = w - FORMATS.length * 16 - fontW - 2 - 16 - 4 - widths[0] - widths[1] - widths[2];
         // On a row of their own when the names don't fit beside the formats.
         boolean oneRow = spare >= 0;
         int step = oneRow ? 16 : 18;
         for (int i = 0; i < FORMATS.length; i++) addFormat(screen, x + i * step, y, step - 2, 16, FORMATS[i]);
-        addClear(screen, x + w - 14, y, 14, 16);
-        int left = x + (oneRow ? FORMATS.length * step : 0);
+        int left = x + FORMATS.length * step;
+        if (oneRow || x + w - left < fontW + 2 + clearW) clearW = 14;
+        if (!oneRow) fontW = x + w - left - clearW - 2;
+        addFont(screen, left, y, fontW, 16);
+        addClear(screen, x + w - clearW, y, clearW, 16);
+        left += fontW + 2;
         if (!oneRow) {
+            left = x;
             y += 18;
-            spare += FORMATS.length * 16 + 16;
+            spare = w - 4 - widths[0] - widths[1] - widths[2];
         }
         for (int i = 0; i < widths.length; i++) {
             int extra = Math.floorDiv(spare, widths.length - i);
@@ -289,7 +300,61 @@ public final class StyleTools {
     }
 
     private void addClear(ParentScreen screen, int x, int y, int w, int h) {
-        screen.add(StyledButton.of(x, y, w, h, Component.literal("✕"), target::clear)).tooltip(Component.translatable("gui.style.clear"));
+        Component label = GuiUtil.font().width(CLEAR) <= w - 6 ? CLEAR : Component.literal("✕");
+        screen.add(StyledButton.of(x, y, w, h, label, () -> {
+            List<ContextMenu.Option> options = new ArrayList<>();
+            options.add(ContextMenu.Option.of(Component.translatable("gui.style.clear.all"), target::clear));
+            addStrip(options, StyleTarget.Part.COLORS);
+            addStrip(options, StyleTarget.Part.FORMATS);
+            if (target.hasShadows()) addStrip(options, StyleTarget.Part.SHADOW);
+            if (target.hasFonts()) addStrip(options, StyleTarget.Part.FONT);
+            screen.popup(options, x, y + h);
+        })).tooltip(Component.translatable("gui.style.clear"));
+    }
+
+    private void addStrip(List<ContextMenu.Option> options, StyleTarget.Part part) {
+        options.add(ContextMenu.Option.of(Component.translatable("gui.style.clear." + part.name().toLowerCase(java.util.Locale.ROOT)), () -> {
+            // Else the next change of its colors would bring a gradient back.
+            if (part == StyleTarget.Part.COLORS) live = false;
+            target.strip(part);
+        }));
+    }
+
+    private static final Component FONT = Component.translatable("gui.style.font"), CLEAR = Component.translatable("gui.style.clear.short");
+    /** The game's own fonts, which every player has. The normal one is first. */
+    private static final List<String> GAME_FONTS = List.of("default", "uniform", "alt", "illageralt");
+
+    private void addFont(ParentScreen screen, int x, int y, int w, int h) {
+        // An enchanting table's letter where the word doesn't fit.
+        Component label = GuiUtil.font().width(FONT) <= w - 6 ? FONT : inFont("a", Identifier.withDefaultNamespace("alt"));
+        screen.add(new StyledButton(x, y, w, h, label, input -> screen.popup(fonts(), x, y + h)) {
+            @Override
+            protected void extractButton(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+                selected = target.currentFont() != null;
+                super.extractButton(g, mouseX, mouseY, partialTick);
+            }
+        }).tooltip(Component.translatable("gui.style.font.tooltip"));
+    }
+
+    private static Component inFont(String text, Identifier font) {
+        return Component.literal(text).withStyle(s -> s.withFont(new FontDescription.Resource(font)));
+    }
+
+    /** The game's fonts, then those of resource packs and mods, each with a sample. */
+    private List<ContextMenu.Option> fonts() {
+        List<Identifier> all = new ArrayList<>();
+        for (String name : GAME_FONTS) all.add(Identifier.withDefaultNamespace(name));
+        FileToIdConverter files = FileToIdConverter.json("font");
+        files.listMatchingResources(Minecraft.getInstance().getResourceManager()).keySet().stream().map(files::fileToId)
+                // Only parts of other fonts.
+                .filter(id -> !id.getPath().startsWith("include/") && !all.contains(id)).sorted().toList().forEach(all::add);
+        List<ContextMenu.Option> options = new ArrayList<>();
+        for (Identifier id : all) {
+            int own = id.getNamespace().equals("minecraft") ? GAME_FONTS.indexOf(id.getPath()) : -1;
+            Component name = own >= 0 ? Component.translatable("gui.style.font." + id.getPath()) : Component.literal(id.toString());
+            options.add(ContextMenu.Option.of(Component.empty().append(name).append("  ").append(inFont("abc", id)), () -> target.font(own == 0 ? null : id)));
+        }
+        return options;
     }
 
     private void addFormat(ParentScreen screen, int x, int y, int w, int h, ChatFormatting f) {
@@ -319,9 +384,17 @@ public final class StyleTools {
             y += 14;
         }
 
-        int fw = (w - 5 * 2) / 6;
+        // Narrower formats, so the words for the font and for clearing fit.
+        int fw = target.hasFonts() ? Math.clamp((w - 78) / 5, 13, 24) : (w - 5 * 2) / 6;
         for (int i = 0; i < FORMATS.length; i++) addFormat(screen, x + i * (fw + 2), y, fw, 16, FORMATS[i]);
-        addClear(screen, x + 5 * (fw + 2), y, w - 5 * (fw + 2), 16);
+        int rest = x + 5 * (fw + 2), restW = x + w - rest;
+        if (target.hasFonts()) {
+            int half = (restW - 2) / 2;
+            addFont(screen, rest, y, half, 16);
+            rest += half + 2;
+            restW -= half + 2;
+        }
+        addClear(screen, rest, y, restW, 16);
         y += 18;
 
         // Lower on short windows, to leave room for the preview.

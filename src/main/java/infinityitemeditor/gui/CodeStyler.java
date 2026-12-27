@@ -13,6 +13,7 @@ import net.minecraft.network.chat.TextColor;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /** Writes formatting for chat into a text field: tags around a selection, or a code at the cursor. */
 public record CodeStyler(Supplier<EditBox> field, BooleanSupplier wholeMessage) implements StyleTarget {
@@ -82,16 +83,26 @@ public record CodeStyler(Supplier<EditBox> field, BooleanSupplier wholeMessage) 
 
     @Override
     public void clear() {
+        rewrite(s -> MiniText.parse(s).string());
+    }
+
+    @Override
+    public void strip(Part part) {
+        if (part == Part.COLORS || part == Part.FORMATS) rewrite(s -> MiniText.strip(s, part == Part.FORMATS));
+    }
+
+    /** Changes the selection, or all of it without one. */
+    private void rewrite(UnaryOperator<String> change) {
         EditBox box = field.get();
         String value = box.getValue();
         if (!hasSelection()) {
-            String plain = MiniText.parse(value).string();
+            String plain = change.apply(value);
             put(box, plain, plain.length(), plain.length());
             return;
         }
         int cursor = box.getCursorPosition(), anchor = ((EditBoxAccessor) box).infinityitemeditor$highlightPos();
         int from = Math.min(cursor, anchor), to = Math.max(cursor, anchor);
-        String plain = MiniText.parse(value.substring(from, to)).string();
+        String plain = change.apply(value.substring(from, to));
         put(box, value.substring(0, from) + plain + value.substring(to), from, from + plain.length());
     }
 }
