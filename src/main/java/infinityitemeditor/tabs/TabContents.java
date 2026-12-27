@@ -1329,7 +1329,7 @@ final class TabContents {
         name(kit, "&c&lTF Admin Toolkit");
         kit.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
                 Component.literal("Contains 25 TFM Ban Hammers, BanIP Axes & Admin Wands").withStyle(s -> s.withItalic(false).withColor(net.minecraft.ChatFormatting.GRAY)),
-                Component.literal("Edit any item's custom_data.tfm_tool in NBT Editor").withStyle(s -> s.withItalic(false).withColor(net.minecraft.ChatFormatting.DARK_GRAY)),
+                Component.literal("Change what a tool does with Bind Command in the item editor").withStyle(s -> s.withItalic(false).withColor(net.minecraft.ChatFormatting.DARK_GRAY)),
                 Component.literal("Dropping any bound tool deletes its bind").withStyle(s -> s.withItalic(false).withColor(net.minecraft.ChatFormatting.RED))
         )));
         kit.set(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(tools));

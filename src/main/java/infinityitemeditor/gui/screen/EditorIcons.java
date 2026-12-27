@@ -10,6 +10,7 @@ import java.util.Map;
 /** An item that stands for each editor, drawn on its button. */
 final class EditorIcons {
     private static final Map<String, Item> ICONS = Map.ofEntries(
+            Map.entry("gui.bindcommand", Items.CHAIN_COMMAND_BLOCK),
             Map.entry("gui.abilities", Items.NETHER_STAR),
             Map.entry("gui.components", Items.CRAFTING_TABLE),
             Map.entry("gui.nbt", Items.COMPARATOR),

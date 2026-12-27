@@ -597,6 +597,8 @@
   "gui.component.state.default": "default",
   "gui.component.state.absent": "not set",
   "gui.customdata": "Custom Data",
+  "gui.bindcommand": "Bind Command",
+  "gui.bindcommand.tooltip": "Make this item run a command, or prefill one in chat, when you hit or use it. Saved on your computer, not on the item.",
   "gui.itemname": "Item Name",
   "gui.tooltipstyle": "Tooltip Style",
 

@@ -2,6 +2,7 @@ package infinityitemeditor.gui.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import infinityitemeditor.config.Config;
+import infinityitemeditor.core.CommandBinds;
 import infinityitemeditor.core.ItemActions;
 import infinityitemeditor.core.ItemData;
 import infinityitemeditor.core.StyledText;
@@ -356,6 +357,7 @@ public class MainScreen extends ItemEditScreen {
         List<Entry> list = new ArrayList<>();
         switch (tab) {
             case 0 -> {
+                if (CommandBinds.available()) list.add(new Entry("gui.bindcommand", () -> CommandBinds.screen(this, stack())));
                 list.add(new Entry("gui.abilities", () -> new AbilitiesScreen(this, session)));
                 list.add(new Entry("gui.components", () -> new ComponentBrowserScreen(this, session)));
                 list.add(new Entry("gui.nbt", () -> new NbtTreeScreen(this, session)));

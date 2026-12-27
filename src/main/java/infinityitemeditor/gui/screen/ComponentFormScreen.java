@@ -1,6 +1,7 @@
 package infinityitemeditor.gui.screen;
 
 import infinityitemeditor.compat.McCompat;
+import infinityitemeditor.core.CommandBinds;
 import infinityitemeditor.core.ComponentCatalog;
 import infinityitemeditor.core.ComponentSchemas;
 import infinityitemeditor.core.ComponentSchemas.Field;
@@ -336,7 +337,15 @@ public class ComponentFormScreen extends ItemEditScreen {
             add(GlowPalette.forTag(width / 2 - GlowPalette.width() / 2, height - 64, () -> (CompoundTag) root, t -> structureChanged()));
         }
 
-        int by = height - 50, bw = (formW - 12) / 4;
+        boolean binds = type == net.minecraft.core.component.DataComponents.CUSTOM_DATA && CommandBinds.available();
+        int by = height - 50, bw = binds ? (formW - 16) / 5 : (formW - 12) / 4;
+        if (binds) {
+            add(StyledButton.of(left, by, bw, 20, Component.translatable("gui.bindcommand"), () -> {
+                Screen screen = CommandBinds.screen(this, stack());
+                if (screen != null) open(screen);
+            }).selected(true)).tooltip(Component.translatable("gui.bindcommand.tooltip"));
+            left += bw + 4;
+        }
         add(StyledButton.of(left, by, bw, 20, Component.translatable("gui.form.raw"), () -> open(new ComponentEditScreen(this, session, type, true))))
                 .tooltip(Component.translatable("gui.form.raw.tooltip"));
         add(StyledButton.of(left + bw + 4, by, bw, 20, Component.translatable("gui.component.remove"), () -> {
