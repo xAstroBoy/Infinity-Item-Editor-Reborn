@@ -44,9 +44,9 @@ final class MobKitchen {
                 hp(350, "movement_speed", 0.37, "attack_knockback", 3), effects("strength", 1), dress("waffle", item("iron_shovel", enchanted("knockback", 2)), item("honey_bottle"), cloth(0xFFFFFF, 0x212121, 0x6D4C41))));
         out.add(mob("zombie", "coffee", "But First, Coffee", "#8D6E63,#FFFFFF,#2E7D32", "Hasn't blinked since Tuesday",
                 hp(100, "movement_speed", 0.6), effects("speed", 2, "haste", 2), dress("coffee", item("clock"), null, cloth(0x2E7D32, 0x212121, 0x212121))));
-        out.add(mob("zombie", "bubble_tea", "Boba Fetch", "#FFCCBC,#8D6E63", "Bounty hunter. Paid in tapioca.",
-                hp(170, "movement_speed", 0.34, "gravity", 0.04, "safe_fall_distance", 100), dress("bubble_tea", item("crossbow"), item("firework_rocket"), plate("iron", "flow", "emerald"))));
-        out.add(mob("drowned", "ramen", "Send Noods", "#FF7043,#FFECB3", "Three minutes to cook, three seconds to kill",
+        out.add(mob("pillager", "bubble_tea", "Boba Fetch", "#FFCCBC,#8D6E63", "Bounty hunter. Paid in tapioca.",
+                hp(170, "movement_speed", 0.4, "gravity", 0.04, "safe_fall_distance", 100), dress("bubble_tea", item("crossbow", enchanted("multishot", 1)), null)));
+        out.add(mob("husk", "ramen", "Send Noods", "#FF7043,#FFECB3", "Three minutes to cook, three seconds to kill",
                 hp(140, "movement_speed", 0.32), dress("ramen", item("stick", enchanted("sharpness", 4)), item("stick"), cloth(0xD32F2F, 0xFFECB3, 0x212121))));
         out.add(mob("stray", "milk", "Expired in March", "#FFFFFF,#C5E1A5", "Don't smell him. Don't.",
                 hp(150), effects("infested", 0), dress("milk", item("bow", enchanted("power", 3)), item("milk_bucket"), cloth(0xFFFFFF, 0xFFFFFF, 0x7986CB))));
@@ -117,7 +117,7 @@ final class MobKitchen {
                 hp(400, "movement_speed", 0.22, "scale", 1.5, "attack_damage", 16, "knockback_resistance", 1), dress("frankenstein", item("lightning_rod"), null, cloth(0x37474F, 0x263238, 0x212121))));
         out.add(mob("zombie", "bride", "Till Death Do Us Start", "#FFFFFF,#66BB6A", "The wedding was lovely. The groom came in parts.",
                 hp(260, "movement_speed", 0.32), dress("bride", item("rose_bush", enchanted("sharpness", 5)), null, cloth(0xFFFFFF, 0xFFFFFF, 0xFFFFFF))));
-        out.add(mob("drowned", "cthulhu", "Cthulhu Before Coffee", "#1DE9B6,#004D40", "Ph'nglui mglw'nafh five more minutes",
+        out.add(mob("husk", "cthulhu", "Cthulhu Before Coffee", "#1DE9B6,#004D40", "Ph'nglui mglw'nafh five more minutes",
                 hp(800, "scale", 2.8, "water_movement_efficiency", 1, "attack_damage", 20, "step_height", 3, "knockback_resistance", 1), dress("cthulhu", item("trident", enchanted("loyalty", 3, "impaling", 5)), item("heart_of_the_sea"), plate("netherite", "tide", "emerald"))));
         out.add(mob("zombie", "godzilla", "Property Damage", "#455A64,#00E5FF", "Insurance doesn't cover him. We asked.",
                 hp(1024, "movement_speed", 0.25, "scale", 4, "attack_damage", 30, "attack_knockback", 4, "step_height", 4, "knockback_resistance", 1), dress("godzilla", null, null, cloth(0x263238, 0x263238, 0x263238))));
@@ -148,7 +148,7 @@ final class MobKitchen {
                         rider("wither_skeleton", hp(120), dress("hydra", item("writable_book"), null, plate("netherite", "tide", "lapis")))))));
         out.add(mob("zombie", "cookie_monster", "C Is for Concussion", "#2979FF,#8D6E63", "That's good enough for him",
                 hp(260, "movement_speed", 0.38, "scale", 1.2), dress("cookie_monster", item("cookie", enchanted("sharpness", 5)), item("cookie"), cloth(0x1565C0, 0x1565C0, 0x1565C0))));
-        out.add(mob("drowned", "swamp_monster", "Bog Standard", "#827717,#4E342E", "The basic model. Leather seats extra.",
+        out.add(mob("husk", "swamp_monster", "Bog Standard", "#827717,#4E342E", "The basic model. Leather seats extra.",
                 hp(240, "movement_speed", 0.28, "scale", 1.3), dress("swamp_monster", item("lily_pad"), null, cloth(0x558B2F, 0x4E342E, 0x33691E))));
         out.add(mob("husk", "worm", "Would You Still Love Me", "#FF1744,#8D6E63", "If I was a worm? Answer carefully.",
                 hp(300, "movement_speed", 0.3, "scale", 1.6, "attack_damage", 14), dress("worm", null, null, cloth(0xBCAAA4, 0xBCAAA4, 0xA1887F))));

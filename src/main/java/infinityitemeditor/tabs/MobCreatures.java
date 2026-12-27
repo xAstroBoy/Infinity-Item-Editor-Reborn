@@ -175,7 +175,7 @@ final class MobCreatures {
                 riders(rider("skeleton", hp(100), effects("glowing", 0), dress("alien", item("bow", enchanted("flame", 1, "power", 3)), null, cloth(0xB2DFDB, 0xB2DFDB, 0x00695C))))));
         out.add(mob("zombie_nautilus", "washing_machine", "Dishwasher", "#CFD8DC,#29B6F6", "Do not put knives in it. It has one.",
                 CORAL, FLOATING, hp(250, "scale", 1.4), shell("iron", "thorns", 3),
-                riders(rider("drowned", hp(150), dress("washing_machine", item("iron_sword", enchanted("sharpness", 5)), null, cloth(0xFFFFFF, 0xFFFFFF, 0x90A4AE))))));
+                riders(rider("husk", hp(150), dress("washing_machine", item("iron_sword", enchanted("sharpness", 5)), null, cloth(0xFFFFFF, 0xFFFFFF, 0x90A4AE))))));
         out.add(mob("zombie_nautilus", "samurai", "Dishonor on Your Cow", "#FF1744,#FFD740", "And on you, and on your dish",
                 CORAL, FLOATING, hp(400, "scale", 1.6, "movement_speed", 0.5), shell("netherite", "thorns", 3),
                 riders(rider("zombie", hp(250), dress("samurai", item("netherite_spear", enchanted("lunge", 3, "sharpness", 5)), null, plate("netherite", "bolt", "redstone"))))));
@@ -212,7 +212,7 @@ final class MobCreatures {
         out.add(mob("turtle", "frog_prince", "Slow and Royal", "#66BB6A,#FFD740", "Kiss the frog, tip the turtle",
                 hp(80, "scale", 1.3), riders(rider("frog", "variant:\"minecraft:temperate\"", "CustomName:" + text("Prince Ribbit", "#66BB6A,#FFD740", true)))));
         out.add(mob("zombie_nautilus", "diver", "Sunken Cost", "#00BFA5,#0D47A1", "He bought a boat once",
-                hp(150, "scale", 1.3), riders(rider("drowned", hp(120), dress("diver", item("trident", enchanted("loyalty", 3)), null, plate("copper", "tide", "gold"))))));
+                hp(150, "scale", 1.3), riders(rider("husk", hp(120), dress("diver", item("trident", enchanted("loyalty", 3)), null, plate("copper", "tide", "gold"))))));
         out.add(mob("horse", "santa", "One-Horse Open Slay", "#FF1744,#FFFFFF,#00C853", "The elf lost his reindeer licence",
                 "Tame:1b,Variant:3", hp(200, "movement_speed", 0.4, "step_height", 1.5), gear("saddle", SADDLE, "body", dyed("leather_horse_armor", 0xD32F2F, enchanted("frost_walker", 2))),
                 riders(rider("skeleton", hp(150), dress("santa", item("bow", enchanted("punch", 2, "power", 3)), null, cloth(0xD32F2F, 0xD32F2F, 0x212121))))));

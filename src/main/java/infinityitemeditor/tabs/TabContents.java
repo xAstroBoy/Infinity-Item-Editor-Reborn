@@ -130,7 +130,7 @@ final class TabContents {
             String id = key.toString();
             if (id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.equals("minecraft:void_air")) continue;
             ItemStack egg = preset(params, "ghast_spawn_egg",
-                    "{\"minecraft:entity_data\":{id:\"minecraft:falling_block\",Time:1,DropItem:0b,HurtEntities:0b,BlockState:{Name:\"" + id + "\"}}}");
+                    "{\"minecraft:entity_data\":{id:\"minecraft:falling_block\",Time:1,DropItem:0b,HurtEntities:0b,BlockState:" + state(id, "{}") + "}}");
             if (egg.isEmpty()) continue;
             egg.set(DataComponents.CUSTOM_NAME, Component.empty().withStyle(s -> s.withItalic(false))
                     .append(block.getName())
@@ -182,12 +182,12 @@ final class TabContents {
             {"piglin_brute_spawn_egg", "{id:\"minecraft:piglin_brute\",IsImmuneToZombification:1b}", "&6Overworld-Safe Piglin Brute"},
             {"hoglin_spawn_egg", "{id:\"minecraft:hoglin\",IsImmuneToZombification:1b}", "&cOverworld-Safe Hoglin"},
             // Endermen holding unobtainable/iconic blocks
-            {"enderman_spawn_egg", "{id:\"minecraft:enderman\",carriedBlockState:{Name:\"minecraft:bedrock\"}}", "&5Enderman (Bedrock)"},
-            {"enderman_spawn_egg", "{id:\"minecraft:enderman\",carriedBlockState:{Name:\"minecraft:command_block\"}}", "&5Enderman (Command Block)"},
-            {"enderman_spawn_egg", "{id:\"minecraft:enderman\",carriedBlockState:{Name:\"minecraft:spawner\"}}", "&5Enderman (Spawner)"},
-            {"enderman_spawn_egg", "{id:\"minecraft:enderman\",carriedBlockState:{Name:\"minecraft:tnt\"}}", "&5Enderman (TNT)"},
-            {"enderman_spawn_egg", "{id:\"minecraft:enderman\",carriedBlockState:{Name:\"minecraft:dragon_egg\"}}", "&5Enderman (Dragon Egg)"},
-            {"enderman_spawn_egg", "{id:\"minecraft:enderman\",carriedBlockState:{Name:\"minecraft:end_portal_frame\",Properties:{eye:\"true\"}}}", "&5Enderman (End Portal Frame)"},
+            {"enderman_spawn_egg", enderman("bedrock", "{}"), "&5Enderman (Bedrock)"},
+            {"enderman_spawn_egg", enderman("command_block", "{}"), "&5Enderman (Command Block)"},
+            {"enderman_spawn_egg", enderman("spawner", "{}"), "&5Enderman (Spawner)"},
+            {"enderman_spawn_egg", enderman("tnt", "{}"), "&5Enderman (TNT)"},
+            {"enderman_spawn_egg", enderman("dragon_egg", "{}"), "&5Enderman (Dragon Egg)"},
+            {"enderman_spawn_egg", enderman("end_portal_frame", "{eye:\"true\"}"), "&5Enderman (End Portal Frame)"},
             // Jockeys & mounts
             {"skeleton_horse_spawn_egg", "{id:\"minecraft:skeleton_horse\",SkeletonTrap:1b}", "&7Skeleton Trap Horse"},
             {"skeleton_horse_spawn_egg", "{id:\"minecraft:skeleton_horse\",Tame:1b}", "&7Tamed Skeleton Horse"},
@@ -301,14 +301,14 @@ final class TabContents {
             {"creeper_spawn_egg", "{id:\"minecraft:tnt\",fuse:0}", "&cInstant Primed TNT"},
             {"creeper_spawn_egg", "{id:\"minecraft:tnt\",fuse:200}", "&cLong-Fuse Primed TNT"},
             {"creeper_spawn_egg", "{id:\"minecraft:tnt\",explosion_power:10.0f}", "&4Mega Primed TNT"},
-            {"creeper_spawn_egg", "{id:\"minecraft:tnt\",block_state:{Name:\"minecraft:diamond_block\"}}", "&bDiamond Block TNT"},
+            {"creeper_spawn_egg", "{id:\"minecraft:tnt\",block_state:" + state("minecraft:diamond_block", "{}") + "}","&bDiamond Block TNT"},
             {"creeper_spawn_egg", "{id:\"minecraft:lightning_bolt\"}", "&eLightning Bolt"},
             {"ghast_spawn_egg", "{id:\"minecraft:fireball\",ExplosionPower:5b}", "&cMega Fireball"},
             {"allay_spawn_egg", "{id:\"minecraft:experience_orb\",Value:1000}", "&aGiant XP Orb (1000)"},
             {"allay_spawn_egg", "{id:\"minecraft:ominous_item_spawner\",item:{id:\"minecraft:diamond\",count:1}}", "&bOminous Item Spawner (Diamond)"},
             {"allay_spawn_egg", "{id:\"minecraft:ominous_item_spawner\",item:{id:\"minecraft:heavy_core\",count:1}}", "&3Ominous Item Spawner (Heavy Core)"},
             {"allay_spawn_egg", "{id:\"minecraft:text_display\",text:\"Text Display\"}", "&bText Display"},
-            {"allay_spawn_egg", "{id:\"minecraft:block_display\",block_state:{Name:\"minecraft:diamond_block\"}}", "&bBlock Display"},
+            {"allay_spawn_egg", "{id:\"minecraft:block_display\",block_state:" + state("minecraft:diamond_block", "{}") + "}","&bBlock Display"},
             {"allay_spawn_egg", "{id:\"minecraft:item_display\",item:{id:\"minecraft:diamond_sword\",count:1}}", "&bItem Display"},
             {"allay_spawn_egg", "{id:\"minecraft:interaction\"}", "&bInteraction Entity"},
             {"allay_spawn_egg", "{id:\"minecraft:marker\"}", "&7Marker Entity"},
@@ -326,7 +326,16 @@ final class TabContents {
 
     private static String portal(String block, String properties) {
         return "{id:\"minecraft:falling_block\",Time:1,DropItem:0b,HurtEntities:0b,"
-                + "BlockState:{Name:\"minecraft:" + block + "\",Properties:" + properties + "}}";
+                + "BlockState:" + state("minecraft:" + block, properties) + "}";
+    }
+
+    /** A block state in entity data. The keys were Name and Properties before 26.3, and a server may be older than the game. */
+    private static String state(String block, String properties) {
+        return "{id:\"" + block + "\",Name:\"" + block + "\",properties:" + properties + ",Properties:" + properties + "}";
+    }
+
+    private static String enderman(String block, String properties) {
+        return "{id:\"minecraft:enderman\",carriedBlockState:" + state("minecraft:" + block, properties) + "}";
     }
 
     /** {block, loot table}: suspicious blocks as they generate in each structure. */
@@ -353,7 +362,11 @@ final class TabContents {
         addItemFrameVariants(params, out);
         addLightLevels(out);
         for (String[] mob : SPECIAL_MOBS) {
-            ItemStack egg = preset(params, mob[0], "{\"minecraft:entity_data\":" + mob[1] + "}");
+            // An egg leaves out the riders, and servers may only allow an egg with its own mob.
+            boolean caged = mob[1].contains("Passengers:[") || mob[1].contains("minecraft:illusioner");
+            ItemStack egg = caged ? preset(params, "spawner", "{" + MobKit.cage(mob[1]) + MobKit.cageModel(mob[0])
+                    + ",\"minecraft:lore\":[{text:\"" + MobKit.CAGE_NOTE + "\",color:\"yellow\",italic:0b}]}")
+                    : preset(params, mob[0], "{\"minecraft:entity_data\":" + mob[1] + "}");
             if (!egg.isEmpty()) out.accept(name(egg, mob[2]));
         }
         addNoSpawnEggEntities(params, out);

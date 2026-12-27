@@ -24,20 +24,59 @@ final class MobKit {
      * @param name  the name as an SNBT text
      * @param icon  a name in mob_heads.properties to show as the egg's icon, or null for the normal egg
      * @param lore  what's special about it
+     * @param note  a second line of lore in gold, or null
      * @param nbt   entity data, without id, name and braces
      */
-    record Mob(String entity, String plainName, String name, String icon, String lore, String nbt) {
+    record Mob(String entity, String plainName, String name, String icon, String lore, String note, String nbt) {
+        /** Whether it comes in a spawner: a spawn egg leaves out the riders, and some mobs have no egg. */
+        boolean caged() {
+            return needsCage(entity, nbt);
+        }
+
+        /** The item it comes on. */
         String egg() {
-            return entity + "_spawn_egg";
+            return caged() ? "spawner" : entity.equals("armor_stand") ? entity : entity + "_spawn_egg";
+        }
+
+        Mob note(String note) {
+            return new Mob(entity, plainName, name, icon, lore, note, nbt);
         }
 
         String components() {
-            return "{\"minecraft:custom_name\":" + name
-                    + ",\"minecraft:lore\":[{text:\"" + lore + "\",color:\"gray\",italic:0b}]"
-                    + (icon == null ? "" : ",\"minecraft:item_model\":\"minecraft:player_head\"," + profile(icon))
-                    + ",\"minecraft:entity_data\":{id:\"minecraft:" + entity + "\",CustomName:" + name + ",PersistenceRequired:1b"
-                    + (nbt.isEmpty() ? "" : "," + nbt) + "}}";
+            String data = MobTuning.tune("{id:\"minecraft:" + entity + "\",CustomName:" + name + ",PersistenceRequired:1b" + (nbt.isEmpty() ? "" : "," + nbt) + "}");
+            StringJoiner lines = new StringJoiner(",", ",\"minecraft:lore\":[", "]").add(line(lore, "gray"));
+            if (note != null) lines.add(line(note, "gold"));
+            if (caged()) lines.add(line(CAGE_NOTE, "yellow"));
+            String model = icon != null ? ",\"minecraft:item_model\":\"minecraft:player_head\"," + profile(icon) : caged() ? cageModel(entity + "_spawn_egg") : "";
+            return "{\"minecraft:custom_name\":" + name + lines + model + "," + (caged() ? cage(data) : "\"minecraft:entity_data\":" + data) + "}";
         }
+
+        private static String line(String text, String color) {
+            return "{text:\"" + text + "\",color:\"" + color + "\",italic:0b}";
+        }
+    }
+
+    // Cages
+
+    static final String CAGE_NOTE = "Place it and the mob pops out on top. Then break the cage.";
+
+    static boolean needsCage(String entity, String nbt) {
+        return nbt.contains("Passengers:[") || entity.equals("mannequin") || entity.equals("illusioner");
+    }
+
+    /**
+     * The data of a spawner that lets the entity out once, right on top of it, in any light. The next would come after 26 minutes.
+     *
+     * @param entity the entity with its id and braces
+     */
+    static String cage(String entity) {
+        return "\"minecraft:block_entity_data\":{id:\"minecraft:mob_spawner\",Delay:10s,MinSpawnDelay:32000s,MaxSpawnDelay:32000s,SpawnCount:1s,"
+                + "MaxNearbyEntities:100s,RequiredPlayerRange:32s,SpawnRange:0s,SpawnData:{entity:" + entity + ",custom_spawn_rules:{}}}";
+    }
+
+    /** Makes a cage look like another item, such as the mob's egg. */
+    static String cageModel(String item) {
+        return ",\"minecraft:item_model\":\"minecraft:" + item + "\"";
     }
 
     /** Colors for {@link #text}: every color of the rainbow. */
@@ -47,7 +86,7 @@ final class MobKit {
     static Mob mob(String entity, String icon, String name, String colors, String lore, String... nbt) {
         List<String> all = new ArrayList<>(List.of("CustomNameVisible:1b"));
         all.addAll(List.of(nbt));
-        return new Mob(entity, name, text(name, colors, true), icon, lore, String.join(",", all));
+        return new Mob(entity, name, text(name, colors, true), icon, lore, null, String.join(",", all));
     }
 
     /** A text that fades through the colors, one color per letter, with a dark shadow of the first one. */
@@ -178,6 +217,24 @@ final class MobKit {
         return out.toString();
     }
 
+    /**
+     * Makes an item in a mob's hand save it: it heals by 512, leaves the ground and comes down faster and stronger.
+     * It takes one item each time, so a stack is that many lives. Harming heals the undead.
+     */
+    static String secondLife(boolean undead) {
+        return "\"minecraft:death_protection\":{death_effects:[{type:\"minecraft:apply_effects\",effects:[{id:\"minecraft:instant_" + (undead ? "damage" : "health")
+                + "\",amplifier:7b,duration:1},{id:\"minecraft:levitation\",amplifier:2b,duration:30},{id:\"minecraft:speed\",amplifier:2b,duration:300},"
+                + "{id:\"minecraft:strength\",amplifier:1b,duration:300},{id:\"minecraft:fire_resistance\",duration:800}]},"
+                + "{type:\"minecraft:play_sound\",sound:\"minecraft:item.totem.use\"}]}";
+    }
+
+    /** A stack for the off hand that brings its mob back once for each item. */
+    static String lives(int lives, String item, boolean undead, String... more) {
+        List<String> all = new ArrayList<>(List.of(secondLife(undead), GLINT));
+        all.addAll(List.of(more));
+        return items(lives, item, all.toArray(String[]::new));
+    }
+
     static final String GLINT = "\"minecraft:enchantment_glint_override\":1b";
     static final String SADDLE = item("saddle");
 
@@ -225,6 +282,31 @@ final class MobKit {
             top = "Passengers:[" + (top.isEmpty() ? rider : rider.substring(0, rider.length() - 1) + "," + top + "}") + "]";
         }
         return top;
+    }
+
+    // Mannequins
+
+    /**
+     * The data of a mannequin, a player's body that can wear anything. It can't be hurt or pushed.
+     *
+     * @param description the line under its name
+     * @param look        what it wears: {@link #dress}
+     */
+    static String mannequin(String description, String look) {
+        return "Invulnerable:1b,profile:{texture:\"minecraft:entity/player/wide/steve\",model:\"wide\"},description:{text:\"" + description
+                + "\",color:\"gray\",italic:0b}," + hp(20, "knockback_resistance", 1) + "," + look;
+    }
+
+    /**
+     * Someone in a costume: a mannequin on an invisible mob, which does the walking and fighting.
+     *
+     * @param mount the invisible mob's data, without effects
+     */
+    static Mob costume(String entity, String head, String name, String colors, String lore, String description, String look, String... mount) {
+        List<String> all = new ArrayList<>(List.of(mount));
+        all.add(effects("invisibility", 0, "fire_resistance", 0));
+        all.add(riders("{id:\"minecraft:mannequin\",CustomName:" + text(name, colors, true) + ",CustomNameVisible:1b," + mannequin(description, look) + "}"));
+        return mob(entity, head, name, colors, lore, all.toArray(String[]::new));
     }
 
     // Shops

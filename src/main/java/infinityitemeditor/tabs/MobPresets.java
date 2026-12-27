@@ -9,7 +9,8 @@ import java.util.List;
 import static infinityitemeditor.tabs.MobKit.*;
 
 /**
- * The Custom Mobs tab, ready-made mobs on spawn eggs: the first set is here, the rest in MobCreatures, MobFighters, MobKitchen and MobOddities.
+ * The Custom Mobs tab, ready-made mobs on spawn eggs, or in spawners when an egg can't hold them: the first set is here,
+ * the rest in the other Mob classes.
  * They keep within what the TotalFreedom server allows: scale up to 4, cubes up to size 8, no owners, and none of
  * the mobs it blocks (ender dragon, ghast, slime, giant, bat).
  */
@@ -25,7 +26,7 @@ final class MobPresets {
      */
     private static Mob mob(String entity, String name, String color, int shadow, String lore, String... nbt) {
         String text = "{text:\"" + name + "\",color:\"" + color + "\",italic:0b,shadow_color:" + (0xFF000000 | shadow) + "}";
-        return new Mob(entity, name, text, null, lore, String.join(",", nbt));
+        return new Mob(entity, name, text, null, lore, null, String.join(",", nbt));
     }
 
     private static String health(int health) {
@@ -39,6 +40,9 @@ final class MobPresets {
         MobFighters.add(out);
         MobKitchen.add(out);
         MobOddities.add(out);
+        MobAllies.add(out);
+        MobLegends.add(out);
+        MobNpcs.add(out);
         return out;
     }
 

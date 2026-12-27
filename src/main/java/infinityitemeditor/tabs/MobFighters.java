@@ -61,10 +61,10 @@ final class MobFighters {
         out.add(mob("zombie", "herobrine", "Herobrine", "#FFFFFF,#B0BEC5,#FF1744", "Removed in every update. Still here.",
                 hp(666, "movement_speed", 0.36, "knockback_resistance", 1), effects("fire_resistance", 0, "regeneration", 1),
                 dress("herobrine", item("diamond_pickaxe", enchanted("sharpness", 5), GLINT), null, cloth(0x00A8A8, 0x3F3FBF, 0x555555))));
-        out.add(mob("drowned", "poseidon", "≈ Poseidon, Tide Boss ≈", "#00E5FF,#00897B,#FFD740", "Throws tridents. Hates pool noodles.",
+        out.add(mob("husk", "poseidon", "≈ Poseidon, Tide Boss ≈", "#00E5FF,#00897B,#FFD740", "Swings a trident. Hates pool noodles.",
                 hp(500, "movement_speed", 0.3, "scale", 1.6, "water_movement_efficiency", 1),
                 dress("poseidon", item("trident", enchanted("channeling", 1, "impaling", 5)), item("nautilus_shell"), plate("diamond", "tide", "gold"))));
-        out.add(mob("drowned", "zeus", "⚡ Zeus, Bolt Dropper ⚡", "#FFF176,#FFFFFF,#40C4FF", "Thunderstorm not included",
+        out.add(mob("husk", "zeus", "⚡ Zeus, Bolt Dropper ⚡", "#FFF176,#FFFFFF,#40C4FF", "Thunderstorm not included",
                 hp(500, "movement_speed", 0.34, "scale", 1.5), effects("glowing", 0),
                 dress("zeus", item("trident", enchanted("channeling", 1), GLINT), null, cloth(0xFFFFFF, 0xFFFFFF, 0xFFD54F))));
         out.add(mob("wither_skeleton", "hades", "Landlord of the Underworld", "#FF6D00,#4A148C", "Rent is due. So is your soul.",
@@ -127,16 +127,16 @@ final class MobFighters {
                 hp(300, "movement_speed", 0.4, "scale", 1.8), dress("bigfoot", null, null, cloth(0x5D4037, 0x5D4037, 0x4E342E))));
         out.add(mob("vindicator", "scarecrow", "Hay Fever", "#FFD54F,#795548", "Outstanding in his field",
                 hp(160, "movement_speed", 0.4), dress("scarecrow", item("netherite_hoe", enchanted("sharpness", 5)), null)));
-        out.add(mob("drowned", "kraken", "Kraken Under Pressure", "#1DE9B6,#1A237E", "Release him. He asked nicely.",
+        out.add(mob("husk", "kraken", "Kraken Under Pressure", "#1DE9B6,#1A237E", "Release him. He asked nicely.",
                 hp(450, "scale", 2.2, "water_movement_efficiency", 1, "attack_damage", 14), dress("kraken", item("trident", enchanted("loyalty", 3)), item("nautilus_shell"), plate("netherite", "tide", "diamond"))));
-        out.add(mob("drowned", "shark", "Lawyer Shark", "#90A4AE,#FFFFFF,#0277BD", "He'll see you in court. Or in the water.",
+        out.add(mob("husk", "shark", "Lawyer Shark", "#90A4AE,#FFFFFF,#0277BD", "He'll see you in court. Or in the water.",
                 hp(200, "water_movement_efficiency", 1, "movement_speed", 0.33), dress("shark", item("writable_book"), null, cloth(0x212121, 0x212121, 0x000000))));
     }
 
     private static void villains(List<Mob> out) {
         out.add(mob("zombie", "evil_clown", "Giggles the Unfunny", "#FF1744,#FFFFFF,#2979FF", "One joke. Four hundred deaths.",
                 hp(200, "movement_speed", 0.36), dress("evil_clown", item("iron_axe", enchanted("sharpness", 4)), item("poppy"), cloth(0xF44336, 0x2196F3, 0xFFEB3B))));
-        out.add(mob("drowned", "sewer_clown", "Everybody Floats", "#FFFFFF,#FF6D00,#D50000", "Has a balloon for you, down in the drain",
+        out.add(mob("husk", "sewer_clown", "Everybody Floats", "#FFFFFF,#FF6D00,#D50000", "Has a balloon for you, down in the drain",
                 hp(300, "movement_speed", 0.34, "scale", 1.3), dress("sewer_clown", null, item("red_dye"), cloth(0xE0E0E0, 0xE0E0E0, 0xD32F2F))));
         out.add(mob("vindicator", "jester", "Jest in Pieces", "#D500F9,#FFEA00,#00E676", "The king laughed. Once.",
                 hp(150, "movement_speed", 0.45, "scale", 0.9), effects("jump_boost", 3), dress("jester", item("golden_axe", enchanted("knockback", 2)), null)));
@@ -147,7 +147,7 @@ final class MobFighters {
         out.add(mob("wither_skeleton", "vader", "Dark Breather", "#FF1744,#212121", "He's not your father. We checked.",
                 hp(500, "movement_speed", 0.27, "knockback_resistance", 1, "scale", 1.15), dress("vader", item("netherite_sword", enchanted("fire_aspect", 2, "sharpness", 5), GLINT), null, plate("netherite", "silence", "netherite"))));
         out.add(mob("husk", "terminator", "I'll Be Back (Soon)", "#B0BEC5,#FF1744", "Needs your clothes and your motorcycle",
-                hp(600, "movement_speed", 0.29, "knockback_resistance", 1), effects("resistance", 1), dress("terminator", item("crossbow"), null, plate("iron", "shaper", "redstone"))));
+                hp(600, "movement_speed", 0.29, "knockback_resistance", 1), effects("resistance", 1), dress("terminator", item("netherite_axe"), item("redstone"), plate("iron", "shaper", "redstone"))));
         out.add(mob("zombie", "robot", "Error 404: Mercy", "#00E5FF,#FF1744", "Mercy not found",
                 hp(250, "movement_speed", 0.3, "attack_knockback", 2), dress("robot", item("lightning_rod"), item("redstone"), plate("copper", "flow", "redstone"))));
         out.add(mob("husk", "alien", "Zorp from Accounting", "#69F0AE,#00BFA5", "Came in peace. Left with your cows.",
@@ -169,12 +169,12 @@ final class MobFighters {
     private static void players(List<Mob> out) {
         out.add(mob("zombie", "steve", "xX_Sweat_Xx", "#00E5FF,#FF1744", "Plays 14 hours a day. Has a macro for breathing.",
                 hp(200, "movement_speed", 0.4, "knockback_resistance", 0.4), effects("strength", 1, "speed", 1),
-                dress("steve", item("netherite_sword", enchanted("sharpness", 5, "fire_aspect", 2, "knockback", 1)), item("totem_of_undying"), plate("netherite", "ward", "diamond"))));
+                dress("steve", item("netherite_sword", enchanted("sharpness", 5, "fire_aspect", 2, "knockback", 1)), item("totem_of_undying", secondLife(true)), plate("netherite", "ward", "diamond"))));
         out.add(mob("zombie", "noob", "Level 1 Noob", "#FFEB3B,#2196F3", "Pls give diamonds",
                 hp(20, "movement_speed", 0.2), dress("noob", item("wooden_sword"), item("dirt"), cloth(0x1565C0, 0x7CB342, 0x7CB342))));
         out.add(mob("zombie", "alex", "Crystal Gremlin", "#FF80AB,#7C4DFF", "Your totem popped nine times in one second",
                 hp(180, "movement_speed", 0.42, "explosion_knockback_resistance", 1), effects("resistance", 1),
-                dress("alex", item("end_crystal"), item("totem_of_undying"), plate("netherite", "eye", "amethyst"))));
+                dress("alex", item("end_crystal"), item("totem_of_undying", secondLife(true)), plate("netherite", "eye", "amethyst"))));
         out.add(mob("zombie", "tnt", "Falling Anvil", "#ECEFF1,#455A64", "Mace player. You won't hear him land.",
                 hp(180, "movement_speed", 0.33, "jump_strength", 1, "safe_fall_distance", 1000), effects("jump_boost", 4),
                 dress("tnt", item("mace", enchanted("density", 5, "wind_burst", 3)), item("wind_charge"), plate("diamond", "flow", "iron"))));
@@ -223,7 +223,7 @@ final class MobFighters {
                 hp(100, "movement_speed", 0.55, "attack_damage", 0, "attack_knockback", 5), dress("troll_face", item("stick", enchanted("knockback", 5)), null, cloth(0xFFFFFF, 0x212121, 0x212121))));
         out.add(mob("zombie", "minion", "Ba-Na-Na", "#FFEB3B,#1976D2", "Speaks fluent nonsense",
                 "IsBaby:1b", hp(60, "movement_speed", 0.32), dress("minion", item("golden_carrot"), null, cloth(0x1976D2, 0x1976D2, 0x212121))));
-        out.add(mob("drowned", "sponge", "Absorbent and Yellow", "#FFEB3B,#8D6E63", "Lives in a pineapple, fights in a pond",
+        out.add(mob("husk", "sponge", "Absorbent and Yellow", "#FFEB3B,#8D6E63", "Lives in a pineapple, fights in a pond",
                 hp(120, "water_movement_efficiency", 1), dress("sponge", item("iron_shovel"), item("sponge"), cloth(0xFFFFFF, 0x6D4C41, 0x212121))));
         out.add(mob("zombie", "swamp_ogre", "Get Out of My Swamp", "#AED581,#795548", "Has layers, like an onion",
                 hp(350, "movement_speed", 0.28, "scale", 1.6, "attack_damage", 14), dress("swamp_ogre", item("mangrove_roots"), null, cloth(0xD7CCC8, 0x6D4C41, 0x4E342E))));

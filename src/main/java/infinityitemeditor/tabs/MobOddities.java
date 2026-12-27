@@ -30,11 +30,11 @@ final class MobOddities {
         out.add(dish("frying_pan", "Pan Am Flight 1", "#90A4AE,#FFFFFF,#1E88E5", "Non-stick, non-stop", "netherite", 1.5,
                 rider("zombie", hp(150), dress("frying_pan", item("iron_shovel", enchanted("knockback", 4)), null, plate("iron", null, null)))));
         out.add(dish("ramen", "Soup, There It Is", "#FF7043,#FFECB3", "Served hot, at eye level", "copper", 1.4,
-                rider("drowned", hp(120), dress("ramen", item("trident"), null, cloth(0xD32F2F, 0xFFECB3, 0x212121)))));
+                rider("husk", hp(120), dress("ramen", item("trident"), null, cloth(0xD32F2F, 0xFFECB3, 0x212121)))));
         out.add(dish("strawberry", "Just Desserts", "#FF1744,#F8BBD0,#FFFFFF", "You get exactly what you deserve", "golden", 1.2,
                 rider("skeleton", hp(110), dress("strawberry", item("bow", enchanted("power", 4)), null, cloth(0xFF1744, 0xF8BBD0, 0xFFFFFF)))));
         out.add(dish("lobster", "Surf and Turf War", "#FF3D00,#FFD740", "The market price is your life", "diamond", 1.6,
-                rider("drowned", hp(200), dress("lobster", item("shears", enchanted("sharpness", 5)), item("shears"), cloth(0xD50000, 0xD50000, 0xD50000)))));
+                rider("husk", hp(200), dress("lobster", item("shears", enchanted("sharpness", 5)), item("shears"), cloth(0xD50000, 0xD50000, 0xD50000)))));
         out.add(dish("fries", "Comes with Fries", "#FFEB3B,#D50000", "You ordered a salad. He took that personally.", "golden", 1.2,
                 rider("skeleton", hp(110), dress("fries", item("bow", enchanted("flame", 1, "power", 3)), null, cloth(0xD50000, 0xFFEB3B, 0xD50000)))));
         out.add(dish("cake", "Birthday Dishaster", "#F8BBD0,#FFFFFF,#FF80AB", "Make a wish. Wish harder.", "iron", 1.5,
@@ -92,15 +92,15 @@ final class MobOddities {
                 hp(90, "gravity", 0.02, "safe_fall_distance", 200, "movement_speed", 0.35, "scale", 0.6), effects("slow_falling", 0), gear("head", head("pigeon"), "mainhand", item("spyglass"), "chest", item("elytra"))));
         out.add(mob("vindicator", "seagull", "Mine Mine Mine", "#FFFFFF,#FFEB3B", "It was your sandwich. Was.",
                 hp(100, "movement_speed", 0.55, "scale", 0.7), dress("seagull", item("golden_axe", enchanted("looting", 3)), item("bread"))));
-        out.add(mob("zombie", "sloth", "Be There in an Hour", "#A1887F,#C5E1A5", "One punch a week. It's worth the wait.",
+        out.add(mob("zombie", "sloth", "Be There in an Hour", "#A1887F,#C5E1A5", "One punch a week. You're due.",
                 hp(300, "movement_speed", 0.06, "attack_damage", 80), dress("sloth", null, null, cloth(0x8D6E63, 0x8D6E63, 0x6D4C41))));
         out.add(mob("husk", "koala", "Drop Bear", "#B0BEC5,#FFFFFF", "Australia warned you",
                 hp(180, "movement_speed", 0.4, "safe_fall_distance", 1000, "attack_damage", 14), dress("koala", item("bamboo"), null, cloth(0x90A4AE, 0x90A4AE, 0x607D8B))));
-        out.add(mob("drowned", "platypus", "A Platypus? With a Hat?!", "#00BFA5,#FF9100", "Semi-aquatic, egg-laying, fully armed",
+        out.add(mob("husk", "platypus", "A Platypus? With a Hat?!", "#00BFA5,#FF9100", "Semi-aquatic, egg-laying, fully armed",
                 hp(200, "movement_speed", 0.4, "water_movement_efficiency", 1), dress("platypus", item("iron_sword", enchanted("sharpness", 5)), null, cloth(0x00897B, 0x00897B, 0xFF9100))));
         out.add(mob("vindicator", "beaver", "Dam It All", "#8D6E63,#FFEB3B", "Your wooden house looks delicious",
                 hp(160, "movement_speed", 0.4, "scale", 0.8), dress("beaver", item("diamond_axe", enchanted("efficiency", 5)), item("oak_log"))));
-        out.add(mob("drowned", "otter", "Otterly Ridiculous", "#8D6E63,#4FC3F7", "Holds hands. Then breaks them.",
+        out.add(mob("husk", "otter", "Otterly Ridiculous", "#8D6E63,#4FC3F7", "Holds hands. Then breaks them.",
                 hp(110, "movement_speed", 0.4, "scale", 0.75, "water_movement_efficiency", 1), dress("otter", item("nautilus_shell", enchanted("sharpness", 4)), null, cloth(0x6D4C41, 0x6D4C41, 0x5D4037))));
         out.add(mob("skeleton", "flamingo", "Pink and Unhinged", "#FF80AB,#FF4081", "Stands on one leg. Kicks with the other.",
                 hp(110, "attack_knockback", 5, "scale", 1.3), dress("flamingo", item("stick", enchanted("knockback", 4)), null, cloth(0xFF80AB, 0xFF80AB, 0xF50057))));
@@ -108,7 +108,7 @@ final class MobOddities {
                 hp(100, "scale", 0.7), dress("grumpy_cat", null, null, cloth(0xEFEBE9, 0xEFEBE9, 0x6D4C41))));
         out.add(mob("stray", "ushanka_cat", "Comrade Whiskers", "#D50000,#FFD740", "Our mouse, comrade",
                 hp(170), dress("ushanka_cat", item("bow", enchanted("power", 4)), item("potato"), cloth(0x5D4037, 0x5D4037, 0x212121))));
-        out.add(mob("drowned", "axolotl_king", "Regal Regrowth", "#F8BBD0,#FFD740", "Lose an arm, grow an arm, hit you with both",
+        out.add(mob("husk", "axolotl_king", "Regal Regrowth", "#F8BBD0,#FFD740", "Lose an arm, grow an arm, hit you with both",
                 hp(300, "scale", 1.2, "water_movement_efficiency", 1), effects("regeneration", 3), dress("axolotl_king", item("trident", enchanted("riptide", 3)), item("tropical_fish_bucket"), cloth(0xF8BBD0, 0xF8BBD0, 0xFFD740))));
         out.add(mob("stray", "walrus_king", "I Am the Walrus", "#8D6E63,#FFD740", "Goo goo g'joob, and also ow",
                 hp(450, "movement_speed", 0.18, "scale", 1.8, "knockback_resistance", 1), dress("walrus_king", item("bow", enchanted("power", 5)), null, plate("golden", "tide", "lapis"))));
@@ -131,9 +131,9 @@ final class MobOddities {
                 hp(200, "scale", 3, "movement_speed", 0.4, "attack_damage", 6), riders(rider("zombie", "IsBaby:1b", hp(60), dress("bug_report", item("writable_book"), null, cloth(0xFFFFFF, 0x1565C0, 0x212121))))));
         out.add(mob("skeleton", "sans", "Bad Time", "#FFFFFF,#40C4FF", "It's a beautiful day outside. For him.",
                 hp(1, "movement_speed", 0.6), effects("glowing", 0), dress("sans", item("bow", enchanted("power", 5)), item("bone"), cloth(0x1E88E5, 0x212121, 0xF8BBD0))));
-        out.add(mob("drowned", "starfish", "No, This Is Him", "#FF8A80,#76FF03", "The inner machinations of his mind are an enigma",
+        out.add(mob("husk", "starfish", "No, This Is Him", "#FF8A80,#76FF03", "The inner machinations of his mind are an enigma",
                 hp(250, "movement_speed", 0.22, "scale", 1.3, "water_movement_efficiency", 1), dress("starfish", item("mace"), null, null, dyed("leather_leggings", 0x76FF03), null)));
-        out.add(mob("drowned", "handsome_squid", "Ow. My Face.", "#80CBC4,#CE93D8", "Too handsome to miss, too handsome to hit",
+        out.add(mob("husk", "handsome_squid", "Ow. My Face.", "#80CBC4,#CE93D8", "Too handsome to miss, too handsome to hit",
                 hp(200, "movement_speed", 0.33), effects("glowing", 0), dress("handsome_squid", item("trident"), item("poppy"), cloth(0xA1887F, 0x80CBC4, 0x80CBC4))));
         out.add(mob("evoker", "teacher", "Pop Quiz", "#1E88E5,#FFFFFF", "The bell doesn't dismiss you. She does.",
                 hp(170), dress("teacher", item("book"), null)));
