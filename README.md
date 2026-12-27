@@ -31,6 +31,13 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
   - saved items
   - copy and paste SNBT or `/give` commands
 - **Creative tabs:** nearby blocks, loaded block entities, saved items, hidden items, presets, armor trims, and the old "Update Aquatic" and "Village & Pillage" tabs.
+- **Creative inventory** (Minecraft 26.3; can be turned off in the settings):
+  - every tab on one page as an icon, grouped into Minecraft, Editor and Mods
+  - a taller item grid and a search field on every tab
+  - **Edit** and **Save** buttons for the item on the cursor or in your hand, and **U** over any item to edit it; you come back to the same tab, search and row
+  - **Undo** for deleted items (the button or **Ctrl+Z**): they go back to their slot, and nothing is overwritten
+  - **Delete** over an inventory slot deletes its item, **Shift+Delete** every item of that kind
+- **Slot locks:** Alt+click an inventory, armor or offhand slot to lock it. A locked slot's item can't be moved, swapped, dropped or deleted from an inventory screen until you unlock it.
 - **Extras:**
   - container contents previewed in tooltips
   - a barrier and marker visibility toggle (**B**)

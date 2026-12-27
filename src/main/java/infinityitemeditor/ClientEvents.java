@@ -78,6 +78,15 @@ public final class ClientEvents {
             }
             if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) return;
             LoaderPlatform.onScreenAfterKey(screen, (s, key) -> containerKey(mc, s, key));
+            // A small padlock on every slot the user locked.
+            infinityitemeditor.compat.McCompat.afterExtract(screen, (s, g, mouseX, mouseY) -> {
+                if (!infinityitemeditor.creative.SlotLocks.any()) return;
+                infinityitemeditor.compat.McCompat.forEachSlot(s, (slot, x, y) -> {
+                    if (infinityitemeditor.creative.SlotLocks.isLocked(infinityitemeditor.creative.SlotLocks.inventorySlot(slot))) {
+                        infinityitemeditor.creative.SlotLocks.drawLock(g, x + 10, y - 1);
+                    }
+                });
+            });
         });
         infinityitemeditor.gui.VanillaColorHelper.register();
         infinityitemeditor.gui.ChatStyleBar.register();
@@ -121,6 +130,16 @@ public final class ClientEvents {
         });
     }
 
+    /** The editor key's name, for tooltips. */
+    public static Component editorKeyName() {
+        return editor.getTranslatedKeyMessage();
+    }
+
+    /** The save key's name, for tooltips. */
+    public static Component saveKeyName() {
+        return saveItem.getTranslatedKeyMessage();
+    }
+
     private static String lastMessage;
 
     private static boolean allowChat(Component message) {
@@ -148,9 +167,10 @@ public final class ClientEvents {
             var parsed = ItemActions.parseClipboardItem(clip);
             if (parsed.isPresent() && ItemActions.canEdit()) {
                 var slot = infinityitemeditor.compat.McCompat.hoveredSlot(screen);
+                int index = infinityitemeditor.creative.SlotLocks.inventorySlot(slot);
                 boolean ok;
-                if (slot != null && slot.container == mc.player.getInventory()) {
-                    ok = ItemActions.setInventorySlot(slot.getContainerSlot(), parsed.get());
+                if (index >= 0) {
+                    ok = !infinityitemeditor.creative.SlotLocks.isLocked(index) && ItemActions.setInventorySlot(index, parsed.get());
                 } else {
                     ok = ItemActions.give(parsed.get());
                 }
@@ -160,10 +180,25 @@ public final class ClientEvents {
             }
             return;
         }
+        if (mc.player.isCreative() && key.hasControlDown() && key.key() == InputConstants.KEY_Z) {
+            infinityitemeditor.creative.DeletedItems.undo();
+            return;
+        }
+        // Delete removes the hovered stack of your own, with Shift every stack of that kind. Left to Inventory Trash while it is installed.
+        if (mc.player.isCreative() && key.key() == InputConstants.KEY_DELETE && !LoaderPlatform.isModLoaded("inventorytrash")) {
+            int index = infinityitemeditor.creative.SlotLocks.inventorySlot(infinityitemeditor.compat.McCompat.hoveredSlot(screen));
+            if (index >= 0) infinityitemeditor.creative.DeletedItems.delete(index, key.hasShiftDown());
+            return;
+        }
         if (editor.matches(key)) {
             var slot = infinityitemeditor.compat.McCompat.hoveredSlot(screen);
-            if (slot != null && slot.container == mc.player.getInventory() && slot.hasItem()) {
-                mc.gui.setScreen(new MainScreen(screen, infinityitemeditor.gui.EditSession.forSlot(slot.getContainerSlot(), slot.getItem())));
+            int index = infinityitemeditor.creative.SlotLocks.inventorySlot(slot);
+            if (slot != null && index >= 0 && slot.hasItem()) {
+                // Saved back into the slot it came from.
+                mc.gui.setScreen(new MainScreen(screen, infinityitemeditor.gui.EditSession.forSlot(index, slot.getItem())));
+            } else if (slot != null && slot.hasItem() && screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen) {
+                // An item of the creative grid is only a template: the edited copy goes to a free slot.
+                mc.gui.setScreen(new MainScreen(screen, infinityitemeditor.gui.EditSession.forStack(slot.getItem())));
             } else {
                 mc.gui.setScreen(MainScreen.forHand(screen));
             }

@@ -16,6 +16,15 @@ public abstract class MultiPlayerGameModeMixin {
         CursedItemLog.sent(clicked, "slot " + slot);
     }
 
+    /** Clicks in the survival inventory and in containers: a locked slot is left alone. */
+    @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)
+    private void infinityitemeditor$lockedSlot(int containerId, int slotNum, int buttonNum, net.minecraft.world.inventory.ContainerInput input,
+                                               net.minecraft.world.entity.player.Player player, CallbackInfo ci) {
+        var slots = player.containerMenu.slots;
+        net.minecraft.world.inventory.Slot slot = slotNum >= 0 && slotNum < slots.size() ? slots.get(slotNum) : null;
+        if (infinityitemeditor.creative.SlotLocks.intercept(slot, buttonNum, input, player.containerMenu.getCarried())) ci.cancel();
+    }
+
     @Inject(method = "handleCreativeModeItemDrop", at = @At("HEAD"))
     private void infinityitemeditor$recordDrop(ItemStack clicked, CallbackInfo ci) {
         CursedItemLog.sent(clicked, "drop");

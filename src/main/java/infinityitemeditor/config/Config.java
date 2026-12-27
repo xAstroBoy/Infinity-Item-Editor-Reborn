@@ -62,6 +62,11 @@ public class Config {
      */
     public boolean nearbyBlocksTabMultipleStacks = false;
 
+    /** The editor's creative inventory: every tab on one page, a taller grid, edit, save and undo buttons. */
+    public boolean creativeRedesign = true;
+    /** Player inventory slots (0-8 hotbar, 9-35 main, 36-39 armor, 40 offhand) whose items can't be moved or deleted. */
+    public java.util.List<Integer> lockedSlots = new java.util.ArrayList<>();
+
     // Features
     public boolean anyItemInArmorSlots = true;
     public boolean containerTooltipPreview = true;
@@ -196,6 +201,8 @@ public class Config {
         activeStyle = Math.max(0, activeStyle);
         if (favoriteColors == null) favoriteColors = new java.util.ArrayList<>();
         favoriteColors.removeIf(c -> c == null || !c.matches("#[0-9A-Fa-f]{6}"));
+        if (lockedSlots == null) lockedSlots = new java.util.ArrayList<>();
+        lockedSlots.removeIf(s -> s == null || s < 0 || s > 40);
         if (!(serverGuardMaxSpeed >= 10)) serverGuardMaxSpeed = 10;
         serverGuardMaxSpeed = Math.min(95, serverGuardMaxSpeed);
         if (headApiBase == null || headApiBase.isBlank()) headApiBase = DEFAULT_HEAD_API_BASE;

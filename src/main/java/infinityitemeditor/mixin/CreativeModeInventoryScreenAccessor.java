@@ -14,6 +14,12 @@ public interface CreativeModeInventoryScreenAccessor {
         throw new AssertionError();
     }
 
+    /** The container behind the item grid. */
+    @Accessor("CONTAINER")
+    static net.minecraft.world.SimpleContainer infinityitemeditor$container() {
+        throw new AssertionError();
+    }
+
     @Invoker("selectTab")
     void infinityitemeditor$selectTab(CreativeModeTab tab);
 }

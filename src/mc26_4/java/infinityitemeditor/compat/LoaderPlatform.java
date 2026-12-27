@@ -111,6 +111,19 @@ public final class LoaderPlatform {
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> handler.onUse(player, level, hand, entity));
     }
 
+    public static boolean isModLoaded(String id) {
+        return FabricLoader.getInstance().isModLoaded(id);
+    }
+
+    /**
+     * Selects a tab of the creative inventory through the loader, when it keeps tabs on pages
+     * (Fabric API does). False when the loader has nothing to do: the screen then selects it itself.
+     */
+    public static boolean selectCreativeTab(Screen screen, CreativeModeTab tab) {
+        return screen instanceof net.fabricmc.fabric.api.client.creativetab.v1.FabricCreativeModeInventoryScreen fabric
+                && fabric.setSelectedTab(tab);
+    }
+
     public static CreativeModeTab.Builder creativeTabBuilder() {
         return FabricCreativeModeTab.builder();
     }

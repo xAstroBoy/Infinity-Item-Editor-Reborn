@@ -75,6 +75,7 @@ public class SettingsScreen extends ParentScreen {
             Row.flag("serverGuard", "Server guard", "Keeps you under anti-cheat limits: caps your speed and throttles what the editor sends."),
             Row.number("serverGuardMaxSpeed", "Server guard speed cap (blocks/s)", "Your horizontal speed cap on multiplayer.", 10, 95, 5),
             Row.section("Creative tabs (apply when the creative inventory is reopened)"),
+            Row.flag("creativeRedesign", "Editor's creative inventory", "Every tab on one page, a taller grid, and Edit, Save, Undo and Lock buttons. Off: the game's own screen."),
             Row.flag("headTabsEnabled", "Head collection tabs", "The minecraft-heads.com head tabs (needs your API key below)."),
             Row.flag("nearbyBlocksTabEnabled", "Nearby Blocks tab", "Every block around you, with its data."),
             Row.number("nearbyBlocksTabRadius", "Nearby Blocks radius", "How far the Nearby Blocks tab looks.", 1, 128, 4),

@@ -148,6 +148,16 @@ public final class McCompat {
         return ((AbstractContainerScreenAccessor) containerScreen).infinityitemeditor$hoveredSlot();
     }
 
+    /** Visits every slot of a container screen with its position on screen. */
+    public static void forEachSlot(Screen screen, SlotVisitor visitor) {
+        if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> container)) return;
+        AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) container;
+        int left = accessor.infinityitemeditor$leftPos(), top = accessor.infinityitemeditor$topPos();
+        for (Slot slot : container.getMenu().slots) {
+            if (slot.isActive()) visitor.visit(slot, left + slot.x, top + slot.y);
+        }
+    }
+
     /** Draws on the HUD, over the crosshair. */
     public static void addHud(Identifier id, HudDraw draw) {
         LoaderPlatform.addHud(id, draw);

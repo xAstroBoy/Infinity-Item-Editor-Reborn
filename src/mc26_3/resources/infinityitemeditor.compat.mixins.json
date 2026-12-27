@@ -4,7 +4,10 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractContainerScreenAccessor",
-		"BannerRendererMixin"
+		"BannerRendererMixin",
+		"CreativePickerMenuMixin",
+		"CreativeRedesignMixin",
+		"SlotAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1
