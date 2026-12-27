@@ -40,10 +40,10 @@ public class Config {
     public boolean savedItemsTabEnabled = true;
     public boolean hiddenItemsTabEnabled = true;
     public boolean presetsTabEnabled = true;
-    /** Off: the editor's own trim and banner screens do the same on any item. */
+    /** Off: the editor's own trim, banner and firework screens do the same on any item. */
     public boolean armorTrimsTabEnabled = false;
     public boolean bannersTabEnabled = false;
-    public boolean fireworksTabEnabled = true;
+    public boolean fireworksTabEnabled = false;
     /** Passively collects custom items seen in chat hovers & nearby entities into a Void tab. */
     public boolean voidTabEnabled = true;
     public boolean voidTabHideHeads = false;

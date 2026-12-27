@@ -30,7 +30,7 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
   - external NBT files
   - saved items
   - copy and paste SNBT or `/give` commands
-- **Creative tabs:** nearby blocks, loaded block entities, saved items, hidden items, presets, and the old "Update Aquatic" and "Village & Pillage" tabs. Armor trims and banners have tabs too, off by default (the editor's own screens do the same).
+- **Creative tabs:** nearby blocks, loaded block entities, saved items, hidden items, presets, and the old "Update Aquatic" and "Village & Pillage" tabs. Armor trims, banners and fireworks have tabs too, off by default (the editor's own screens do the same).
 - **Creative inventory** (Minecraft 26.3, off by default). Turn it on under **Creative inventory** in the mod settings, in Minecraft's look (resource packs apply) or the editor's:
   - every tab at once, without pages: Minecraft's where they always are, the editor's and other mods' at the sides
   - a taller item grid and a search field on every tab

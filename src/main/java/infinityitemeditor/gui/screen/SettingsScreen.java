@@ -92,7 +92,7 @@ public class SettingsScreen extends ParentScreen {
             Row.flag("presetsTabEnabled", "Presets tab", "Ready-made items."),
             Row.flag("armorTrimsTabEnabled", "Armor Trims tab", "Every trim on every armor. The editor's trim screen does this too. Needs a restart."),
             Row.flag("bannersTabEnabled", "Banners tab", "Every pattern on banners and shields. The editor's banner screen does this too. Needs a restart."),
-            Row.flag("fireworksTabEnabled", "Fireworks tab", "Preset firework stars, rockets, and grand finale bursts."),
+            Row.flag("fireworksTabEnabled", "Fireworks tab", "Preset stars, rockets and grand finales. The editor's firework screen makes them too. Needs a restart."),
             Row.flag("voidTabEnabled", "Void tab", "Auto-collects custom items seen in chat hovers and on nearby players/mobs."),
             Row.flag("voidMergeColors", "Void: one of each color", "Leather armor, shields and banners that differ only in color are kept once. Wear never counts."),
             Row.flag("voidHideOrdinary", "Void: only special items", "Leaves out what anyone can make: enchantments up to level 5, trims, dyes, plain potions, maps, anvil names."),
