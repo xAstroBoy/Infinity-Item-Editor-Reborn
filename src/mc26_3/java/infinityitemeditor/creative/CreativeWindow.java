@@ -3,6 +3,7 @@ package infinityitemeditor.creative;
 import infinityitemeditor.ClientEvents;
 import infinityitemeditor.InfinityItemEditor;
 import infinityitemeditor.compat.McCompat;
+import infinityitemeditor.config.Config;
 import infinityitemeditor.creative.CreativeLayout.Rect;
 import infinityitemeditor.gui.GuiUtil;
 import net.minecraft.client.gui.Font;
@@ -50,8 +51,7 @@ public final class CreativeWindow {
         Set<Rect> taken = new HashSet<>();
         CreativeLayout any = CreativeLayout.compute(screenW, screenH, 0);
         for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
-            // Saved hotbars are left out: the editor saves items itself, and the game's keys for them still work.
-            if (tab.getType() == CreativeModeTab.Type.HOTBAR) continue;
+            if (tab.getType() == CreativeModeTab.Type.HOTBAR && Config.get().hideSavedHotbarsTab) continue;
             Identifier id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
             String namespace = id == null ? "" : id.getNamespace();
             // A tab without a place of its own above or below goes to the sides.

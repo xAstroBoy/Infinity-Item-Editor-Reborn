@@ -65,6 +65,8 @@ public class Config {
 
     /** Which creative inventory opens: the game's original, or the compact one in either look. */
     public infinityitemeditor.creative.CreativeLook creativeLook = infinityitemeditor.creative.CreativeLook.ORIGINAL;
+    /** Leaves the game's Saved Hotbars tab out of the compact creative inventory; its keys still work. */
+    public boolean hideSavedHotbarsTab = false;
     /** Player inventory slots (0-8 hotbar, 9-35 main, 36-39 armor, 40 offhand) whose items can't be moved or deleted. */
     public java.util.List<Integer> lockedSlots = new java.util.ArrayList<>();
 
