@@ -129,7 +129,8 @@ public final class InventoryCopy {
         // The refresh after a fetch rebuilds the tab: don't start another round from that.
         if (now - lastDone < 2000) return;
         QUEUE.clear();
-        for (Entity p : players) QUEUE.add(p.getId());
+        // Stand-ins (SpectatorHeads) have negative ids, which the server never answers.
+        for (Entity p : players) if (p.getId() >= 0) QUEUE.add(p.getId());
         next(mc, done);
     }
 
@@ -146,7 +147,8 @@ public final class InventoryCopy {
             QUEUE.poll();
             Entity e = mc.level == null ? null : mc.level.getEntity(id);
             if (tag != null && e != null) FETCHED.put(e.getUUID(), parse(tag));
-            next(mc, done);
+            // The query handler forgets its callback right after this one: ask the next question later.
+            mc.schedule(() -> next(mc, done));
         });
     }
 

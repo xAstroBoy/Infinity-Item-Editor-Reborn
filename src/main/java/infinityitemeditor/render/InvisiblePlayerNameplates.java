@@ -73,7 +73,7 @@ public final class InvisiblePlayerNameplates {
         long since = ticks - askedAt;
         if (since < 5 || waiting && since < 60) return;
         for (Entity entity : mc.level.entitiesForRendering()) {
-            if (entity == mc.player || BY_ID.containsKey(entity.getId()) || ASKED.containsKey(entity)
+            if (entity == mc.player || entity.getId() < 0 || BY_ID.containsKey(entity.getId()) || ASKED.containsKey(entity)
                     || entity.distanceToSqr(mc.player) > 64 * 64) continue;
             askedAt = ticks;
             waiting = true;

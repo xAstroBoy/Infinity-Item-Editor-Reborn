@@ -91,8 +91,7 @@ public final class ClientEvents {
         infinityitemeditor.gui.VanillaColorHelper.register();
         infinityitemeditor.gui.ChatStyleBar.register();
         infinityitemeditor.gui.ChatItemGrab.register();
-        infinityitemeditor.gui.ContainerPeek.register();
-        infinityitemeditor.render.MobHeldItems.register();
+        infinityitemeditor.gui.ContainerPeek.register();        infinityitemeditor.render.MobHeldItems.register();
 
         // The original's chat handler: a message identical to the previous one is not shown again.
         LoaderPlatform.onChatReceive(
@@ -331,6 +330,7 @@ public final class ClientEvents {
         infinityitemeditor.gui.screen.SignScreen.watch(mc);
         infinityitemeditor.render.InvisiblePlayerNameplates.tick(mc);
         infinityitemeditor.render.DisguiseModels.tick(mc);
+        infinityitemeditor.render.SpectatorHeads.tick(mc);
         if (mc.player == null) {
             // Drain clicks made on the title screen so they don't fire on joining.
             while (editor.consumeClick()) ;

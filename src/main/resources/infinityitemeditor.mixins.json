@@ -21,6 +21,7 @@
 		"ChatFormattingMixin",
 		"ClientPacketListenerCommandGuardMixin",
 		"CreativeModeInventoryScreenMixin",
+		"DebugQueryHandlerMixin",
 		"EntityInvisibleMixin",
 		"EntityMoveMixin",
 		"HudHeartsFreezeGuardMixin",

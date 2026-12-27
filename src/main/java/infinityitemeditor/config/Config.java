@@ -97,6 +97,8 @@ public class Config {
     public boolean barrierShowStructureVoids = true;
     /** Invisible players, armor stands, item frames, and mobs drawn fully visible on the client. */
     public boolean invisibleEntitiesVisible = false;
+    /** The heads of players in spectator mode, while in any game mode (needs op). */
+    public boolean spectatorsVisible = false;
     /** Always draws names above players and named mobs, even when the server hides name tags. */
     public boolean forceNametags = false;
     /** Draws disguised players with their own model instead of the disguise. */

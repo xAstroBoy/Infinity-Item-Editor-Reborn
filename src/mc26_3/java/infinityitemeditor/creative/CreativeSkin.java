@@ -9,6 +9,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Draws the parts of the compact creative window (26.3), in the editor's style or as the game
@@ -26,11 +28,21 @@ final class CreativeSkin {
     private static final Identifier BUTTON_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
     private static final Identifier FIELD = Identifier.withDefaultNamespace("widget/text_field");
     private static final Identifier FIELD_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/text_field_highlighted");
-    private static final String TAB = "container/creative_inventory/tab_";
-    private static final Identifier TAB_TOP = Identifier.withDefaultNamespace(TAB + "top_unselected_2");
-    private static final Identifier TAB_BOTTOM = Identifier.withDefaultNamespace(TAB + "bottom_unselected_2");
-    private static final Identifier TAB_TOP_SELECTED = Identifier.withDefaultNamespace(TAB + "top_selected_2");
-    private static final Identifier TAB_BOTTOM_SELECTED = Identifier.withDefaultNamespace(TAB + "bottom_selected_2");
+    /** The game's tabs above its window: the left end's, one between, the right end's. */
+    private static final Identifier[] TABS = {tabTexture("unselected_1"), tabTexture("unselected_2"), tabTexture("unselected_7")};
+    private static final Identifier[] TABS_SELECTED = {tabTexture("selected_1"), tabTexture("selected_2"), tabTexture("selected_7")};
+    private static final int TAB_W = 26, TAB_H = 32, TAB_EDGE = 8;
+    private static final String[] UNDO_ARROW = {
+            "...X......",
+            "..XX......",
+            ".XXXXXXX..",
+            "XXXXXXXXX.",
+            ".XXXXXXXXX",
+            "..XX...XXX",
+            "...X....XX",
+            "........XX",
+            ".....XXXX.",
+            ".....XXX.."};
 
     /** The size of the game's picture in its texture, and the part of it that is border. */
     private static final int PICTURE_W = 195, PICTURE_H = 136, EDGE = 5;
@@ -51,7 +63,13 @@ final class CreativeSkin {
         g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, w, h, srcW, srcH, 256, 256);
     }
 
-    void panel(int w, int h) {
+    private static Identifier tabTexture(String name) {
+        return Identifier.withDefaultNamespace("textures/gui/sprites/container/creative_inventory/tab_top_" + name + ".png");
+    }
+
+    /** The window's background, from y down. */
+    void panel(int y, int w, int h) {
+        int top = this.top + y;
         if (!minecraft) {
             style.panel(g, left, top, w, h);
             return;
@@ -76,28 +94,101 @@ final class CreativeSkin {
         else g.text(font, text, left + x, top + y, muted ? style.mutedColor() : style.textColor());
     }
 
-    void tab(Rect r, boolean hovered, boolean selected) {
+    /**
+     * A tab on top of the window, made as wide as its name needs. The others go behind the
+     * window and the selected one in front of it, so it opens into the window.
+     */
+    void head(Font font, Rect r, int windowW, ItemStack icon, @Nullable Component name, boolean hovered, boolean selected) {
         int x = left + r.x(), y = top + r.y();
+        int textColor;
+        if (minecraft) {
+            Identifier texture = (selected ? TABS_SELECTED : TABS)[r.x() == 0 ? 0 : r.right() == windowW ? 2 : 1];
+            int e = TAB_EDGE;
+            tabPart(texture, x, y, 0, e, e);
+            tabPart(texture, x + e, y, e, r.w() - 2 * e, TAB_W - 2 * e);
+            tabPart(texture, x + r.w() - e, y, TAB_W - e, e, e);
+            if (hovered && !selected) g.fill(x + 3, y + 5, x + r.w() - 3, y + r.h(), 0x30FFFFFF);
+            textColor = selected ? 0xFF404040 : 0xFFFFFFFF;
+        } else {
+            style.button(g, x, y + 2, r.w(), r.h() - 3, hovered, true, selected);
+            textColor = style.buttonTextColor(hovered, true, selected);
+        }
+        g.item(icon, x + 6, y + 8);
+        if (name != null) g.text(font, name, x + 25, y + 12, textColor, !(minecraft && selected));
+    }
+
+    private void tabPart(Identifier texture, int x, int y, int u, int w, int srcW) {
+        g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, 0, w, TAB_H, srcW, TAB_H, TAB_W, TAB_H);
+    }
+
+    /** The frame around the list of tabs, sunk in like a slot. */
+    void list(Rect r) {
+        int x = left + r.x(), y = top + r.y(), right = x + r.w(), bottom = y + r.h();
         if (!minecraft) {
-            style.button(g, x, y, r.w(), r.h(), hovered, true, selected);
+            g.fill(x, y, right, bottom, 0x60000000);
+            g.outline(x, y, r.w(), r.h(), style.mutedColor());
             return;
         }
-        // The rounded ends of the game's top and bottom tabs, put together to a whole one.
-        Identifier upper = selected ? TAB_TOP_SELECTED : TAB_TOP, lower = selected ? TAB_BOTTOM_SELECTED : TAB_BOTTOM;
-        int upperV = selected ? 0 : 2, lowerV = selected ? 22 : 18;
-        corner(upper, x, y, 0, upperV);
-        corner(upper, x + 10, y, 16, upperV);
-        corner(lower, x, y + 10, 0, lowerV);
-        corner(lower, x + 10, y + 10, 16, lowerV);
-        if (hovered && !selected) g.fill(x + 3, y + 3, x + r.w() - 3, y + r.h() - 3, 0x40FFFFFF);
+        g.fill(x, y, right, bottom, 0xFF373737);
+        g.fill(x + 1, y + 1, right, bottom, 0xFFFFFFFF);
+        g.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFF8B8B8B);
     }
 
-    private void corner(Identifier sprite, int x, int y, int u, int v) {
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 26, 32, u, v, x, y, 10, 10);
+    /** A tab in the list: its icon and its name, smaller when it has to be, never cut. */
+    void row(Font font, Rect r, ItemStack icon, Component name, boolean hovered, boolean selected) {
+        int x = left + r.x(), y = top + r.y();
+        int textColor;
+        if (minecraft) {
+            if (selected) {
+                g.fill(x, y, x + r.w(), y + r.h(), 0xFFFFFFFF);
+                g.fill(x + 1, y + 1, x + r.w() - 1, y + r.h() - 1, 0xFFC6C6C6);
+            } else if (hovered) {
+                g.fill(x, y, x + r.w(), y + r.h(), 0x40FFFFFF);
+            }
+            textColor = selected ? 0xFF404040 : 0xFFFFFFFF;
+        } else {
+            if (selected || hovered) style.button(g, x, y, r.w(), r.h(), hovered, true, selected);
+            textColor = selected || hovered ? style.buttonTextColor(hovered, true, selected) : style.textColor();
+        }
+        g.item(icon, x + 2, y + 1);
+        int room = r.w() - 21 - 3, width = font.width(name);
+        float scale = width > room ? room / (float) width : 1f;
+        g.pose().pushMatrix();
+        g.pose().translate(x + 21, y + 9 - 4 * scale);
+        g.pose().scale(scale, scale);
+        g.text(font, name, 0, 0, textColor, !(minecraft && selected));
+        g.pose().popMatrix();
     }
 
-    void tabScrollMark(int x, int y, int h) {
-        g.fill(left + x, top + y, left + x + 2, top + y + h, minecraft ? 0xFF555555 : style.accentColor());
+    void listBar(Rect bar, Rect thumb, boolean hovered) {
+        int x = left + thumb.x(), y = top + thumb.y(), right = x + thumb.w(), bottom = y + thumb.h();
+        g.fill(left + bar.x(), top + bar.y(), left + bar.right(), top + bar.bottom(), minecraft ? 0xFF555555 : 0x60000000);
+        if (!minecraft) {
+            g.fill(x + 1, y, right, bottom, hovered ? style.accentColor() : style.mutedColor());
+            return;
+        }
+        g.fill(x, y, right, bottom, 0xFF373737);
+        g.fill(x, y, right - 1, bottom - 1, 0xFFFFFFFF);
+        g.fill(x + 1, y + 1, right - 1, bottom - 1, hovered ? 0xFFDDDDDD : 0xFFC6C6C6);
+    }
+
+    /** The arrow on the Undo button. */
+    void undoArrow(Rect r, boolean active) {
+        int x = left + r.x() + 4, y = top + r.y() + 4;
+        if (active) pixels(UNDO_ARROW, x + 1, y + 1, 0xFF3F3F3F);
+        pixels(UNDO_ARROW, x, y, minecraft ? active ? 0xFFFFFFFF : 0xFF808080 : active ? style.textColor() : style.mutedColor());
+    }
+
+    private void pixels(String[] picture, int x, int y, int color) {
+        for (int row = 0; row < picture.length; row++) {
+            String line = picture[row];
+            for (int from = line.indexOf('X'); from >= 0; ) {
+                int to = from;
+                while (to < line.length() && line.charAt(to) == 'X') to++;
+                g.fill(x + from, y + row, x + to, y + row + 1, color);
+                from = line.indexOf('X', to);
+            }
+        }
     }
 
     void field(Rect r, boolean active) {

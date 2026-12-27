@@ -32,7 +32,7 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
   - copy and paste SNBT or `/give` commands
 - **Creative tabs:** nearby blocks, loaded block entities, saved items, hidden items, presets, armor trims, and the old "Update Aquatic" and "Village & Pillage" tabs.
 - **Creative inventory** (Minecraft 26.3, off by default). Turn it on under **Creative inventory** in the mod settings, in Minecraft's look (resource packs apply) or the editor's:
-  - every tab on one page as an icon, grouped into Minecraft, Editor and Mods
+  - tabs in a list with their names, grouped into Minecraft, Editor and Mods, and your inventory one click away
   - a taller item grid and a search field on every tab
   - **Edit** and **Save** buttons for the item on the cursor or in your hand, and **U** over any item to edit it; you come back to the same tab, search and row
   - **Undo** for deleted items (the button or **Ctrl+Z**): they go back to their slot, and nothing is overwritten
@@ -41,6 +41,7 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
 - **Extras:**
   - container contents previewed in tooltips
   - a barrier and marker visibility toggle (**B**)
+  - the see-through heads of players in spectator mode while you are in another game mode (off by default, needs op)
   - colour codes in signs, books and world names
   - rainbow "Spectrum" shields
   - nameplates and capes
