@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Written signs against e-dating and giving away personal details, one by one or as a whole wall.
+ * Written signs with the server's rules and against e-dating and giving away personal details, one by one or as a whole wall.
  *
  * <p>They are waxed: nobody can rewrite them, and the game doesn't open the editor when one is placed. A line has to fit
  * in 90 pixels, or the game cuts it off.
@@ -79,7 +79,7 @@ public final class SafetySigns {
     }
 
     private static final String RED = "&#FF3B30", PALE = "&#FFD9D6", ORANGE = "&#FF9F0A", CREAM = "&#FFEBC8", YELLOW = "&#FFE620", ICE = "&#D6F0FF",
-            VIOLET = "&#C77DFF", LILAC = "&#F0E0FF";
+            VIOLET = "&#C77DFF", LILAC = "&#F0E0FF", GREEN = "&#5CE65C", MINT = "&#E0FFE0";
 
     private static final Group WARNINGS = new Group("warnings", "E-dating warning signs", 0xFF3B30, "red", "Warning Wall", List.of(
             red("NO E-DATING", "This is a game,", "not a dating app.", RED + "&lSTOP."),
@@ -88,10 +88,10 @@ public final class SafetySigns {
             red("HOW OLD R U?", "Why do you need", "to know that?", RED + "&lStop asking."),
             red("SEND A PIC?", "No. Asking for", "photos gets you", RED + "&lreported."),
             red("THEY'RE A KID?", "Then walk away.", "No excuses.", RED + "&lNone."),
-            red("GROOMING", "is a real crime.", "Real police.", RED + "&lReal prison."),
-            red("NO GF / BF ADS", "Predators look", "for them, and", RED + "&lthey answer."),
+            red("GROOMING", "= tricking kids.", "A real crime.", RED + "&lReal prison."),
+            red("NO GF / BF ADS", "Creeps look", "for them, and", RED + "&lthey answer."),
             red("\"JUST ONLINE\"", "The harm is real.", "Some kids carry", RED + "&lit for life."),
-            red("LAST WARNING", "Keep flirting", "here and you", RED + "&llose access.")));
+            red("LAST WARNING", "Admins are here.", "Keep flirting,", RED + "&lyou're out.")));
 
     private static final Group TRUTH = new Group("truth", "E-dating truth signs", 0xFF9F0A, "orange", "Truth Wall", List.of(
             orange("THE TRUTH", ORANGE + "&lOF E-DATING", "Kids get hurt", RED + "&levery day."),
@@ -108,7 +108,7 @@ public final class SafetySigns {
             orange("HIDING IT?", "If your parents", "can't know, it", "isn't safe."),
             orange("NEVER MEET UP", "Some kids went.", "Some of them", RED + "never came back."),
             orange("NO SHAME", "It's not your", "fault, even if", "you replied."),
-            orange("GET OUT NOW", "Stop replying.", "Keep the proof.", "Tell an adult.")));
+            orange("GET OUT NOW", "Stop replying.", "Tell an adult.", RED + "&l/report them.")));
 
     /**
      * Two things that really happened on the server, a row each: someone who went after a 12-year-old's accounts, and
@@ -123,7 +123,7 @@ public final class SafetySigns {
             purple("\"WHERE DO", VIOLET + "&lU LIVE?\"", "Another creep,", RED + "&lanother kid."),
             purple("THE TRICK", "The creep gave", "an address first,", RED + "&lto get yours."),
             purple("THE KID SAID", "\"My mom says I", "can't tell you", "that.\""),
-            purple("BE THAT KID", "Say no. Stop", "talking. Tell", "your parents."),
+            purple("BE THAT KID", "Say no. Tell", "your parents.", RED + "&l/report them."),
             purple("BOTH BANNED", "Two creeps gone.", "There are more.", RED + "&lStay careful.")));
 
     private static final Group PRIVATE =new Group("private", "Private info signs", 0x40C4FF, "light_blue", "Private Info Wall", List.of(
@@ -143,7 +143,37 @@ public final class SafetySigns {
             blue("YOUR BIRTHDAY", "With your name,", "it helps them", "pose as you."),
             blue("ALREADY TOLD?", "Tell a parent and", "an admin today.", "It's not too late.")));
 
-    static final List<Group> GROUPS = List.of(WARNINGS, TRUTH, REAL, PRIVATE);
+    private static final Group HELP = new Group("help", "Get help signs", 0x5CE65C, "lime", "Get Help Wall", List.of(
+            green("ADMINS ARE", GREEN + "&lHERE FOR YOU", "You're not alone.", "Just ask us."),
+            green("USE /REPORT", "Type /report,", "their name and", "what they did."),
+            green("NOT SURE?", "Report it anyway.", "Better too many", "than too few."),
+            green("CREEPY SIGN?", "Don't answer it.", "Don't break it.", RED + "&l/report them."),
+            green("IN DANGER?", "Tell a parent or", "a teacher. Call", RED + "&lthe police.")));
+
+    /** The server's conduct policy of 1 August 2026 in short: what gets a permanent ban, a temporary one, or a warning. */
+    private static final Group RULES = new Group("rules", "Server rules signs", 0xFFD700, "yellow", "Server Rules Wall", List.of(
+            red("PERMANENT BAN", "Break red rules,", "or any rule too", "often: forever."),
+            red("DON'T CRASH IT", "Don't crash or", "harm the server.", RED + "&lDon't even try."),
+            red("NO DOXXING", "Don't leak where", "someone lives or", "attack their PC."),
+            red("NO CRIMES", "Don't break the", "law. No fake", "police calls."),
+            red("NO BAD LINKS", "Nothing gross,", "cruel or illegal.", RED + "&lNot ever."),
+            orange("TEMPORARY BAN", "From 3 seconds", "up to 24 hours.", "It adds up."),
+            orange("NO GRIEFING", "Never change a", "build without the", "builder's OK."),
+            orange("NO SPAM", "Not with commands", "either. Don't", "dodge the filter."),
+            orange("NO THREATS", "Don't threaten", "to hurt others", "or yourself."),
+            orange("NO ROMANCE", "No e-dating, no", "flirting. This", "is a game."),
+            orange("BE YOURSELF", "Don't pretend to", "be an admin or", "another player."),
+            orange("NO CREEPS", "No creepy talk,", "no bullying, no", "tricking kids."),
+            orange("NO TRICKS", "Don't trick", "others into", "breaking rules."),
+            gold("MINOR RULES", "First a warning,", "smite or mute.", "Then a ban."),
+            gold("NO TROLLING", "Don't annoy", "players or get in", "an admin's way."),
+            gold("KEEP IT CLEAN", "No hateful words", "or dirty talk.", "Kids play here."),
+            gold("CLEAN BUILDS", "No swastikas, no", "rude or gross", "builds."),
+            gold("DON'T SPAM ADS", "Ads are okay.", "Just don't post", "them non-stop."),
+            gold("STAY PRIVATE", "Never post a full", "name, address,", "phone, password."),
+            gold("BOTS, TAGS", "Your bot, your", "fault. No fake", "staff tags.")));
+
+    static final List<Group> GROUPS = List.of(RULES, WARNINGS, TRUTH, REAL, PRIVATE, HELP);
 
     private SafetySigns() {
     }
@@ -158,6 +188,14 @@ public final class SafetySigns {
 
     private static Sign purple(String title, String... rest) {
         return sign(title, DyeColor.PURPLE, VIOLET, LILAC, rest);
+    }
+
+    private static Sign gold(String title, String... rest) {
+        return sign(title, DyeColor.YELLOW, YELLOW, CREAM, rest);
+    }
+
+    private static Sign green(String title, String... rest) {
+        return sign(title, DyeColor.GREEN, GREEN, MINT, rest);
     }
 
     private static Sign blue(String title, String... rest) {
@@ -176,11 +214,19 @@ public final class SafetySigns {
         return Component.literal(text).withStyle(style -> style.withItalic(false).withColor(color));
     }
 
+    /** Whether the wall this item builds gets a frame: the rules do. */
+    public static boolean framed(ItemStack held) {
+        return id(held).equals(RULES.id());
+    }
+
+    private static String id(ItemStack held) {
+        CustomData data = held.get(DataComponents.CUSTOM_DATA);
+        return data == null ? "" : data.copyTag().getStringOr(WALL_KEY, "");
+    }
+
     /** The signs this item puts up, in reading order. Empty if it isn't one that builds a wall. */
     public static List<ItemStack> wall(ItemStack held) {
-        CustomData data = held.get(DataComponents.CUSTOM_DATA);
-        if (data == null) return List.of();
-        String id = data.copyTag().getStringOr(WALL_KEY, "");
+        String id = id(held);
         for (Group group : GROUPS) {
             if (group.id().equals(id)) return group.signs().stream().map(sign -> sign.stack(group.color())).toList();
         }
