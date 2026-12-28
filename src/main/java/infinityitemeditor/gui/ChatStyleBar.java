@@ -63,7 +63,7 @@ public final class ChatStyleBar {
     private static @Nullable Component preview(String typed) {
         String message = typed.strip();
         for (String command : new String[]{"/nick ", "/nickname ", "/tag set -save ", "/tag set -s ", "/tag set "}) {
-            if (message.startsWith(command)) return MiniText.parse(message.substring(command.length())).toComponent();
+            if (message.startsWith(command)) return MiniText.parse(ChatStyle.outgoingCommand(message.substring(1)).substring(command.length() - 1)).toComponent();
         }
         if (message.startsWith("/") && ChatStyle.isOtherPlugin(message.substring(1))) {
             StyledText text = MiniText.parse(ChatStyle.outgoingCommand(message.substring(1)));

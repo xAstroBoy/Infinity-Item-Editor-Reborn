@@ -213,21 +213,30 @@ public final class ChatStyle {
     private static final Set<String> OTHER_PLUGINS = Set.of("msg", "tell", "w", "whisper", "m", "t", "pm", "emsg", "r", "reply", "er", "ereply",
             "mail", "me", "ii", "ie", "itemedit", "itemrename", "rename", "itemname", "itemlore", "lore", "setlore", "editsign", "signedit", "holo", "hologram");
 
-    public static boolean isOtherPlugin(String command) {
+    /** TotalFreedomMod's commands that show the text after them with its colors. */
+    private static final Set<String> COLORED = Set.of("adminchat", "o", "ac", "nickname", "nick", "nicknyan", "tag", "say", "rawsay", "gchat", "report");
+
+    private static String name(String command) {
         String name = command.split(" ", 2)[0].toLowerCase(Locale.ROOT);
-        return OTHER_PLUGINS.contains(name.substring(name.indexOf(':') + 1));
+        return name.substring(name.indexOf(':') + 1);
+    }
+
+    public static boolean isOtherPlugin(String command) {
+        return OTHER_PLUGINS.contains(name(command));
     }
 
     /** What to send for a command, without the slash. Tags become & codes where they wouldn't work. */
     public static String outgoingCommand(String command) {
+        if (COLORED.contains(name(command))) return MiniText.smoothRainbow(command, MAX_MESSAGE);
         if (!Config.get().chatTagsEverywhere || !isOtherPlugin(command) || !MiniText.hasTags(command)) return command;
         return inCodes(command, command);
     }
 
     /** A nickname or tag command in the chosen format, with one of the game's fonts on the name or tag. */
     public static String formatted(String command, String value, @Nullable Identifier font) {
-        String full = command + value;
-        if (oldCodes()) full = inCodes(full, full, MAX_MESSAGE - (font == null ? 0 : GameFonts.LENGTH));
+        int max = MAX_MESSAGE - (font == null ? 0 : GameFonts.LENGTH);
+        String full = MiniText.smoothRainbow(command + value, max);
+        if (oldCodes()) full = inCodes(full, full, max);
         // Its color has to arrive as it is, so it's put on last.
         return font == null ? full : command + GameFonts.mark(full.substring(command.length()), font);
     }
