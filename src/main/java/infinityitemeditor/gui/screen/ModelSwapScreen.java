@@ -13,6 +13,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.MissingItemModel;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -20,6 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -29,7 +33,7 @@ import java.util.TreeSet;
 
 /**
  * Makes the item look like any other: a grid of every item model the game has loaded, resource
- * packs included. The player head comes first; picking it goes on to the head editor, where its
+ * packs included, and of the blocks that have none, such as lava. The player head comes first; picking it goes on to the head editor, where its
  * skin is chosen (by player, by texture or from the head database).
  */
 public class ModelSwapScreen extends ItemEditScreen {
@@ -67,12 +71,23 @@ public class ModelSwapScreen extends ItemEditScreen {
             Identifier id = BuiltInRegistries.ITEM.getKey(item);
             if (item != Items.AIR && loaded.remove(id)) out.add(ofItem(id, item));
         }
-        for (Identifier id : loaded) {
-            ItemStack icon = new ItemStack(Items.PAPER);
-            icon.set(DataComponents.ITEM_MODEL, id);
-            out.add(new Model(id, icon, Component.literal(id.getPath()), id.toString()));
+        // Blocks without an item, such as lava and fire. Those drawn exactly like an item are left out.
+        ModelManager models = net.minecraft.client.Minecraft.getInstance().getModelManager();
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+            if (loaded.contains(id) || BuiltInRegistries.ITEM.containsKey(id)) continue;
+            ItemModel look = models.getItemModel(id);
+            if (look instanceof MissingItemModel || look == models.getItemModel(BuiltInRegistries.ITEM.getKey(block.asItem()))) continue;
+            out.add(ofId(id, block.getName()));
         }
+        for (Identifier id : loaded) out.add(ofId(id, Component.literal(id.getPath())));
         return out;
+    }
+
+    private static Model ofId(Identifier id, Component name) {
+        ItemStack icon = new ItemStack(Items.PAPER);
+        icon.set(DataComponents.ITEM_MODEL, id);
+        return new Model(id, icon, name, name.getString().toLowerCase(Locale.ROOT) + "\n" + id);
     }
 
     private static Model ofItem(Identifier id, Item item) {

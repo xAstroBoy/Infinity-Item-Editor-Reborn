@@ -42,7 +42,8 @@
 		"EntityRenderDispatcherMixin",
 		"DisguiseNameTagMixin",
 		"EntityRenderStateMixin",
-		"MobDescriptionMixin"
+		"MobDescriptionMixin",
+		"ModelManagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
