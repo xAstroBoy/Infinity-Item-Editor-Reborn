@@ -1,6 +1,7 @@
 package infinityitemeditor.mixin;
 
 import infinityitemeditor.config.Config;
+import infinityitemeditor.render.HiddenEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -16,9 +17,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * as completely visible (as if invisibility were not applied).
  */
 @Mixin(Entity.class)
-public abstract class EntityInvisibleMixin {
+public abstract class EntityInvisibleMixin implements HiddenEntity {
+    /** The number of the game's invisible flag. */
+    @Unique
+    private static final int infinity$INVISIBLE = 5;
+
     @Shadow
     public abstract Level level();
+
+    @Shadow
+    protected abstract boolean getSharedFlag(int flag);
+
+    @Override
+    public boolean infinityitemeditor$reallyInvisible() {
+        return getSharedFlag(infinity$INVISIBLE);
+    }
 
     @Inject(method = "isInvisible", at = @At("HEAD"), cancellable = true)
     private void infinity$showInvisible(CallbackInfoReturnable<Boolean> cir) {

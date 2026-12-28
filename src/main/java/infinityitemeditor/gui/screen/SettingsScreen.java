@@ -49,7 +49,7 @@ public class SettingsScreen extends ParentScreen {
             Row.flag("barrierShowBarriers", "  Include barriers", "Shown while the invisible blocks are on."),
             Row.flag("barrierShowLightBlocks", "  Include light blocks", "Shown while the invisible blocks are on."),
             Row.flag("barrierShowStructureVoids", "  Include structure voids", "Shown while the invisible blocks are on."),
-            Row.flag("invisibleEntitiesVisible", "Show invisible players & entities", "Renders invisible players, armor stands, item frames, and mobs as fully visible."),
+            Row.flag("invisibleEntitiesVisible", "Show invisible players & entities", "Draws them as fully visible, with their names, and shows the real name of disguised players (needs op if they disguised out of view)."),
             Row.flag("spectatorsVisible", "Show players in spectator mode", "Their heads, while you are in any game mode. Needs op, and you must have had them in view once since they joined."),
             Row.flag("forceNametags", "Force player nametags", "Shows names above players, named mobs and disguised players (op finds existing disguises). Within 64 blocks."),
             Row.flag("mobDescriptions", "Custom mob descriptions", "The description of a mob from the Custom Mobs tab, under its name, within 24 blocks. Only players with this mod see it."),
