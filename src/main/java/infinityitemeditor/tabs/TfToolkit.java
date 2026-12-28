@@ -155,7 +155,7 @@ final class TfToolkit {
 
     // ---------------------------------------------------------------- the sections
 
-    static final List<Section> SECTIONS = List.of(
+    static final List<Section> SECTIONS = withSigns(
             section("Bans", 0xE53935, "red",
                     old("gtfo {player}"), old("gtfo -s {player}"), old("gtfo -nrb {player}"),
                     old("banip {player}"), old("banip {range24}"), old("permban ip {ip}"),
@@ -327,6 +327,13 @@ final class TfToolkit {
                     "Your Own Time", "Your Own Weather", "Creative or Spectator", "Back", "Inspector", "Mob Zapper")));
 
     // ---------------------------------------------------------------- the words above
+
+    /** The sections with tools, then those with written signs. */
+    private static List<Section> withSigns(Section... tools) {
+        List<Section> all = new ArrayList<>(List.of(tools));
+        for (SafetySigns.Group group : SafetySigns.GROUPS) all.add(group.section());
+        return List.copyOf(all);
+    }
 
     private static Section section(String title, int color, String box, Entry... tools) {
         return new Section(title, color, box, List.of(tools));
