@@ -98,9 +98,23 @@ final class MobStaff {
                 hp(400, "movement_speed", 0.42), look("_PHR", item("netherite_axe", enchanted("sharpness", 5)), item("name_tag"))));
         out.add(staff("zombie", "000x8007045D", "000x8007045D", "#2979FF,#FFFFFF", "This mob could not be spawned because of an I/O device error",
                 hp(404, "movement_speed", 0.25), look("000x8007045D", item("music_disc_13", enchanted("sharpness", 5)), item("redstone"), cloth(0x1565C0, 0x1565C0, 0xBDBDBD))));
-        out.add(staff("wither_skeleton", "xAstroBoy1", "xAstroBoy1, Architect of the Stars", "#FF80AB,#7C4DFF,#40C4FF", "You wished upon a star. It shipped the update five minutes later.",
-                hp(700, "scale", 1.2, "gravity", 0.03, "safe_fall_distance", 300, "movement_speed", 0.4, "attack_damage", 20), effects("glowing", 0),
-                look("xAstroBoy1", item("debug_stick", enchanted("sharpness", 5, "knockback", 3)), item("nether_star"), plate("netherite", "flow", "amethyst"))));
+        out.add(architect());
+    }
+
+    /**
+     * The strongest of all: what makes the tyrants immune, and 64 lives on top for the starve damage that gets through that.
+     * The debug stick hits as starving from 8 blocks away, which no armor or effect stops. Harming heals the undead, every tick.
+     */
+    private static Mob architect() {
+        return staff("wither_skeleton", "xAstroBoy1", "xAstroBoy1, Architect of the Stars", "#FF80AB,#7C4DFF,#40C4FF", "You wished upon a star. It shipped the update five minutes later.",
+                "AbsorptionAmount:2048.0f",
+                hp(1024, "max_absorption", 2048, "armor", 30, "armor_toughness", 20, "attack_damage", 2048, "movement_speed", 0.6, "scale", 1.4, "gravity", 0.03,
+                        "knockback_resistance", 1, "explosion_knockback_resistance", 1, "follow_range", 128, "step_height", 3, "fall_damage_multiplier", 0, "burning_time", 0,
+                        "water_movement_efficiency", 1, "movement_efficiency", 1),
+                effects("resistance", 127, "instant_damage", 7, "fire_resistance", 0, "glowing", 0),
+                look("xAstroBoy1", item("debug_stick", MobTyrants.STARVE, "\"minecraft:attack_range\":{max_reach:8.0f}", enchanted("sharpness", 5, "fire_aspect", 2)),
+                        items(64, "nether_star", secondLife(true, true, true), GLINT), MobBosses.spikes("netherite", "flow", "amethyst")))
+                .note(TF + ". One hit kills from 8 blocks away. Only starve damage hurts, and there are 64 extra lives after that. /mp clears it.");
     }
 
     /** Everyone else who shows up with a rank in the chat. */

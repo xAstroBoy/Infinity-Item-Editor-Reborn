@@ -17,7 +17,7 @@ final class MobTyrants {
 
     private static final Set<String> UNDEAD = Set.of("zombie", "husk", "drowned", "skeleton", "stray", "bogged", "wither_skeleton", "zoglin");
     /** Starving goes through armor, resistance and every effect. */
-    private static final String STARVE = "\"minecraft:damage_type\":\"minecraft:starve\"";
+    static final String STARVE = "\"minecraft:damage_type\":\"minecraft:starve\"";
     private static final int KILL = 2048;
 
     /** What a mob holds that has no weapon to show: its bite then kills through armor as well. */

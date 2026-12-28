@@ -58,7 +58,7 @@ final class MobBosses {
     // Bosses
 
     /** Armor that hurts whoever hits it. */
-    private static String[] spikes(String material, String pattern, String trim) {
+    static String[] spikes(String material, String pattern, String trim) {
         String[] out = new String[3];
         String[] parts = {"chestplate", "leggings", "boots"};
         for (int i = 0; i < 3; i++) out[i] = item(material + "_" + parts[i], trim(pattern, trim), enchanted("protection", 4, "thorns", 3));
