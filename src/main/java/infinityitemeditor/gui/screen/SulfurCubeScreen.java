@@ -229,7 +229,7 @@ public class SulfurCubeScreen extends ItemEditScreen {
             var withEd = ItemData.withEntityData(next, EntityTypes.SULFUR_CUBE, eggTag);
             if (withEd.result().isPresent()) next = withEd.result().get();
         }
-        apply(ItemStack.validateStrict(next));
+        apply(ItemData.validate(next));
         rebuildWidgets();
     }
 

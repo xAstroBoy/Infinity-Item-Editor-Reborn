@@ -142,7 +142,7 @@ public class MannequinScreen extends ItemEditScreen {
         if (res.result().isPresent()) {
             egg = res.result().get();
         }
-        apply(ItemStack.validateStrict(egg));
+        apply(ItemData.validate(egg));
     }
 
     private void loadInputsFromTag() {

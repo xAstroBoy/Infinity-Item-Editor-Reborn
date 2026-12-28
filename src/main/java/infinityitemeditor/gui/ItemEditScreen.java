@@ -51,12 +51,13 @@ public abstract class ItemEditScreen extends ParentScreen {
                 copy.remove(type);
             } else {
                 copy.set(type, value);
+                ItemData.fitNewLimit(copy, type);
             }
         } catch (RuntimeException e) {
             showError(e.getMessage());
             return false;
         }
-        return apply(ItemStack.validateStrict(copy));
+        return apply(ItemData.validate(copy));
     }
 
     /** Takes the result of an edit: the new item, or an error message. */
@@ -120,7 +121,7 @@ public abstract class ItemEditScreen extends ParentScreen {
             int size = 16 * previewScale;
             boolean hovered = GuiUtil.inside(mouseX, mouseY, previewX, previewY, size, size);
             StyleManager.get().slot(g, previewX - 2, previewY - 2, size + 4, hovered);
-            if (hovered && !stack().is(net.minecraft.world.item.Items.PLAYER_HEAD)) {
+            if (hovered && !ItemData.looksLikeHead(stack())) {
                 // Spins while hovered, as the 1.16 preview did (a turn about the vertical axis,
                 // drawn as a horizontal squash since the GUI is flat).
                 float turn = (float) Math.cos(net.minecraft.util.Util.getMillis() / 400.0);
@@ -241,7 +242,7 @@ public abstract class ItemEditScreen extends ParentScreen {
             return;
         }
         int was = safetyProblems.size() + safetyNotes.size();
-        if (!apply(ItemStack.validateStrict(fixed))) return;
+        if (!apply(ItemData.validate(fixed))) return;
         refreshSafety();
         int left = safetyProblems.size() + safetyNotes.size();
         rebuildWidgets();

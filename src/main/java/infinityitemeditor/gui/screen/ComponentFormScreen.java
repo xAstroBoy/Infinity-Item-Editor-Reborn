@@ -114,6 +114,7 @@ public class ComponentFormScreen extends ItemEditScreen {
         if (type == net.minecraft.core.component.DataComponents.POTION_CONTENTS) return new EffectScreen(parent, session, false);
         if (type == net.minecraft.core.component.DataComponents.SUSPICIOUS_STEW_EFFECTS) return new EffectScreen(parent, session, true);
         if (type == net.minecraft.core.component.DataComponents.PROFILE) return new HeadScreen(parent, session);
+        if (type == net.minecraft.core.component.DataComponents.ITEM_MODEL) return new ModelSwapScreen(parent, session);
         if (type == net.minecraft.core.component.DataComponents.CONTAINER) return new ContainerScreen(parent, session);
         if (type == net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT
                 || type == net.minecraft.core.component.DataComponents.WRITABLE_BOOK_CONTENT) return new BookScreen(parent, session);

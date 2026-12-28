@@ -13,11 +13,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ResolvableProfile;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -25,6 +27,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Browse custom heads by category. Categories are a list on the left, the heads a grid in the
@@ -84,8 +87,22 @@ public class HeadCollectionScreen extends ParentScreen {
     private int freeSlots, headsHeld;
     private long countsAt;
 
+    /** Takes the clicked head's skin, or null to give heads as items. */
+    private final @Nullable Consumer<ResolvableProfile> onPick;
+
     public HeadCollectionScreen(@Nullable Screen parent) {
         super(Component.translatable("gui.headcollection"), parent);
+        onPick = null;
+    }
+
+    /** Picks one head's skin, then returns to the parent screen. */
+    public HeadCollectionScreen(Screen parent, Consumer<ResolvableProfile> onPick) {
+        super(Component.translatable("gui.headcollection.pick"), parent);
+        this.onPick = onPick;
+    }
+
+    private Component clickHint() {
+        return Component.translatable(onPick != null ? "gui.headcollection.clickpick" : "gui.headcollection.clickhead");
     }
 
     @Override
@@ -401,7 +418,7 @@ public class HeadCollectionScreen extends ParentScreen {
             List<Component> tip = new ArrayList<>();
             tip.add(Component.literal(hovered.name()));
             if (!hovered.tags().isEmpty()) tip.add(Component.literal(String.join(", ", hovered.tags())).withStyle(ChatFormatting.DARK_GRAY));
-            tip.add(Component.translatable("gui.headcollection.clickhead").withStyle(ChatFormatting.GRAY));
+            tip.add(clickHint().copy().withStyle(ChatFormatting.GRAY));
             tip.add(Component.translatable("gui.headcollection.clickheadshift").withStyle(ChatFormatting.GRAY));
             g.setComponentTooltipForNextFrame(font, tip, mouseX, mouseY);
         }
@@ -436,7 +453,7 @@ public class HeadCollectionScreen extends ParentScreen {
                 }
             }
             y += 6;
-            for (FormattedCharSequence line : font.split(Component.translatable("gui.headcollection.clickhead"), w)) {
+            for (FormattedCharSequence line : font.split(clickHint(), w)) {
                 g.text(font, line, x, y, style.textColor());
                 y += 10;
             }
@@ -463,8 +480,20 @@ public class HeadCollectionScreen extends ParentScreen {
             List<Heads.Head> heads = heads();
             if (index >= 0 && index < heads.size()) {
                 ItemStack stack = heads.get(index).stack();
-                if (event.hasShiftDown()) ItemActions.drop(stack);
-                else ItemActions.give(stack);
+                if (event.hasShiftDown()) {
+                    ItemActions.drop(stack);
+                } else if (onPick != null) {
+                    ResolvableProfile profile = stack.get(DataComponents.PROFILE);
+                    if (profile == null) {
+                        showError(Component.translatable("gui.headcollection.noskin").getString());
+                        return true;
+                    }
+                    onPick.accept(profile);
+                    onClose();
+                    return true;
+                } else {
+                    ItemActions.give(stack);
+                }
                 countsAt = 0;
                 return true;
             }

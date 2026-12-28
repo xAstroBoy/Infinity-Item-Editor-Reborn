@@ -167,7 +167,7 @@ public class MainScreen extends ItemEditScreen {
                 ItemStack copy = stack().copy();
                 copy.set(DataComponents.MAX_DAMAGE, v);
                 copy.set(DataComponents.DAMAGE, shown);
-                if (apply(ItemStack.validateStrict(copy))) damage.setRange(v, shown);
+                if (apply(ItemData.validate(copy))) damage.setRange(v, shown);
             });
             // The box has the number; the slider can't show one above its own range.
             max.slider.format(v -> maxLabel.getString());
@@ -194,7 +194,7 @@ public class MainScreen extends ItemEditScreen {
         Component nameLore = Component.translatable("gui.main.namelore");
         int nameLoreW = Math.clamp(font.width(nameLore) + font.width(": ") + font.width(Component.translatable("gui.toggle.off")) + 12, fieldW / 2 - 2, Math.max(fieldW / 2, fieldW - 72));
         add(new StyledToggle(fx, y, nameLoreW, rowH, nameLore, TooltipFlagsScreen.isNameLoreOnly(s), v -> {
-            apply(ItemStack.validateStrict(TooltipFlagsScreen.withNameLoreOnly(stack(), v)));
+            apply(ItemData.validate(TooltipFlagsScreen.withNameLoreOnly(stack(), v)));
             rebuildWidgets();
         })).tooltip(Component.translatable("gui.main.namelore.tooltip"));
         add(StyledButton.of(fx + nameLoreW + 4, y, fieldW - nameLoreW - 4, rowH, Component.translatable("gui.main.hidelines"), () -> open(new TooltipFlagsScreen(this, session))))
@@ -428,7 +428,7 @@ public class MainScreen extends ItemEditScreen {
                         s -> s.has(DataComponents.DYED_COLOR) || s.is(net.minecraft.tags.ItemTags.CAULDRON_CAN_REMOVE_DYE)));
                 // The 1.16 map color: tints the filled map's drawing (see ColorScreen.Target.MAP).
                 list.add(new Entry("gui.mapcolor", () -> new ColorScreen(this, session), is(net.minecraft.world.item.Items.FILLED_MAP)));
-                list.add(new Entry("gui.itemmodel", component(DataComponents.ITEM_MODEL)));
+                list.add(new Entry("gui.itemmodel", () -> new ModelSwapScreen(this, session)));
                 list.add(new Entry("gui.banner", () -> new BannerScreen(this, session),
                         s -> s.has(DataComponents.BANNER_PATTERNS) || s.getItem() instanceof net.minecraft.world.item.BannerItem || s.is(net.minecraft.world.item.Items.SHIELD)));
                 list.add(new Entry("gui.fireworks", () -> new FireworkScreen(this, session),
@@ -543,16 +543,26 @@ public class MainScreen extends ItemEditScreen {
 
     private void onCountChanged(int count) {
         ItemStack copy = stack().copy();
-        if (count > copy.getMaxStackSize()) {
-            if (copy.has(DataComponents.MAX_DAMAGE)) {
-                showError("Damageable items cannot stack");
-                return;
-            }
-            copy.set(DataComponents.MAX_STACK_SIZE, Math.min(99, count));
-        }
         copy.setCount(count);
-        apply(ItemStack.validateStrict(copy));
+        Integer maxDamage = copy.get(DataComponents.MAX_DAMAGE);
+        if (count > copy.getMaxStackSize() && maxDamage != null) {
+            // Kept, so dragging the slider back to 1 gives the durability back.
+            droppedMaxDamage = maxDamage;
+            droppedDamage = copy.getOrDefault(DataComponents.DAMAGE, 0);
+            if (apply(ItemData.validate(copy))) showOk(Component.translatable("gui.main.stackeddurability"));
+            return;
+        }
+        if (count == 1 && droppedMaxDamage > 0 && maxDamage == null) {
+            copy.set(DataComponents.MAX_STACK_SIZE, 1);
+            copy.set(DataComponents.MAX_DAMAGE, droppedMaxDamage);
+            copy.set(DataComponents.DAMAGE, droppedDamage);
+            droppedMaxDamage = 0;
+        }
+        apply(ItemData.validate(copy));
     }
+
+    /** The durability a tool had before its count went over 1, or 0. */
+    private int droppedMaxDamage, droppedDamage;
 
     private void makeDamageable() {
         ItemStack copy = stack().copy();

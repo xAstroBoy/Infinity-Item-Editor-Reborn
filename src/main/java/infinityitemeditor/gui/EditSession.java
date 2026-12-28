@@ -1,6 +1,7 @@
 package infinityitemeditor.gui;
 
 import infinityitemeditor.core.ItemActions;
+import infinityitemeditor.core.ItemData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -18,8 +19,8 @@ public final class EditSession {
     private final boolean nested;
 
     private EditSession(ItemStack stack, Consumer<ItemStack> saver, boolean nested) {
-        this.stack = stack.copy();
-        this.original = stack.copy();
+        this.stack = ItemData.withValidCount(stack);
+        this.original = this.stack.copy();
         this.saver = saver;
         this.nested = nested;
     }

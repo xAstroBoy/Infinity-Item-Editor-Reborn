@@ -150,7 +150,7 @@ public class ColorScreen extends ItemEditScreen {
                 copy.set(DataComponents.DYED_COLOR, new DyedItemColor(rgb));
                 copy.set(DataComponents.TOOLTIP_DISPLAY, copy.getOrDefault(DataComponents.TOOLTIP_DISPLAY,
                         net.minecraft.world.item.component.TooltipDisplay.DEFAULT).withHidden(DataComponents.DYED_COLOR, true));
-                apply(net.minecraft.world.item.ItemStack.validateStrict(copy));
+                apply(infinityitemeditor.core.ItemData.validate(copy));
             }
             case POTION -> {
                 PotionContents p = stack().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
@@ -175,7 +175,7 @@ public class ColorScreen extends ItemEditScreen {
                         copy.set(DataComponents.TOOLTIP_DISPLAY, display);
                     }
                 }
-                apply(net.minecraft.world.item.ItemStack.validateStrict(copy));
+                apply(infinityitemeditor.core.ItemData.validate(copy));
             }
             case POTION -> {
                 PotionContents p = stack().get(DataComponents.POTION_CONTENTS);

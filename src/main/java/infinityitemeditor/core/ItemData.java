@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import infinityitemeditor.InfinityItemEditor;
 import infinityitemeditor.compat.McCompat;
+import infinityitemeditor.mixin.ItemContainerContentsAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -31,6 +32,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.ContainerComponent;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.component.TypedEntityData;
 import org.jspecify.annotations.Nullable;
 
@@ -111,7 +118,7 @@ public final class ItemData {
             if (tag instanceof CompoundTag compound && compound.isEmpty()) {
                 return DataResult.success(ItemStack.EMPTY);
             }
-            return ItemStack.CODEC.parse(ops(), tag).flatMap(ItemStack::validateStrict);
+            return ItemStack.CODEC.parse(ops(), tag).flatMap(ItemData::validate);
         } catch (RuntimeException e) {
             return DataResult.error(() -> "Invalid item: " + e.getMessage());
         }
@@ -271,7 +278,8 @@ public final class ItemData {
         return parseComponent(type, snbt).flatMap(value -> {
             ItemStack copy = stack.copy();
             copy.set(type, value);
-            return ItemStack.validateStrict(copy);
+            fitNewLimit(copy, type);
+            return validate(copy);
         });
     }
 
@@ -284,7 +292,67 @@ public final class ItemData {
     /** Resets a component to the item's default value. */
     public static ItemStack resetComponent(ItemStack stack, DataComponentType<?> type) {
         ItemStack copy = new ItemStack(stack.typeHolder(), stack.getCount(), stack.getComponentsPatch().forget(t -> t == type));
+        if (type == DataComponents.MAX_STACK_SIZE) copy.limitSize(copy.getMaxStackSize());
         return copy;
+    }
+
+    /**
+     * The game's check of a whole item, except that a count over the item's limit is never an
+     * error: the limit is raised to fit. Every edit goes through here.
+     */
+    public static DataResult<ItemStack> validate(ItemStack stack) {
+        return ItemStack.validateStrict(withValidCount(stack));
+    }
+
+    /**
+     * A copy whose count the game accepts, and the counts of the items inside it. An item stacked
+     * past its limit (39 snowballs) gets a max_stack_size of its own. The game allows no item to
+     * have both durability and a stack, so a stacked tool keeps its count and loses its durability.
+     */
+    public static ItemStack withValidCount(ItemStack stack) {
+        ItemStack copy = stack.copy();
+        if (copy.isEmpty()) return copy;
+        ItemContainerContents container = copy.get(DataComponents.CONTAINER);
+        if (container != null) fitContents(copy, DataComponents.CONTAINER, container, ((ItemContainerContentsAccessor) (Object) container).infinityitemeditor$items());
+        BundleContents bundle = copy.get(DataComponents.BUNDLE_CONTENTS);
+        if (bundle != null) fitContents(copy, DataComponents.BUNDLE_CONTENTS, bundle, bundle.items().stream().map(Optional::of).toList());
+        ChargedProjectiles projectiles = copy.get(DataComponents.CHARGED_PROJECTILES);
+        if (projectiles != null) fitContents(copy, DataComponents.CHARGED_PROJECTILES, projectiles, projectiles.items().stream().map(Optional::of).toList());
+        if (copy.getCount() <= copy.getMaxStackSize()) return copy;
+        dropDurability(copy);
+        copy.set(DataComponents.MAX_STACK_SIZE, Math.min(Item.ABSOLUTE_MAX_STACK_SIZE, copy.getCount()));
+        copy.limitSize(copy.getMaxStackSize());
+        return copy;
+    }
+
+    /**
+     * Fits the counts of the items inside, from the slots as they are stored: read the usual way,
+     * the game hands out nothing for an item stacked past its limit, and saving would lose it.
+     */
+    private static <T extends ContainerComponent<T>> void fitContents(ItemStack stack, DataComponentType<T> type, T contents, List<Optional<ItemStackTemplate>> slots) {
+        List<ItemStack> fitted = new ArrayList<>(slots.size());
+        boolean changed = false;
+        for (Optional<ItemStackTemplate> slot : slots) {
+            ItemStack stored = slot.map(t -> new ItemStack(t.item(), t.count(), t.components())).orElse(ItemStack.EMPTY);
+            ItemStack fit = withValidCount(stored);
+            changed |= !ItemStack.matches(stored, fit);
+            fitted.add(fit);
+        }
+        if (changed) stack.set(type, contents.copyWithContents(fitted.stream()));
+    }
+
+    /** Makes a tool stackable. */
+    public static void dropDurability(ItemStack stack) {
+        if (!stack.has(DataComponents.MAX_DAMAGE)) return;
+        stack.remove(DataComponents.MAX_DAMAGE);
+        stack.remove(DataComponents.DAMAGE);
+    }
+
+    /** After setting a new stack limit: the count goes down to it, and a tool that may stack loses its durability. */
+    public static void fitNewLimit(ItemStack stack, DataComponentType<?> changed) {
+        if (changed != DataComponents.MAX_STACK_SIZE) return;
+        if (stack.getMaxStackSize() > 1) dropDurability(stack);
+        stack.limitSize(stack.getMaxStackSize());
     }
 
     // ---------------------------------------------------------------- items
@@ -311,7 +379,26 @@ public final class ItemData {
         ItemStack copy = stack.copy();
         copy.set(DataComponents.ITEM_MODEL, BuiltInRegistries.ITEM.getKey(Items.AIR));
         copy.set(DataComponents.ITEM_NAME, Component.translatable("block.minecraft.air"));
-        return ItemStack.validateStrict(copy);
+        return validate(copy);
+    }
+
+    /** The same item, drawn as a player head with this skin: the head's model and its profile. */
+    public static DataResult<ItemStack> withHeadLook(ItemStack stack, ResolvableProfile profile) {
+        ItemStack copy = stack.copy();
+        copy.set(DataComponents.ITEM_MODEL, BuiltInRegistries.ITEM.getKey(Items.PLAYER_HEAD));
+        copy.set(DataComponents.PROFILE, profile);
+        return validate(copy);
+    }
+
+    /** The item with its own model again and no head skin. */
+    public static ItemStack withoutHeadLook(ItemStack stack) {
+        ItemStack plain = resetComponent(stack, DataComponents.PROFILE);
+        return looksLikeHead(stack) ? resetComponent(plain, DataComponents.ITEM_MODEL) : plain;
+    }
+
+    /** True for a player head, and for any item drawn as one. */
+    public static boolean looksLikeHead(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(Items.PLAYER_HEAD).equals(stack.get(DataComponents.ITEM_MODEL));
     }
 
     /** Changes the item type, keeping the count and every component that still makes sense. */
@@ -322,11 +409,12 @@ public final class ItemData {
         int count = Math.max(1, stack.getCount());
         try {
             ItemStack converted = new ItemStack(item.builtInRegistryHolder(), count, stack.getComponentsPatch());
-            DataResult<ItemStack> checked = ItemStack.validateStrict(converted);
+            // Changing 64 dirt to a sword should give a normal sword, so only items without durability keep a count over their limit.
+            DataResult<ItemStack> checked = converted.has(DataComponents.MAX_DAMAGE) ? ItemStack.validateStrict(converted) : validate(converted);
             if (checked.result().isPresent()) {
                 return checked;
             }
-            // Often only the count is too high (64 dirt to a sword): lower that rather than losing every component.
+            // Often only the count is too high: lower that rather than losing every component.
             if (count > converted.getMaxStackSize()) {
                 converted.setCount(converted.getMaxStackSize());
                 checked = ItemStack.validateStrict(converted);
@@ -334,12 +422,17 @@ public final class ItemData {
                     return checked;
                 }
             }
+            // A raised stack limit doesn't fit an item with durability: drop just that.
+            checked = ItemStack.validateStrict(resetComponent(converted, DataComponents.MAX_STACK_SIZE));
+            if (checked.result().isPresent()) {
+                return checked;
+            }
         } catch (RuntimeException ignored) {
             // The old components do not fit the new item; fall through to a clean stack.
         }
         ItemStack clean = new ItemStack(item);
-        clean.setCount(Math.min(count, clean.getMaxStackSize()));
-        return DataResult.success(clean);
+        if (!clean.has(DataComponents.MAX_DAMAGE)) clean.setCount(count);
+        return DataResult.success(withValidCount(clean));
     }
 
     // ---------------------------------------------------------------- entity data
@@ -376,11 +469,11 @@ public final class ItemData {
             boolean defaultType = proto == null ? (stack.getItem() instanceof SpawnEggItem ? McCompat.spawnEggType(new ItemStack(stack.getItem())) == type : type == EntityTypes.PIG)
                     : proto.type() == type;
             if (tag.isEmpty() && defaultType && (proto == null || proto.copyTagWithoutId().isEmpty())) {
-                return ItemStack.validateStrict(resetComponent(stack, DataComponents.ENTITY_DATA));
+                return validate(resetComponent(stack, DataComponents.ENTITY_DATA));
             }
             ItemStack copy = stack.copy();
             copy.set(DataComponents.ENTITY_DATA, TypedEntityData.of(type, tag));
-            return ItemStack.validateStrict(copy);
+            return validate(copy);
         } catch (RuntimeException e) {
             return DataResult.error(() -> "Invalid entity data: " + e.getMessage());
         }
@@ -442,7 +535,7 @@ public final class ItemData {
             if (reader.canRead()) {
                 count = com.mojang.brigadier.arguments.IntegerArgumentType.integer(1).parse(reader);
             }
-            return ItemStack.validateStrict(new ItemStack(input.item(), count, input.components()));
+            return validate(new ItemStack(input.item(), count, input.components()));
         } catch (CommandSyntaxException e) {
             return DataResult.error(e::getMessage);
         } catch (RuntimeException e) {

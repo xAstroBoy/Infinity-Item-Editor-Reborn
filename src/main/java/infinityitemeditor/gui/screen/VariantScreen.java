@@ -199,7 +199,7 @@ public class VariantScreen extends ItemEditScreen {
         T current = own ? stack().get(row.type()) : null;
         if (current != null && !values.contains(current)) values.add(current);
         add(new StyledCycle<>(x, y, w, 20, label(row.type()), values, current, VariantScreen::name, v -> {
-            if (v == null) apply(net.minecraft.world.item.ItemStack.validateStrict(ItemData.resetComponent(stack(), row.type())));
+            if (v == null) apply(ItemData.validate(ItemData.resetComponent(stack(), row.type())));
             else setComponent(row.type(), v);
         }));
     }

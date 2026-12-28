@@ -26,6 +26,7 @@
 		"EntityInvisibleMixin",
 		"EntityMoveMixin",
 		"HudHeartsFreezeGuardMixin",
+		"ItemContainerContentsAccessor",
 		"ItemContainerContentsMixin",
 		"ItemStackMixin",
 		"ShieldSpecialRendererMixin",

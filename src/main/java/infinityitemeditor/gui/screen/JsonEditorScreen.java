@@ -43,7 +43,7 @@ public class JsonEditorScreen extends ItemEditScreen {
         try {
             JsonElement el = JsonParser.parseString(json);
             var ops = ItemData.registries().createSerializationContext(JsonOps.INSTANCE);
-            return ItemStack.CODEC.parse(ops, el).flatMap(ItemStack::validateStrict);
+            return ItemStack.CODEC.parse(ops, el).flatMap(ItemData::validate);
         } catch (Exception e) {
             return DataResult.error(() -> e.getMessage() != null ? e.getMessage() : "Invalid JSON");
         }
