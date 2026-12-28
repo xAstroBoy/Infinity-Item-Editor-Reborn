@@ -82,7 +82,7 @@ final class MobCubes {
     }
 
     private static void heads(List<Mob> out) {
-        out.add(headBall("soccer", "World Cup Final", "#FFFFFF,#212121,#00E676", "A real football. Needs two teams and a goal.", springy(1.3, 1, 0.7)));
+        out.add(headBall("soccer", "World Cup Final", "#FFFFFF,#212121,#00E676", "A real football. Needs two teams and a goal.", springy(1.3, 1.2, 0.85, "friction_modifier", 0.3, "gravity", 0.07)));
         out.add(headBall("basketball", "Nothing But Net", "#FF6D00,#FFFFFF", "Dribbles itself, brags about it", springy(1.5, 1, 0.95), HOP));
         out.add(headBall("dice", "Roll for Initiative", "#FFFFFF,#FF1744", "Natural one. Again.", springy(1, 0.8, 0.65)));
         out.add(headBall("rubik", "Unsolvable", "#FF1744,#FFEA00,#2979FF,#00E676", "Kick it until the colors match", springy(1, 0.8, 0.65)));
@@ -114,6 +114,10 @@ final class MobCubes {
         out.add(ball("#redstone_lamp", "Bright Idea", "#FFE082,#FF8F00", "The only one in the room", item("redstone_lamp", "\"minecraft:block_state\":{lit:\"true\"}"), hp(40), effects("glowing", 0)));
         out.add(ball("#jukebox", "Kick the Beat", "#A1887F,#E040FB", "Drops it every time", item("jukebox"), floaty(0.9)));
         out.add(ball("#cake", "Dessert Trolley", "#FFFFFF,#FF8A80", "Five second rule applies", item("cake"), floaty(0.7), BARE));
+        // Only a fall faster than its gravity bounces off the floor, so it stays flat. Walls send it back either way.
+        out.add(ball("#cake", "Hockey Puck", "#FFFFFF,#40C4FF,#FF1744", "Still a cake. The referee ate the real one.", item("cake"),
+                hp(40, "knockback_resistance", -1.5, "bounciness", 0.95, "friction_modifier", 0.01, "air_drag_modifier", 0.005, "gravity", 1), BARE)
+                .note("Slides until a wall sends it back, so build a rink first"));
         out.add(ball("#dragon_egg", "Overcooked Omelette", "#7C4DFF,#212121", "Twelve minutes was too long", item("dragon_egg"), floaty(0.8)));
     }
 
