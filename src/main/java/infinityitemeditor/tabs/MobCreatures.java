@@ -11,34 +11,34 @@ final class MobCreatures {
     }
 
     static void mounts(List<Mob> out) {
-        out.add(mob("horse", null, "Speeding Ticket", "#FF1744,#FFEA00", "Way over the limit. Hold on.",
+        out.add(mob("horse", "traffic_light", "Speeding Ticket", "#FF1744,#FFEA00", "Way over the limit. Hold on.",
                 "Tame:1b,Variant:4", hp(100, "movement_speed", 0.9, "jump_strength", 1, "step_height", 2, "safe_fall_distance", 200),
                 gear("saddle", SADDLE, "body", dyed("leather_horse_armor", 0xFF1744, GLINT))));
-        out.add(mob("horse", null, "Moon Hopper", "#E8EAF6,#7986CB", "One small step for a horse",
+        out.add(mob("horse", "moon", "Moon Hopper", "#E8EAF6,#7986CB", "One small step for a horse",
                 "Tame:1b,Variant:1028", hp(100, "movement_speed", 0.35, "jump_strength", 1.5, "gravity", 0.02, "safe_fall_distance", 500),
                 gear("saddle", SADDLE, "body", item("iron_horse_armor", GLINT))));
-        out.add(mob("horse", null, "Tiny Tank", "#90A4AE,#37474F", "Smaller than a dog, tougher than a wall",
+        out.add(mob("horse", "#netherite_horse_armor", "Tiny Tank", "#90A4AE,#37474F", "Smaller than a dog, tougher than a wall",
                 "Tame:1b,Variant:6", hp(600, "movement_speed", 0.35, "scale", 0.4, "jump_strength", 0.9, "safe_fall_distance", 100), effects("resistance", 2),
                 gear("saddle", SADDLE, "body", item("netherite_horse_armor"))));
-        out.add(mob("horse", null, "Trojan Horse", "#A1887F,#FFD54F", "Definitely nothing inside",
+        out.add(mob("horse", "spartan", "Trojan Horse", "#A1887F,#FFD54F", "Definitely nothing inside",
                 "Tame:1b,Variant:3", hp(400, "movement_speed", 0.25, "scale", 3, "step_height", 3, "jump_strength", 1, "safe_fall_distance", 100),
                 gear("saddle", SADDLE, "body", item("golden_horse_armor"))));
-        out.add(mob("donkey", null, "Chest Day", "#BCAAA4,#FF7043", "Never skips it. Comes with snacks.",
+        out.add(mob("donkey", "gym_rat", "Chest Day", "#BCAAA4,#FF7043", "Never skips it. Comes with snacks.",
                 "Tame:1b,ChestedHorse:1b", "Items:[{Slot:0b,id:\"minecraft:golden_carrot\",count:32},{Slot:1b,id:\"minecraft:hay_block\",count:16},{Slot:2b,id:\"minecraft:cookie\",count:64}]",
                 hp(120, "movement_speed", 0.35, "scale", 1.3, "jump_strength", 0.9), gear("saddle", SADDLE)));
-        out.add(mob("mule", null, "Stubborn as a Mule", "#8D6E63,#FFCC80", "Refuses to die out of spite",
+        out.add(mob("mule", "stop_sign", "Stubborn as a Mule", "#8D6E63,#FFCC80", "Refuses to die out of spite",
                 "Tame:1b,ChestedHorse:1b", hp(1024, "movement_speed", 0.3, "knockback_resistance", 1), effects("regeneration", 1), gear("saddle", SADDLE)));
-        out.add(mob("llama", null, "Llama Del Spray", "#F8BBD0,#CE93D8", "Spits to the beat",
+        out.add(mob("llama", "speaker", "Llama Del Spray", "#F8BBD0,#CE93D8", "Spits to the beat",
                 "Tame:1b,ChestedHorse:1b,Strength:5,Variant:1", hp(120, "scale", 1.4), gear("body", item("magenta_carpet"))));
-        out.add(mob("camel_husk", null, "Dune Reaper", "#FFB74D,#4E342E", "Hasn't had water since the pyramids",
+        out.add(mob("camel_husk", "mummy", "Dune Reaper", "#FFB74D,#4E342E", "Hasn't had water since the pyramids",
                 "Tame:1b", hp(300, "movement_speed", 0.35, "scale", 1.3, "step_height", 2, "safe_fall_distance", 100), gear("saddle", SADDLE)));
-        out.add(mob("happy_ghast", null, "Love Blimp", "#FF80AB,#FFFFFF,#FF4081", "Romantic flights for four. Awkward.",
+        out.add(mob("happy_ghast", "cupid", "Love Blimp", "#FF80AB,#FFFFFF,#FF4081", "Romantic flights for four. Awkward.",
                 hp(200, "flying_speed", 0.1), gear("body", item("pink_harness"))));
-        out.add(mob("happy_ghast", null, "Pocket Zeppelin", "#CCFF90,#64DD17", "Barely fits you, flies like a rocket",
+        out.add(mob("happy_ghast", "#lime_harness", "Pocket Zeppelin", "#CCFF90,#64DD17", "Barely fits you, flies like a rocket",
                 hp(80, "flying_speed", 0.25, "scale", 0.4), gear("body", item("lime_harness"))));
-        out.add(mob("pig", null, "When Pigs Fly", "#FF9AD5,#81D4FA", "Hits a bump, stays up there",
+        out.add(mob("pig", "angel", "When Pigs Fly", "#FF9AD5,#81D4FA", "Hits a bump, stays up there",
                 hp(60, "movement_speed", 0.5, "gravity", 0.01, "jump_strength", 1, "safe_fall_distance", 500), effects("slow_falling", 0), gear("saddle", SADDLE)));
-        out.add(mob("strider", null, "Cold Feet", "#4FC3F7,#FF7043", "A giant one, still shivering",
+        out.add(mob("strider", "snowman", "Cold Feet", "#4FC3F7,#FF7043", "A giant one, still shivering",
                 hp(200, "movement_speed", 0.35, "scale", 2.2), gear("saddle", SADDLE)));
     }
 
@@ -53,7 +53,7 @@ final class MobCreatures {
                 "variant:\"minecraft:persian\"", hp(300, "scale", 2.5, "step_height", 2)));
         out.add(mob("cat", null, "Nyan Cat", RAINBOW, "Too fast for its own rainbow",
                 "variant:\"minecraft:calico\"", hp(60, "movement_speed", 0.7), effects("glowing", 0, "jump_boost", 2)));
-        out.add(mob("cat", null, "Schrödinger's Cat", "#80DEEA,#455A64", "Is it here? Only the name tag knows.",
+        out.add(mob("cat", null, "Schrödinger's Cat", "#80DEEA,#455A64", "It's here. It also isn't. Listen for meows.",
                 "variant:\"minecraft:all_black\"", hp(20), effects("invisibility", 0)));
         out.add(mob("axolotl", null, "Blue-Ming Rare", "#448AFF,#B388FF", "One in 1200. Or one egg.",
                 "Variant:4", hp(80, "scale", 1.5)));
@@ -202,7 +202,7 @@ final class MobCreatures {
         out.add(mob("zombie_nautilus", "diver", "Sunken Cost", "#00BFA5,#0D47A1", "He bought a boat once",
                 hp(150, "scale", 1.3), riders(rider("husk", hp(120), dress("diver", item("trident", enchanted("loyalty", 3)), null, plate("copper", "tide", "gold"))))));
         out.add(mob("horse", "santa", "One-Horse Open Slay", "#FF1744,#FFFFFF,#00C853", "The elf lost his reindeer licence",
-                "Tame:1b,Variant:3", hp(200, "movement_speed", 0.4, "step_height", 1.5), gear("saddle", SADDLE, "body", dyed("leather_horse_armor", 0xD32F2F, enchanted("frost_walker", 2))),
+                "Tame:1b,Variant:3", hp(200, "movement_speed", 0.4, "step_height", 1.5), gear("saddle", SADDLE, "body", dyed("leather_horse_armor", 0xD32F2F), "feet", ICE_BOOTS),
                 riders(rider("skeleton", hp(150), dress("santa", item("bow", enchanted("punch", 2, "power", 3)), null, cloth(0xD32F2F, 0xD32F2F, 0x212121))))));
         out.add(mob("hoglin", "orc", "Pork Cavalry", "#9CCC65,#FF7043", "Two bad tempers, one saddle",
                 "IsImmuneToZombification:1b", hp(200, "scale", 1.4), riders(rider("zombie", hp(200), dress("orc", item("netherite_spear", enchanted("lunge", 2)), item("shield"), plate("chainmail", "snout", "netherite"))))));

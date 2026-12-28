@@ -22,7 +22,7 @@ final class MobKit {
 
     /**
      * @param name  the name as an SNBT text
-     * @param icon  a name in mob_heads.properties to show as the egg's icon, or null for the normal egg
+     * @param icon  a name in mob_heads.properties, or an item's after a # ("#tnt"), to show as the egg's icon; null for the normal egg
      * @param lore  what's special about it
      * @param note  a second line of lore in gold, or null
      * @param nbt   entity data, without id, name and braces
@@ -39,12 +39,17 @@ final class MobKit {
             return new Mob(entity, plainName, name, icon, lore, note, nbt);
         }
 
+        Mob icon(String icon) {
+            return new Mob(entity, plainName, name, icon, lore, note, nbt);
+        }
+
         String components() {
             String data = MobTuning.tune("{id:\"minecraft:" + entity + "\",CustomName:" + name + ",PersistenceRequired:1b" + (nbt.isEmpty() ? "" : "," + nbt) + "}");
             StringJoiner lines = new StringJoiner(",", ",\"minecraft:lore\":[", "]").add(line(lore, "gray"));
             if (note != null) lines.add(line(note, "gold"));
             if (nbt.contains("Passengers:[")) lines.add(line(RIDERS_NOTE, "yellow"));
-            String model = icon != null ? ",\"minecraft:item_model\":\"minecraft:player_head\"," + profile(icon) : "";
+            String model = icon == null ? "" : icon.startsWith("#") ? ",\"minecraft:item_model\":\"minecraft:" + icon.substring(1) + "\""
+                    : ",\"minecraft:item_model\":\"minecraft:player_head\"," + profile(icon);
             return "{\"minecraft:custom_name\":" + name + lines + model + ",\"minecraft:entity_data\":" + data + "}";
         }
 
@@ -221,6 +226,8 @@ final class MobKit {
 
     static final String GLINT = "\"minecraft:enchantment_glint_override\":1b";
     static final String SADDLE = item("saddle");
+    /** Freezes the water under a mob, a horse as well. Frost Walker does nothing on horse armor, it only works on the feet. */
+    static final String ICE_BOOTS = item("leather_boots", enchanted("frost_walker", 2));
 
     // Heads
 

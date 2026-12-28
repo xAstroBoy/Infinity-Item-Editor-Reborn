@@ -50,7 +50,8 @@ final class MobPresets {
 
     static List<Section> sections() {
         return List.of(
-                section("Mounts", 0x8D6E63, MobPresets::mounts, MobCreatures::mounts),
+                section("Mounts", 0x8D6E63, MobMounts::add, MobPresets::mounts, MobCreatures::mounts),
+                section("Sulfur cubes", 0xC0CA33, MobCubes::add),
                 section("Pets & animals", 0x43A047, MobPresets::pets, MobCreatures::pets, MobNpcs::animals),
                 section("On your side", 0x1E88E5, MobAllies::add),
                 section("TotalFreedom staff", 0xFB8C00, MobStaff::add),
@@ -62,6 +63,7 @@ final class MobPresets {
                 section("Casters", 0x7E57C2, MobLegends::casters),
                 section("Super OP", 0xD81B60, MobLegends::overpowered),
                 section("Bosses (bring friends)", 0x880E4F, MobBosses::bosses),
+                section("Unfair (you were warned)", 0x4A148C, MobTyrants::add),
                 section("Only the head shows", 0x263238, MobBosses::skulls),
                 section("Food", 0xEF6C00, MobKitchen::food),
                 section("Dishes", 0x039BE5, MobCreatures::dishes, MobOddities::dishes),
@@ -85,43 +87,43 @@ final class MobPresets {
         out.add(mob("horse", "Reindeer", "red", 0x55FF55, "Fast, jumps high, freezes water under it",
                 "Tame:1b,Variant:771", health(200),
                 stats("max_health", 200, "movement_speed", 0.45, "jump_strength", 1.2, "safe_fall_distance", 100, "step_height", 1.5, "knockback_resistance", 1),
-                gear("saddle", SADDLE, "body", dyed("leather_horse_armor", 0xCC1F2D, enchanted("frost_walker", 2, "protection", 4)))));
+                gear("saddle", SADDLE, "body", dyed("leather_horse_armor", 0xCC1F2D, enchanted("protection", 4)), "feet", ICE_BOOTS)).icon("santa"));
         out.add(mob("horse", "Snow Queen", "#CFF4FF", 0x3A7BD5, "White as snow, freezes water under it",
                 "Tame:1b,Variant:0", health(150),
                 stats("max_health", 150, "movement_speed", 0.4, "jump_strength", 1.1, "safe_fall_distance", 100, "step_height", 1.5),
-                gear("saddle", SADDLE, "body", item("diamond_horse_armor", enchanted("frost_walker", 2), GLINT))));
-        out.add(mob("horse", "Golden Steed", "gold", 0x7A3B00, "The fastest horse here",
+                gear("saddle", SADDLE, "body", item("diamond_horse_armor", GLINT), "feet", ICE_BOOTS)).icon("ice_queen"));
+        out.add(mob("horse", "Golden Steed", "gold", 0x7A3B00, "Solid gold, and still faster than yours",
                 "Tame:1b,Variant:2", health(120),
                 stats("max_health", 120, "movement_speed", 0.6, "jump_strength", 1.0, "safe_fall_distance", 100, "step_height", 1.5),
-                gear("saddle", SADDLE, "body", item("golden_horse_armor", GLINT))));
+                gear("saddle", SADDLE, "body", item("golden_horse_armor", GLINT))).icon("#golden_horse_armor"));
         out.add(mob("horse", "Bubblegum", "#FF9AD5", 0x7B2CBF, "Pink, small and quick",
                 "Tame:1b,Variant:0", health(60),
                 stats("max_health", 60, "scale", 0.6, "movement_speed", 0.45, "jump_strength", 1.0, "safe_fall_distance", 50),
-                gear("saddle", SADDLE, "body", dyed("leather_horse_armor", 0xFF77C8))));
+                gear("saddle", SADDLE, "body", dyed("leather_horse_armor", 0xFF77C8))).icon("cupcake"));
         out.add(mob("skeleton_horse", "Nightmare", "#B026FF", 0x2B0040, "Looks like it's burning, but isn't",
                 "Tame:1b,HasVisualFire:1b", health(150),
                 stats("max_health", 150, "movement_speed", 0.5, "jump_strength", 1.2, "safe_fall_distance", 100, "step_height", 1.5, "scale", 1.2),
-                gear("saddle", SADDLE)));
+                gear("saddle", SADDLE)).icon("demon"));
         out.add(mob("zombie_horse", "Plague Horse", "#7CFC00", 0x1B3B00, "Slow, but nearly can't be killed",
                 "Tame:1b", health(1024),
                 stats("max_health", 1024, "movement_speed", 0.25, "jump_strength", 0.8, "safe_fall_distance", 100, "scale", 1.4),
-                gear("saddle", SADDLE)));
+                gear("saddle", SADDLE)).icon("plague_doctor"));
         out.add(mob("camel", "Sand Titan", "#FFD27F", 0x8B4513, "A huge camel for two",
                 "Tame:1b", health(400),
                 stats("max_health", 400, "movement_speed", 0.3, "scale", 1.8, "step_height", 2.5, "safe_fall_distance", 100),
-                gear("saddle", SADDLE)));
+                gear("saddle", SADDLE)).icon("pharaoh"));
         out.add(mob("pig", "Bacon Express", "#FFB6C1", 0xC2185B, "Steer it with a carrot on a stick",
                 health(40), stats("max_health", 40, "movement_speed", 0.7, "step_height", 1.5, "safe_fall_distance", 50),
-                gear("saddle", SADDLE)));
+                gear("saddle", SADDLE)).icon("#carrot_on_a_stick"));
         out.add(mob("strider", "Lava Racer", "#FF4500", 0xFFD700, "Walks on lava, and fast",
                 health(60), stats("max_health", 60, "movement_speed", 0.5, "step_height", 1.5),
-                gear("saddle", SADDLE)));
+                gear("saddle", SADDLE)).icon("#lava_bucket").note("Steer it with a warped fungus on a stick"));
         out.add(mob("happy_ghast", "Sky Bus", "#8FE3FF", 0x1565C0, "Flies up to four players, faster than usual",
                 health(200), stats("max_health", 200, "flying_speed", 0.15),
-                gear("body", item("light_blue_harness"))));
+                gear("body", item("light_blue_harness"))).icon("#light_blue_harness"));
         out.add(mob("happy_ghast", "Storm Cloud", "#B0BEC5", 0x311B92, "A bigger, darker happy ghast",
                 health(300), stats("max_health", 300, "flying_speed", 0.12, "scale", 1.6),
-                gear("body", item("black_harness"))));
+                gear("body", item("black_harness"))).icon("#black_harness"));
     }
 
     private static void pets(List<Mob> out) {
