@@ -98,8 +98,9 @@ final class MobStaff {
                 hp(400, "movement_speed", 0.42), look("_PHR", item("netherite_axe", enchanted("sharpness", 5)), item("name_tag"))));
         out.add(staff("zombie", "000x8007045D", "000x8007045D", "#2979FF,#FFFFFF", "This mob could not be spawned because of an I/O device error",
                 hp(404, "movement_speed", 0.25), look("000x8007045D", item("music_disc_13", enchanted("sharpness", 5)), item("redstone"), cloth(0x1565C0, 0x1565C0, 0xBDBDBD))));
-        out.add(staff("zombie", "xAstroBoy1", "xAstroBoy1, Now With a GUI", "#FF80AB,#7C4DFF,#40C4FF", "Read your sign chat. Added a button for it.",
-                hp(500, "gravity", 0.03, "safe_fall_distance", 300, "movement_speed", 0.4), look("xAstroBoy1", item("debug_stick", enchanted("knockback", 3)), item("spyglass"), plate("iron", "flow", "amethyst"))));
+        out.add(staff("wither_skeleton", "xAstroBoy1", "xAstroBoy1, Architect of the Stars", "#FF80AB,#7C4DFF,#40C4FF", "You wished upon a star. It shipped the update five minutes later.",
+                hp(700, "scale", 1.2, "gravity", 0.03, "safe_fall_distance", 300, "movement_speed", 0.4, "attack_damage", 20), effects("glowing", 0),
+                look("xAstroBoy1", item("debug_stick", enchanted("sharpness", 5, "knockback", 3)), item("nether_star"), plate("netherite", "flow", "amethyst"))));
     }
 
     /** Everyone else who shows up with a rank in the chat. */
