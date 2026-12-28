@@ -91,9 +91,9 @@ public final class ChatStyle {
         return MAX_MESSAGE - GameFonts.room();
     }
 
-    /** The finished message with the game's font on it. */
+    /** The finished message with a smooth rainbow and the game's font on it. */
     public static String withFont(String message) {
-        return plain ? message : GameFonts.mark(message);
+        return plain ? message : GameFonts.mark(MiniText.smoothRainbow(message, limit()));
     }
 
     /** What to send for a typed message. */
@@ -164,7 +164,7 @@ public final class ChatStyle {
 
     /** How a typed message will arrive. */
     public String preview(String message) {
-        return asTyped(message) ? message.substring(2) : apply(styled(message, oldCodes() ? limit() : room()));
+        return asTyped(message) ? message.substring(2) : MiniText.smoothRainbow(apply(styled(message, oldCodes() ? limit() : room())), limit());
     }
 
     private static boolean jarPaused;
@@ -205,7 +205,7 @@ public final class ChatStyle {
     /** With tags written as & codes, or the fallback if it can't be made to fit. */
     private static String inCodes(String text, String fallback, int max) {
         if (!MiniText.hasTags(text) && text.length() <= max) return text;
-        String codes = MiniText.toCodes(MiniText.parse(text), max);
+        String codes = MiniText.toCodes(MiniText.parse(MiniText.smoothRainbow(text, Integer.MAX_VALUE)), max);
         return codes == null ? fallback : codes;
     }
 

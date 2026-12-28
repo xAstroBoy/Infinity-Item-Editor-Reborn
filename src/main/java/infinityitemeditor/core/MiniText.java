@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Reads chat formatting the way TotalFreedom's chat does: {@code &} codes become MiniMessage tags, and a closing
@@ -409,6 +410,17 @@ public final class MiniText {
             n++;
         }
         return out.toString();
+    }
+
+    private static final Pattern RAINBOW = Pattern.compile("(?<!\\\\)<(/?)rainbow>", Pattern.CASE_INSENSITIVE);
+    private static final String SMOOTH = gradient("", Gradient.rainbow()).replace("</gradient>", "");
+
+    /** With {@link Gradient#rainbow} for each {@code <rainbow>}. As it was if that's longer than this. */
+    public static String smoothRainbow(String text, int maxLength) {
+        // One with a phase is written that way for its colors, and shares its closing tag.
+        if (text.toLowerCase(Locale.ROOT).contains("<rainbow:")) return text;
+        String smooth = RAINBOW.matcher(text).replaceAll(m -> m.group(1).isEmpty() ? SMOOTH : "</gradient>");
+        return smooth.length() > maxLength ? text : smooth;
     }
 
     public static String hex(int rgb) {
