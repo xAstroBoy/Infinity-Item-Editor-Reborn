@@ -1,5 +1,6 @@
 package infinityitemeditor.gui.screen;
 
+import infinityitemeditor.core.ItemData;
 import infinityitemeditor.gui.GuiUtil;
 import infinityitemeditor.gui.ParentScreen;
 import infinityitemeditor.gui.style.StyleManager;
@@ -16,11 +17,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -117,6 +118,10 @@ public class IdPickerScreen extends ParentScreen {
 
     /** Also lists #tags (for fields that take an id, a list or a tag). */
     private final boolean withTags;
+    /** Also lists the blocks without an item among the items. */
+    private boolean withBlocks;
+    /** Made once per ID, as the list draws them every frame. */
+    private final Map<String, ItemStack> icons = new HashMap<>();
 
     public IdPickerScreen(@Nullable Screen parent, @Nullable Source source, String current, Consumer<String> onPick) {
         this(parent, source, current, false, onPick);
@@ -129,6 +134,28 @@ public class IdPickerScreen extends ParentScreen {
         this.withTags = withTags;
         this.onPick = onPick;
         this.search = "";
+    }
+
+    /** Picks an item's ID. Blocks that have no item, such as the end portal, are in the list too. */
+    public static IdPickerScreen forItem(@Nullable Screen parent, String current, Consumer<String> onPick) {
+        IdPickerScreen screen = new IdPickerScreen(parent, source("item"), current, onPick);
+        screen.withBlocks = true;
+        return screen;
+    }
+
+    private List<String> listed() {
+        List<String> ids = ids(source.key(), withTags);
+        if (withBlocks && source.key() == Registries.ITEM) {
+            for (Identifier id : BuiltInRegistries.BLOCK.keySet()) if (!BuiltInRegistries.ITEM.containsKey(id)) ids.add(id.toString());
+            ids.sort(String::compareTo);
+        }
+        return ids;
+    }
+
+    /** The item's icon, or the block's own look when it has no item. */
+    private static ItemStack icon(String id) {
+        return ItemData.itemById(id).map(ItemStack::new).orElseGet(() -> ItemData.blockWithoutItem(id)
+                .flatMap(block -> ItemData.withBlockLook(ItemStack.EMPTY, block).result()).orElse(ItemStack.EMPTY));
     }
 
     /** Every id of a registry: the world's registries first (data-driven ones), else the built-in. */
@@ -188,9 +215,7 @@ public class IdPickerScreen extends ParentScreen {
             else if (hovered) g.fill(x, y, x + rw, y + h, 0x30FFFFFF);
             int tx = x + 3;
             if (source.key() == Registries.ITEM || source.key() == Registries.BLOCK) {
-                Identifier itemId = id.startsWith("#") ? null : Identifier.tryParse(id);
-                Item item = itemId != null ? BuiltInRegistries.ITEM.getValue(itemId) : null;
-                if (item != null) g.item(new ItemStack(item), x + 1, y + 1);
+                g.item(icons.computeIfAbsent(id, IdPickerScreen::icon), x + 1, y + 1);
                 tx = x + 20;
             } else if (source.key() == Registries.ENTITY_TYPE && !id.startsWith("#")) {
                 Identifier entityId = Identifier.tryParse(id);
@@ -213,7 +238,7 @@ public class IdPickerScreen extends ParentScreen {
         if (list == null) return;
         String q = search.toLowerCase(Locale.ROOT).trim();
         List<String> shown = new ArrayList<>();
-        for (String id : ids(source.key(), withTags)) if (q.isEmpty() || id.contains(q)) shown.add(id);
+        for (String id : listed()) if (q.isEmpty() || id.contains(q)) shown.add(id);
         list.setEntries(shown);
     }
 

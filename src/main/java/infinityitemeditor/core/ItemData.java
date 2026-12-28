@@ -39,6 +39,8 @@ import net.minecraft.world.item.component.ContainerComponent;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -371,15 +373,53 @@ public final class ItemData {
         return itemId(Items.AIR).equals(String.valueOf(Identifier.tryParse(id.trim())));
     }
 
+    /** The block with this ID when no item has it: an end portal, lava, fire, a wall torch, and air. */
+    public static Optional<Block> blockWithoutItem(String id) {
+        Identifier identifier = Identifier.tryParse(id.trim());
+        if (identifier == null || itemById(id).isPresent()) return Optional.empty();
+        return BuiltInRegistries.BLOCK.getOptional(identifier);
+    }
+
+    /** The item the server places this block with, or air when there is none. */
+    public static Item placingItem(Block block) {
+        if (block == Blocks.WATER) return Items.WATER_BUCKET;
+        if (block == Blocks.LAVA) return Items.LAVA_BUCKET;
+        // Not flint and steel for fire: the ground decides whether that makes fire or soul fire.
+        if (block == Blocks.BAMBOO_SAPLING) return Items.BAMBOO;
+        Item item = block.asItem();
+        // A cauldron never places the one with water in it. A torch does place a wall torch.
+        boolean another = item instanceof net.minecraft.world.item.BlockItem places && places.getBlock() != block
+                && !(item instanceof net.minecraft.world.item.StandingAndWallBlockItem);
+        return another ? Items.AIR : item;
+    }
+
     /**
-     * The closest thing to an air item. The game treats a real one as an empty slot and deletes it,
-     * so this is the same item with air's model and name.
+     * The closest thing to an item of a block that has none: an item with the block's model and
+     * name. It is the item that places the block (a torch for a wall torch, a lava bucket for lava).
+     * No item places an end portal: the stack keeps its item, and {@link BlockBuilder} places the block.
      */
-    public static DataResult<ItemStack> withAirLook(ItemStack stack) {
-        ItemStack copy = stack.copy();
-        copy.set(DataComponents.ITEM_MODEL, BuiltInRegistries.ITEM.getKey(Items.AIR));
-        copy.set(DataComponents.ITEM_NAME, Component.translatable("block.minecraft.air"));
-        return validate(copy);
+    public static DataResult<ItemStack> withBlockLook(ItemStack stack, Block block) {
+        Item own = placingItem(block);
+        ItemStack base = stack.isEmpty() ? new ItemStack(own != Items.AIR ? own : Items.PAPER) : stack;
+        DataResult<ItemStack> converted = own != Items.AIR && !base.is(own) ? withItem(base, own) : DataResult.success(base);
+        return converted.flatMap(item -> {
+            ItemStack copy = item.copy();
+            copy.set(DataComponents.ITEM_MODEL, BuiltInRegistries.BLOCK.getKey(block));
+            copy.set(DataComponents.ITEM_NAME, block.getName());
+            return validate(copy);
+        });
+    }
+
+    /** The block whose look {@link #withBlockLook} gave the item. A model set on its own doesn't count. */
+    public static Optional<Block> blockLook(ItemStack stack) {
+        Identifier model = stack.get(DataComponents.ITEM_MODEL);
+        if (model == null) return Optional.empty();
+        return blockWithoutItem(model.toString()).filter(block -> block.getName().equals(stack.get(DataComponents.ITEM_NAME)));
+    }
+
+    /** The ID to show for the item: its own, or that of the block it was made to look like. */
+    public static String shownId(ItemStack stack) {
+        return blockLook(stack).map(block -> BuiltInRegistries.BLOCK.getKey(block).toString()).orElseGet(() -> itemId(stack.getItem()));
     }
 
     /** The same item, drawn as a player head with this skin: the head's model and its profile. */
@@ -401,10 +441,16 @@ public final class ItemData {
         return BuiltInRegistries.ITEM.getKey(Items.PLAYER_HEAD).equals(stack.get(DataComponents.ITEM_MODEL));
     }
 
-    /** Changes the item type, keeping the count and every component that still makes sense. */
+    /**
+     * Changes the item type, keeping the count and every component that still makes sense. The look
+     * of a block without an item goes, as that stood in for the item's type.
+     */
     public static DataResult<ItemStack> withItem(ItemStack stack, Item item) {
         if (item == Items.AIR) {
             return DataResult.error(() -> "Air is not an item");
+        }
+        if (blockLook(stack).isPresent()) {
+            stack = resetComponent(resetComponent(stack, DataComponents.ITEM_MODEL), DataComponents.ITEM_NAME);
         }
         int count = Math.max(1, stack.getCount());
         try {

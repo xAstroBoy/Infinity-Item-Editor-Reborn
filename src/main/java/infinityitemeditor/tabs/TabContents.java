@@ -63,10 +63,10 @@ final class TabContents {
             if (item == Items.AIR || shown.contains(item)) continue;
             out.accept(new ItemStack(item));
         }
+        addBlocksWithoutItem(out);
         addItemFrameVariants(params, out);
         addLightLevels(out);
         addNoSpawnEggEntities(params, out);
-        addNoItemBlockEggs(params, out);
     }
 
     /** Every EntityType in the registry that does not have its own spawn egg item (excluding player and fishing_bobber). */
@@ -122,20 +122,15 @@ final class TabContents {
         }
     }
 
-    /** Every block in the registry that has no item form (water, lava, portals, fire, potted plants, etc.) as a falling-block egg. */
-    private static void addNoItemBlockEggs(CreativeModeTab.ItemDisplayParameters params, SafeOutput out) {
+    /**
+     * Every block without an item (end portal, water, lava, fire, potted plants...) as an item that
+     * looks like it and places it. Left out are the wall forms, which are named like their item.
+     */
+    private static void addBlocksWithoutItem(SafeOutput out) {
         for (net.minecraft.world.level.block.Block block : BuiltInRegistries.BLOCK) {
-            if (block.asItem() != Items.AIR) continue;
-            var key = BuiltInRegistries.BLOCK.getKey(block);
-            String id = key.toString();
-            if (id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.equals("minecraft:void_air")) continue;
-            ItemStack egg = preset(params, "ghast_spawn_egg",
-                    "{\"minecraft:entity_data\":{id:\"minecraft:falling_block\",Time:1,DropItem:0b,HurtEntities:0b,BlockState:" + state(id, "{}") + "}}");
-            if (egg.isEmpty()) continue;
-            egg.set(DataComponents.CUSTOM_NAME, Component.empty().withStyle(s -> s.withItalic(false))
-                    .append(block.getName())
-                    .append(Component.literal(" (Block)").withStyle(net.minecraft.ChatFormatting.GRAY)));
-            out.accept(egg);
+            if (block.defaultBlockState().isAir() || ItemData.blockWithoutItem(BuiltInRegistries.BLOCK.getKey(block).toString()).isEmpty()) continue;
+            if (block.asItem() != Items.AIR && block.getName().getString().equals(new ItemStack(block.asItem()).getHoverName().getString())) continue;
+            ItemData.withBlockLook(ItemStack.EMPTY, block).result().ifPresent(out::accept);
         }
     }
 
@@ -353,8 +348,7 @@ final class TabContents {
 
     /**
      * Everything survival cannot give you: unobtainable blocks, invisible/fixed item frames, all
-     * light levels, special mobs/entities, every no-item block as a falling-block egg, uncraftable
-     * and unbrewable potions, ominous bottles, extended fireworks, stews of every effect, every
+     * light levels, special mobs/entities, uncraftable and unbrewable potions, ominous bottles, extended fireworks, stews of every effect, every
      * painting, a spawner for every entity type, and suspicious blocks with their loot.
      */
     static void unobtainable(CreativeModeTab.ItemDisplayParameters params, SafeOutput out) {
@@ -367,7 +361,6 @@ final class TabContents {
             if (!egg.isEmpty()) out.accept(name(egg, mob[2]));
         }
         addNoSpawnEggEntities(params, out);
-        addNoItemBlockEggs(params, out);
 
         // Uncraftable potions (empty potion_contents) in every form.
         for (Item form : POTION_FORMS) {

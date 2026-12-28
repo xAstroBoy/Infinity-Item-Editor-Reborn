@@ -32,6 +32,14 @@ public abstract class MultiPlayerGameModeMixin {
         if (player != null && infinityitemeditor.gui.RidingTabs.opensNothing(player.getVehicle())) cir.setReturnValue(false);
     }
 
+    /** An end portal, a potted plant...: a block that no item places. */
+    @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
+    private void infinityitemeditor$buildBlock(net.minecraft.client.player.LocalPlayer player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit,
+                                               org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
+        var result = infinityitemeditor.core.BlockBuilder.click(player, hand, hit);
+        if (result != null) cir.setReturnValue(result);
+    }
+
     @Inject(method = "handleCreativeModeItemDrop", at = @At("HEAD"))
     private void infinityitemeditor$recordDrop(ItemStack clicked, CallbackInfo ci) {
         CursedItemLog.sent(clicked, "drop");

@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.item.SpecialModelWrapper;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.EndCubeSpecialRenderer;
 import net.minecraft.client.resources.model.ModelBaker;
@@ -32,10 +33,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ItemOwner;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -83,8 +82,8 @@ public final class BlockLookModel implements ItemModel {
     }
 
     /**
-     * The look of the block with this ID, or null when there is no such block or nothing to draw.
-     * {@code itemModels} are the loaded item models, for blocks drawn like their item (wall banners).
+     * The look of the block with this ID, or null when there is no such block. {@code itemModels}
+     * are the loaded item models, for blocks drawn like their item (wall banners).
      */
     public static @Nullable ItemModel create(Identifier id, ModelManager manager, BlockColors colors, Map<Identifier, ItemModel> itemModels) {
         Block block = BuiltInRegistries.BLOCK.getOptional(id).orElse(null);
@@ -92,11 +91,8 @@ public final class BlockLookModel implements ItemModel {
         BlockState state = block.defaultBlockState();
         BlockStateModel model = manager.getBlockStateModelSet().get(state);
 
-        if (block == Blocks.END_PORTAL || block == Blocks.END_GATEWAY) {
-            return new SpecialModelWrapper<>(
-                    new EndCubeSpecialRenderer(block == Blocks.END_PORTAL ? RenderTypes.endPortal() : RenderTypes.endGateway()),
-                    properties(model.particleMaterial()), new Matrix4f());
-        }
+        if (block == Blocks.END_PORTAL) return endCube(RenderTypes.endPortal(), model.particleMaterial());
+        if (block == Blocks.END_GATEWAY) return endCube(RenderTypes.endGateway(), model.particleMaterial());
 
         List<BlockStateModelPart> parts = new ArrayList<>();
         model.collectParts(RandomSource.create(42), parts);
@@ -113,8 +109,17 @@ public final class BlockLookModel implements ItemModel {
                     fluid.tintSource() == null ? new int[0] : new int[]{WATER});
         }
 
-        Item item = block.asItem();
-        return item == Items.AIR ? null : itemModels.get(BuiltInRegistries.ITEM.getKey(item));
+        // A block with nothing to draw (cave air, a moving piston) has air's item, which draws nothing.
+        return itemModels.get(BuiltInRegistries.ITEM.getKey(block.asItem()));
+    }
+
+    /** The end portal's stars move, and an inventory slot only redraws an item that says so. */
+    private static ItemModel endCube(RenderType type, Material.Baked particle) {
+        ItemModel cube = new SpecialModelWrapper<>(new EndCubeSpecialRenderer(type), properties(particle), new Matrix4f());
+        return (output, item, resolver, displayContext, level, owner, seed) -> {
+            cube.update(output, item, resolver, displayContext, level, owner, seed);
+            output.setAnimated();
+        };
     }
 
     private static int[] tints(BlockState state, BlockColors colors) {

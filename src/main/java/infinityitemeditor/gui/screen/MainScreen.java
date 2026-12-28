@@ -31,6 +31,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -130,11 +131,11 @@ public class MainScreen extends ItemEditScreen {
 
         // The picker lists every item in the game, with nothing left out.
         add(StyledButton.of(fx + fieldW - 20, y - 1, 20, 20, Component.literal("☰"),
-                () -> open(new IdPickerScreen(this, IdPickerScreen.source("item"), idField.getValue(), this::onIdPicked))))
+                () -> open(IdPickerScreen.forItem(this, idField.getValue(), this::onIdPicked))))
                 .tooltip(Component.translatable("gui.main.id.pick"));
         idField = add(new EditBox(font, fx, y, fieldW - 22, 18, Component.translatable("gui.main.id")));
         idField.setMaxLength(256);
-        idField.setValue(idText != null ? idText : ItemData.itemId(s.getItem()));
+        idField.setValue(idText != null ? idText : ItemData.shownId(s));
         idField.setResponder(this::onIdChanged);
         updateIdColor();
         y += 24;
@@ -508,37 +509,42 @@ public class MainScreen extends ItemEditScreen {
 
     /** The picker returns to this screen right after, which rebuilds the widgets from the new item. */
     private void onIdPicked(String id) {
-        Optional<Item> item = ItemData.itemById(id);
-        if (item.isPresent()) {
-            if (apply(ItemData.withItem(stack(), item.get()))) idText = id;
-        } else if (ItemData.isAirId(id)) {
-            if (apply(ItemData.withAirLook(stack()))) {
-                idText = null;
-                showOk(Component.translatable("gui.main.id.air"));
-            }
-        } else {
-            showError(Component.translatable("gui.main.id.notitem", id).getString());
-        }
+        applyId(id);
+        if (knownId(id)) idText = null;
+        else showError(Component.translatable("gui.main.id.notitem", id).getString());
     }
 
     private void onIdChanged(String text) {
         idText = text;
-        Optional<Item> item = ItemData.itemById(text);
-        if (item.isPresent() && item.get() != stack().getItem()) {
-            if (apply(ItemData.withItem(stack(), item.get()))) {
-                // Rebuild so count/damage widgets match the new item, then return to the ID box.
-                focusIdAfterInit = true;
-                rebuildWidgets();
-                return;
-            }
+        if (applyId(text)) {
+            // Rebuild so count/damage widgets match the new item, then return to the ID box.
+            focusIdAfterInit = true;
+            rebuildWidgets();
+            return;
         }
         updateIdColor();
     }
 
+    /** Changes the item to this ID, or to the look of a block that has no item. False when nothing changed. */
+    private boolean applyId(String id) {
+        Optional<Item> item = ItemData.itemById(id);
+        Optional<Block> look = ItemData.blockLook(stack());
+        if (item.isPresent()) {
+            return (item.get() != stack().getItem() || look.isPresent()) && apply(ItemData.withItem(stack(), item.get()));
+        }
+        Optional<Block> block = ItemData.blockWithoutItem(id);
+        if (block.isEmpty() || block.equals(look) || !apply(ItemData.withBlockLook(stack(), block.get()))) return false;
+        showOk(ItemData.isAirId(id) ? Component.translatable("gui.main.id.air") : Component.translatable("gui.main.id.look", block.get().getName()));
+        return true;
+    }
+
+    private static boolean knownId(String id) {
+        return ItemData.itemById(id).isPresent() || ItemData.blockWithoutItem(id).isPresent();
+    }
+
     private void updateIdColor() {
         if (idField == null) return;
-        boolean valid = ItemData.itemById(idField.getValue()).isPresent();
-        idField.setTextColor(valid ? 0xFFE0E0E0 : 0xFFFF5555);
+        idField.setTextColor(knownId(idField.getValue()) ? 0xFFE0E0E0 : 0xFFFF5555);
     }
 
     private void onCountChanged(int count) {

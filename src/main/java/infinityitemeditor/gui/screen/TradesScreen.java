@@ -29,6 +29,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -370,13 +371,15 @@ public class TradesScreen extends ItemEditScreen {
         CompoundTag trade = current();
         if (trade == null) return;
         ItemStack old = item(trade, key);
-        open(new IdPickerScreen(this, IdPickerScreen.source("item"), old.isEmpty() ? "" : ItemData.itemId(old.getItem()), id -> {
+        open(IdPickerScreen.forItem(this, old.isEmpty() ? "" : ItemData.shownId(old), id -> {
             Optional<Item> picked = ItemData.itemById(id);
-            if (picked.isEmpty()) {
+            Optional<Block> block = ItemData.blockWithoutItem(id);
+            if (picked.isEmpty() && block.isEmpty()) {
                 showError(Component.translatable("gui.main.id.notitem", id).getString());
                 return;
             }
-            DataResult<ItemStack> result = old.isEmpty() ? DataResult.success(new ItemStack(picked.get())) : ItemData.withItem(old, picked.get());
+            DataResult<ItemStack> result = picked.isEmpty() ? ItemData.withBlockLook(old, block.get())
+                    : old.isEmpty() ? DataResult.success(new ItemStack(picked.get())) : ItemData.withItem(old, picked.get());
             result.result().ifPresent(item -> setItem(key, item));
         }));
     }
