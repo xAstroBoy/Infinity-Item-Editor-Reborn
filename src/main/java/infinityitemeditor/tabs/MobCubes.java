@@ -7,8 +7,11 @@ import static infinityitemeditor.tabs.MobKit.*;
 
 /**
  * Sulfur cubes in the Custom Mobs tab. One with something in its body slot stops hopping and turns into a ball that players
- * push and punch around, and most damage only moves it. The block decides how it rolls. A head or a block the game has no
- * rules for works as well, and then its own attributes decide.
+ * push and punch around, and most damage only moves it. The block decides how it rolls and how high a hit sends it. A block
+ * the game has no rules for works as well, but hits barely lift it then.
+ *
+ * <p>So the balls that look like a head wear it and have a springy block inside. The game doesn't draw the block of a cube
+ * that wears a head.
  */
 final class MobCubes {
     private MobCubes() {
@@ -20,25 +23,51 @@ final class MobCubes {
     /** Hides the slime around a head or block. */
     private static final String BARE = effects("invisibility", 0);
 
+    /** Starts it off with a jump, so it bounces before anyone touches it. */
+    private static final String HOP = "Motion:[0.0d,0.6d,0.0d]";
+
     /** @param holds the item in its body */
     private static Mob ball(String icon, String name, String colors, String lore, String holds, String... nbt) {
-        List<String> all = new ArrayList<>(List.of(ADULT, gear("body", holds)));
+        return cube(icon, name, colors, lore, gear("body", holds), nbt);
+    }
+
+    /** A ball that looks like the head it has as its icon. Moves as {@link #springy} says. */
+    private static Mob headBall(String head, String name, String colors, String lore, String... nbt) {
+        return cube(head, name, colors, lore, gear("body", item("glowstone"), "head", head(head)), nbt);
+    }
+
+    private static Mob cube(String icon, String name, String colors, String lore, String gear, String... nbt) {
+        List<String> all = new ArrayList<>(List.of(ADULT, gear));
         all.addAll(List.of(nbt));
         return mob("sulfur_cube", icon, name, colors, lore, all.toArray(String[]::new)).note(KICK);
     }
 
     /**
-     * How a ball without rules of its own moves.
+     * How a ball with a head moves. The game adds the rules of the block inside: 0.4 knockback resistance, 0.6 bounciness,
+     * little friction and nearly no drag.
      *
-     * @param power  how much further than usual it flies when hit, up to 2
-     * @param bounce how much speed it keeps when it hits something, up to 1
+     * @param power  how much further than usual it flies when hit, up to 1.6
+     * @param bounce how much speed it keeps when it hits something, 0.6 to 1
      */
-    private static String moves(double power, double bounce, Object... more) {
-        Object[] stats = {"knockback_resistance", -power, "explosion_knockback_resistance", 0, "bounciness", bounce, "friction_modifier", 0.3, "air_drag_modifier", 0.05};
+    private static String springy(double power, double bounce, Object... more) {
+        return with(more, "knockback_resistance", tenths(-power - 0.4), "bounciness", tenths(bounce - 0.6));
+    }
+
+    /** How a ball moves that holds a block without rules. It's lighter, as hits barely lift it otherwise. */
+    private static String floaty(double bounce) {
+        return with(new Object[0], "knockback_resistance", -2, "bounciness", bounce, "friction_modifier", 0.3, "air_drag_modifier", 0.05, "gravity", 0.04);
+    }
+
+    private static String with(Object[] more, Object... stats) {
         Object[] all = new Object[stats.length + more.length];
         System.arraycopy(stats, 0, all, 0, stats.length);
         System.arraycopy(more, 0, all, stats.length, more.length);
         return hp(40, all);
+    }
+
+    /** Without the 0.30000000000000004 and such. */
+    private static double tenths(double value) {
+        return Math.round(value * 100) / 100d;
     }
 
     static void add(List<Mob> out) {
@@ -50,24 +79,25 @@ final class MobCubes {
 
     /** Heads without the slime. */
     private static void sports(List<Mob> out) {
-        out.add(ball("soccer", "World Cup Final", "#FFFFFF,#212121,#00E676", "A real football. Needs two teams and a goal.", head("soccer"), moves(1, 0.7), BARE));
-        out.add(ball("basketball", "Nothing But Net", "#FF6D00,#FFFFFF", "Dribbles itself, brags about it", head("basketball"), moves(0.8, 0.95), BARE));
-        out.add(ball("dice", "Roll for Initiative", "#FFFFFF,#FF1744", "Natural one. Again.", head("dice"), moves(1, 0.6), BARE));
-        out.add(ball("rubik", "Unsolvable", "#FF1744,#FFEA00,#2979FF,#00E676", "Kick it until the colors match", head("rubik"), moves(1, 0.6), BARE));
-        out.add(ball("eyeball", "Keep an Eye on the Ball", "#FFFFFF,#40C4FF", "It keeps one on you", head("eyeball"), moves(1, 0.8), BARE));
-        out.add(ball("globe", "Flat Earth Society", "#2979FF,#00C853", "Everyone was wrong. It's a cube.", head("globe"), moves(0.6, 0.5, "scale", 2), BARE));
-        out.add(ball("moon", "Moon Kick", "#ECEFF1,#90A4AE", "One small kick for you", head("moon"), moves(0.8, 0.8, "scale", 1.5, "gravity", 0.008), BARE).note("Barely comes down again. Shears end the game."));
-        out.add(ball("troll_face", "Problem?", "#FFFFFF,#9E9E9E", "One tap and it's in the next chunk", head("troll_face"), moves(2, 0.95), BARE));
-        out.add(ball("poop", "Hot Potato", "#8D6E63,#FFCC80", "It's not a potato. Pass it on.", head("poop"), moves(1, 0.4), BARE));
+        out.add(headBall("soccer", "World Cup Final", "#FFFFFF,#212121,#00E676", "A real football. Needs two teams and a goal.", springy(1, 0.7), BARE));
+        out.add(headBall("basketball", "Nothing But Net", "#FF6D00,#FFFFFF", "Dribbles itself, brags about it", springy(1, 0.95), BARE, HOP));
+        out.add(headBall("dice", "Roll for Initiative", "#FFFFFF,#FF1744", "Natural one. Again.", springy(0.8, 0.65), BARE));
+        out.add(headBall("rubik", "Unsolvable", "#FF1744,#FFEA00,#2979FF,#00E676", "Kick it until the colors match", springy(0.8, 0.65), BARE));
+        out.add(headBall("eyeball", "Keep an Eye on the Ball", "#FFFFFF,#40C4FF", "It keeps one on you", springy(1, 0.85), BARE));
+        out.add(headBall("globe", "Flat Earth Society", "#2979FF,#00C853", "Everyone was wrong. It's a cube.", springy(0.8, 0.7, "scale", 2), BARE));
+        out.add(headBall("moon", "Moon Kick", "#ECEFF1,#90A4AE", "One small kick for you", springy(0.8, 0.8, "scale", 1.5, "gravity", 0.015), BARE).note("Takes its time coming down. Shears end the game."));
+        out.add(headBall("troll_face", "Problem?", "#FFFFFF,#9E9E9E", "One tap and it's in the next chunk", springy(1.6, 0.95), BARE));
+        out.add(headBall("poop", "Hot Potato", "#8D6E63,#FFCC80", "It's not a potato. Pass it on.", springy(1, 0.6), BARE));
     }
 
     /** Heads inside the slime. */
     private static void jelly(List<Mob> out) {
-        out.add(ball("doge", "Much Bounce", "#FFD54F,#FFFFFF", "Very jelly. Such physics. Wow.", head("doge"), moves(1, 0.9)));
-        out.add(ball("brain", "Think Fast", "#F48FB1,#E1BEE7", "Kept fresh in sulfur", head("brain"), moves(0.8, 0.7)));
-        out.add(ball("fish_bowl", "Emotional Support Jelly", "#80D8FF,#FFAB40", "Contains one fish and all of your problems", head("fish_bowl"), moves(0.7, 0.8)));
-        out.add(ball("grumpy_cat", "Do Not Shake", "#BCAAA4,#5D4037", "Someone shook it", head("grumpy_cat"), moves(1, 0.8)));
-        out.add(ball("bug_report", "Won't Fix", "#76FF03,#FFFFFF", "Closed as: works on my machine", head("bug_report"), moves(1.5, 0.9)));
+        // Loses nothing when it lands and very little in the air, so it goes on for minutes.
+        out.add(headBall("doge", "Much Bounce", "#FFD54F,#FFFFFF", "Very jelly. Such physics. Wow.", springy(1.4, 1, "air_drag_modifier", 0.2), HOP));
+        out.add(headBall("brain", "Think Fast", "#F48FB1,#E1BEE7", "Kept fresh in sulfur", springy(1, 0.75)));
+        out.add(headBall("fish_bowl", "Emotional Support Jelly", "#80D8FF,#FFAB40", "Contains one fish and all of your problems", springy(0.8, 0.85)));
+        out.add(headBall("grumpy_cat", "Do Not Shake", "#BCAAA4,#5D4037", "Someone shook it", springy(1, 0.85)));
+        out.add(headBall("bug_report", "Won't Fix", "#76FF03,#FFFFFF", "Closed as: works on my machine", springy(1.5, 0.95), HOP));
     }
 
     /** Blocks, most with rules of their own. */
@@ -82,9 +112,9 @@ final class MobCubes {
         out.add(ball("#oak_planks", "Bounce House", "#D7A86E,#FF80AB", "Shoes off, please", item("oak_planks"), hp(40, "scale", 2)));
         out.add(ball("#emerald_block", "Market Correction", "#00E676,#FF1744", "Goes up, comes down, takes your savings", item("emerald_block"), hp(40)));
         out.add(ball("#redstone_lamp", "Bright Idea", "#FFE082,#FF8F00", "The only one in the room", item("redstone_lamp", "\"minecraft:block_state\":{lit:\"true\"}"), hp(40), effects("glowing", 0)));
-        out.add(ball("#jukebox", "Kick the Beat", "#A1887F,#E040FB", "Drops it every time", item("jukebox"), moves(1, 0.8)));
-        out.add(ball("#cake", "Dessert Trolley", "#FFFFFF,#FF8A80", "Five second rule applies", item("cake"), moves(0.8, 0.5), BARE));
-        out.add(ball("#dragon_egg", "Overcooked Omelette", "#7C4DFF,#212121", "Twelve minutes was too long", item("dragon_egg"), moves(1, 0.6)));
+        out.add(ball("#jukebox", "Kick the Beat", "#A1887F,#E040FB", "Drops it every time", item("jukebox"), floaty(0.9)));
+        out.add(ball("#cake", "Dessert Trolley", "#FFFFFF,#FF8A80", "Five second rule applies", item("cake"), floaty(0.7), BARE));
+        out.add(ball("#dragon_egg", "Overcooked Omelette", "#7C4DFF,#212121", "Twelve minutes was too long", item("dragon_egg"), floaty(0.8)));
     }
 
     /** Nothing inside, so these hop around by themselves. */
