@@ -15,7 +15,7 @@ final class MobTyrants {
     private MobTyrants() {
     }
 
-    private static final Set<String> UNDEAD = Set.of("zombie", "husk", "drowned", "skeleton", "stray", "bogged", "wither_skeleton", "zoglin");
+    private static final Set<String> UNDEAD = Set.of("zombie", "husk", "drowned", "skeleton", "stray", "bogged", "wither_skeleton", "zoglin", "phantom");
     /** Starving goes through armor, resistance and every effect. */
     static final String STARVE = "\"minecraft:damage_type\":\"minecraft:starve\"";
     private static final int KILL = 2048;
@@ -50,6 +50,41 @@ final class MobTyrants {
         launchers(out);
         archers(out);
         beasts(out);
+        cheaters(out);
+    }
+
+    /** A weapon that kills from that many blocks away, as long as nothing is in between. */
+    private static String longArm(String item, int reach) {
+        return item(item, STARVE, GLINT, "\"minecraft:attack_range\":{max_reach:" + reach + ".0f}");
+    }
+
+    /** Each one breaks a different rule. */
+    private static void cheaters(List<Mob> out) {
+        out.add(tyrant("husk", "police", "The Long Arm of the Law", "#2979FF,#FFFFFF,#FF1744", "You're under arrest. Yes, you, all the way over there.",
+                "One hit kills from 32 blocks away. Hide behind something.", KILL, 0.4, 1.2,
+                dress("police", longArm("blaze_rod", 32), lives(3, "iron_bars", true), cloth(0x0D47A1, 0x0D47A1, 0x111111))));
+        out.add(tyrant("zombie", "hamster", "Microtransaction", "#76FF03,#FFD740", "So small you won't notice it. It takes everything you have.",
+                "A tenth of your size, and one hit kills.", KILL, 0.6, 0.1,
+                "Silent:1b", dress("hamster", item("emerald", STARVE), lives(16, "gold_nugget", true))));
+        out.add(tyrant("vindicator", "#diamond", "Free Diamonds", "#40C4FF,#FFFFFF", "A diamond, just floating there. Now floating towards you.",
+                "All you see is a running diamond. Don't pick it up.", KILL, 0.5, 0.6, List.of("invisibility", 0),
+                "Silent:1b", gear("mainhand", item("diamond", STARVE))));
+        out.add(tyrant("enderman", "#ender_eye", "Eye Contact Was a Mistake", "#E040FB,#212121", "He was fine. Everyone was fine. Then you looked.",
+                "Leaves you alone until you look at his face. Then one hit kills.", KILL, 0.6, 1.3, BITE));
+        out.add(tyrant("phantom", "#phantom_membrane", "Go to Bed", "#5C6BC0,#80DEEA", "Your mother was right about staying up late",
+                "One swoop kills, day or night. Afraid of cats, so bring one.", KILL, 0.6, 2.5,
+                gear("mainhand", item("bone", STARVE, modifiers("mainhand", "attack_damage", KILL)))));
+        out.add(tyrant("stray", "astronaut", "One-Way Ticket to Space", "#7C4DFF,#FFFFFF,#40C4FF", "Boarding is mandatory. Landing isn't included.",
+                "If the arrow doesn't kill you, it lifts you into the sky and drops you.", 1, 0.4, 1.1,
+                dress("astronaut", item("bow", GLINT), lives(4, "tipped_arrow", true, brew(0x7C4DFF, 12, "levitation", 24)), cloth(0xF5F5F5, 0xF5F5F5, 0x7C4DFF))));
+        out.add(tyrant("vindicator", "clown", "Friend of Nobody", "#FF1744,#FFEB3B,#2979FF", "Hates players, mobs, pets and your golem equally",
+                "Attacks everything alive, and one hit kills.", KILL, 0.55, 1.2,
+                "Johnny:1b", dress("clown", item("netherite_axe", STARVE, GLINT), lives(8, "cookie", false), cloth(0xFF1744, 0xFFEB3B, 0x2979FF))));
+        out.add(tyrant("ravager", "#cobblestone_wall", "Ravager, Travel Size", "#8D6E63,#FF6D00", "Fits in your carry-on. Eats the carry-on.",
+                "Knee-high, breaks through leaves and crops, and one bite kills.", KILL, 0.6, 0.35, BITE));
+        out.add(tyrant("wither_skeleton", "alarm_clock", "Snooze Button", "#FFD740,#FF1744,#FFFFFF", "Five more minutes. Ninety-nine times.",
+                "99 extra lives, and each one puts him somewhere else with a new shield.", KILL, 0.55, 1.2,
+                dress("alarm_clock", item("clock", STARVE, GLINT), items(MAX_LIVES, "clock", secondLife(true, true, true), STACK_99, GLINT), plate("golden", "flow", "redstone"))));
     }
 
     private static void blades(List<Mob> out) {
