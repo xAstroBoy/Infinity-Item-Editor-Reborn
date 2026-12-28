@@ -170,12 +170,12 @@ final class MobPresets {
     }
 
     static void add(CreativeModeTab.ItemDisplayParameters params, SafeOutput out) {
-        List<MobDividers.Start> starts = new ArrayList<>();
+        List<TabDividers.Start> starts = new ArrayList<>();
         for (Section section : sections()) {
-            starts.add(new MobDividers.Start(out.size(), section));
+            starts.add(new TabDividers.Start(out.size(), section.title(), section.color()));
             accept(section.mobs(), params, out);
         }
-        MobDividers.starts = starts;
+        TabDividers.set(ModTabs.mobs(), starts);
     }
 
     static void accept(List<Mob> mobs, CreativeModeTab.ItemDisplayParameters params, SafeOutput out) {

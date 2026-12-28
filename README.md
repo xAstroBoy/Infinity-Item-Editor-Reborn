@@ -20,7 +20,8 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
 - **Armor stand editor:** pose and equipment.
 - **Sign editor:** signs open big, with colors, gradients, rainbow and undo while you type. Colors are sent as `&` codes. Fonts and long gradients don't fit in those, so in creative mode the sign is broken and placed again with the exact text. "Get as item" gives you the sign to place elsewhere.
 - **Fonts** for item names, lore and signs, and for chat messages, nicknames and tags (Chat Style, the `Aa` button in chat): fonts made of special letters, such as runes, that everyone sees. Also the game's own fonts and those of mods and resource packs. In chat, those show for players who have this mod and the font; others see normal letters.
-- **Bind Command** (with [TFM Admin Panel](https://github.com/xAstroBoy/TFM-Admin-Panel) installed): make an item run commands, or prefill them in chat, when you hit or use it.
+- **Bind Command** (with [TFM Admin Panel](https://github.com/xAstroBoy/TFM-Admin-Panel) installed): make an item run commands, or prefill them in chat, when you hit or use it. Save it on the item to share it with others, or only on your computer.
+- **TF Admin Toolkit tab** (also needs TFM Admin Panel): over 140 ready-made tools for TotalFreedom admins, in sections: bans, unbans, restraining, looking into players, grief and rollback, lag and mobs, getting around, chat and spying, and fun. Shulker boxes hold a whole section, or a set for one situation such as a raid or a grief patrol.
 - **Books, lore, tooltip flags and styles, containers, block state, block entity data, can-place-on and can-break.**
 - **Tools:**
   - a head collection (Minecraft Heads API v2)

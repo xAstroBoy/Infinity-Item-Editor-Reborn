@@ -140,7 +140,7 @@ public abstract class CreativeModeInventoryScreenMixin {
         menu.items.clear();
         String term = searchBox.getValue().trim().toLowerCase(Locale.ROOT);
         if (term.isEmpty()) {
-            infinityitemeditor.tabs.MobDividers.fill(selectedTab, menu.items);
+            infinityitemeditor.tabs.TabDividers.fill(selectedTab, menu.items);
         } else {
             for (ItemStack stack : selectedTab.getDisplayItems()) {
                 if (infinityitemeditor$matches(stack, term)) menu.items.add(stack);

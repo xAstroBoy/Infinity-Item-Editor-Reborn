@@ -33,6 +33,9 @@ final class MobStaff {
         out.add(staff("wither_skeleton", "markbyron", "markbyron, the Original Founder", "#FFD740,#D50000,#FFD740", "Founded TotalFreedom. Everything since then is technically markbyron's fault.",
                 hp(1024, "scale", 1.4, "attack_damage", 30, "knockback_resistance", 1), effects("fire_resistance", 0),
                 look("markbyron", item("netherite_sword", enchanted("sharpness", 5, "fire_aspect", 2)), lives(3, "gold_block", true), plate("netherite", "silence", "gold"))));
+        out.add(staff("wither_skeleton", "hultschin", "hultschin, the Owner", "#FF5555,#FFD740,#FF5555", "Says there isn't really an owner. Exactly what an owner would say. Hits you in every version since Beta 1.8.",
+                hp(1024, "scale", 1.4, "attack_damage", 30, "movement_speed", 0.38, "knockback_resistance", 1), effects("fire_resistance", 0),
+                look("hultschin", item("netherite_sword", enchanted("sharpness", 5, "knockback", 2)), lives(3, "clock", true), plate("netherite", "silence", "redstone"))));
         out.add(staff("husk", "Madgeek1450", "Madgeek1450's Boot", "#FF6D00,#FFEB3B", "Co-Founder and master-ass-kicker. This is the kicking part.",
                 hp(500, "attack_knockback", 5, "movement_speed", 0.4), effects("jump_boost", 3),
                 look("Madgeek1450", item("golden_boots", enchanted("knockback", 5)), item("jukebox"), cloth(0x212121, 0x1565C0, 0xFF6D00))));
@@ -101,8 +104,6 @@ final class MobStaff {
     private static void moreTeam(List<Mob> out) {
         out.add(staff("drowned", "shroomp", "Shroomp Cocktail", "#FF7043,#FFAB91,#FFFFFF", "Many amazing features are on their way (idk)",
                 hp(500, "movement_speed", 0.4), look("shroomp", item("trident", enchanted("sharpness", 5)), item("red_mushroom"), cloth(0xFF7043, 0xFFAB91, 0xFF7043))));
-        out.add(staff("zombie", "hultschin", "hultschin, Beta 1.8 Compatible", "#90A4AE,#FFFFFF,#1E88E5", "You can still join on 1.7.2. This one hits you in every version.",
-                hp(518), look("hultschin", item("wooden_sword", enchanted("sharpness", 5, "knockback", 2)), item("clock"), cloth(0x1565C0, 0x455A64, 0x212121))));
         out.add(staff("wither_skeleton", "ItsZekrom", "It's Zekrom!", "#212121,#29B6F6,#FFFFFF", "/doom is ready. Reason: bad codes. Jail >:(",
                 hp(500, "scale", 1.2), effects("glowing", 0), look("ItsZekrom", item("trident", enchanted("channeling", 1, "sharpness", 5)), item("lightning_rod"), plate("netherite", "bolt", "diamond"))));
         out.add(staff("vindicator", "Schweemo", "Schweemo vs. the Trapdoor", "#5D4037,#D7A86E", "Whoever made dark oak trapdoors look like chocolate is fired",

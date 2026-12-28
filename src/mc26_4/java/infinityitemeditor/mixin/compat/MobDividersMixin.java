@@ -1,6 +1,6 @@
 package infinityitemeditor.mixin.compat;
 
-import infinityitemeditor.tabs.MobDividers;
+import infinityitemeditor.tabs.TabDividers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Draws the dividers of the Custom Mobs tab (26.4). */
+/** Draws the dividers of the tabs that have them (26.4). */
 @Mixin(AbstractContainerScreen.class)
 public abstract class MobDividersMixin {
     @Unique private static final Identifier infinityitemeditor$TAB = Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_items.png");
@@ -26,7 +26,7 @@ public abstract class MobDividersMixin {
     private void infinityitemeditor$dividers(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (!((Object) this instanceof CreativeModeInventoryScreen screen)) return;
         // The game's picture has slot frames there: cover them with a plain spot of it.
-        MobDividers.draw(graphics, Minecraft.getInstance().font, screen.getMenu().slots, leftPos, topPos, (x, y, width, height) ->
+        TabDividers.draw(graphics, Minecraft.getInstance().font, screen.getMenu().slots, leftPos, topPos, (x, y, width, height) ->
                 graphics.blit(GuiPipeline.TEXTURED, infinityitemeditor$TAB, x, y, 5, 5, width, height, 8, 8, 256, 256));
     }
 }

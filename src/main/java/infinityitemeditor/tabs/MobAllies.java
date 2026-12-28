@@ -21,12 +21,28 @@ final class MobAllies {
         specialists(out);
     }
 
-    /** @param damage it hits for half of that up to one and a half times that */
+    /** Resistance V takes away all damage but starving, the void and /kill. Players' own mobs hit for thousands, so health alone is no help. */
+    private static final String TOUGH = effects("resistance", 4);
+
+    /**
+     * What the biters hold, though nobody sees it: it makes their bite count as starving, the only damage the server allows
+     * that gets through the resistance players give their mobs. An iron golem ignores what it holds, so it can't have this.
+     */
+    private static final String FANGS = gear("mainhand", item("bone", "\"minecraft:damage_type\":\"minecraft:starve\""));
+    /**
+     * The most a mob can hit for. Right after a hit only a harder one counts, and just for the difference,
+     * so this has to stay far above what the golems do.
+     */
+    private static final int BITE = 2048;
+    /** A golem hits for half of its damage up to one and a half times that. */
+    private static final int MAX_PUNCH = 600;
+
+    /** @param damage how hard it hits compared to the others, 30 to 120 */
     private static Mob golem(String head, String name, String colors, String lore, int health, int damage, double speed, double scale) {
-        return mob("iron_golem", head, name, colors, lore, FRIENDLY,
-                hp(health, "attack_damage", damage, "movement_speed", speed, "scale", scale, "knockback_resistance", 1,
+        return mob("iron_golem", head, name, colors, lore, FRIENDLY, TOUGH,
+                hp(health, "attack_damage", Math.min(MAX_PUNCH, damage * 10), "movement_speed", speed, "scale", scale, "knockback_resistance", 1,
                         "follow_range", 48, "step_height", Math.max(1, scale), "safe_fall_distance", 100))
-                .note("A golem on your side: hunts hostile mobs");
+                .note("A golem on your side: hunts hostile mobs, can't be hurt");
     }
 
     private static void golems(List<Mob> out) {
@@ -58,11 +74,22 @@ final class MobAllies {
 
     private static void specialists(List<Mob> out) {
         out.add(mob("snow_golem", null, "Moral Support Snowman", "#FFFFFF,#81D4FA", "Throws snowballs at monsters. They do nothing. He's helping!",
-                hp(200, "scale", 1.2, "movement_speed", 0.35), effects("fire_resistance", 0)).note("On your side, in spirit"));
+                hp(200, "scale", 1.2, "movement_speed", 0.35), effects("fire_resistance", 0, "resistance", 4)).note("On your side, in spirit"));
         out.add(mob("wolf", null, "Bone Appétit", "#FFFFFF,#D7A86E", "Skeletons are just snacks that shoot back",
-                "variant:\"minecraft:snowy\"", hp(300, "scale", 1.5, "attack_damage", 30, "movement_speed", 0.45, "knockback_resistance", 1, "follow_range", 48))
-                .note("Hunts skeletons. Leave him wild: a tame one waits for you."));
+                "variant:\"minecraft:snowy\"", TOUGH, FANGS, biter(1.5, 0.45))
+                .note("Hunts skeletons and kills what bites him, even immune mobs"));
+        out.add(mob("wolf", null, "Bad Dog, Good Boy", "#212121,#FF1744", "Somebody's pet pig bit him once. Once.",
+                "variant:\"minecraft:black\"", TOUGH, FANGS, biter(1.8, 0.5))
+                .note("Tame him with bones: he kills what you hit or what hits you, even immune mobs. Players too!"));
+        out.add(mob("polar_bear", null, "Grin and Bear It", "#FFFFFF,#81D4FA", "He won't start it. He has never not finished it.",
+                TOUGH, FANGS, biter(1.3, 0.45)).note("Kills whatever hits him, even immune mobs. Don't be that."));
         out.add(mob("axolotl", null, "Axolotl Questions", "#F8BBD0,#4FC3F7", "Like: why is there a drowned in my pool?",
-                "Variant:0", hp(300, "scale", 2, "attack_damage", 30, "movement_speed", 1.4)).note("Hunts drowned and guardians in the water"));
+                "Variant:0", TOUGH, FANGS, hp(300, "scale", 2, "attack_damage", BITE, "movement_speed", 1.4))
+                .note("Hunts drowned and guardians in the water, even immune ones"));
+    }
+
+    private static String biter(double scale, double speed) {
+        return hp(500, "scale", scale, "attack_damage", BITE, "movement_speed", speed, "knockback_resistance", 1, "follow_range", 48,
+                "step_height", Math.max(1, scale), "safe_fall_distance", 100);
     }
 }

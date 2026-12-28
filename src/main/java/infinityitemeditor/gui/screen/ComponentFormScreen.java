@@ -341,8 +341,8 @@ public class ComponentFormScreen extends ItemEditScreen {
         int by = height - 50, bw = binds ? (formW - 16) / 5 : (formW - 12) / 4;
         if (binds) {
             add(StyledButton.of(left, by, bw, 20, Component.translatable("gui.bindcommand"), () -> {
-                Screen screen = CommandBinds.screen(this, stack(), id -> {
-                    setStack(CommandBinds.withBindId(stack(), id));
+                Screen screen = CommandBinds.screen(this, stack(), changed -> {
+                    setStack(changed);
                     root = load();
                 });
                 if (screen != null) open(screen);
