@@ -2,6 +2,7 @@ package infinityitemeditor.mixin;
 
 import infinityitemeditor.config.Config;
 import infinityitemeditor.render.MobHeldItems;
+import infinityitemeditor.tabs.MobDescriptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -25,6 +26,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityRendererMixin {
     @Inject(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At("HEAD"), cancellable = true)
     private void infinityitemeditor$showInvisibleName(LivingEntity entity, double distSq, CallbackInfoReturnable<Boolean> cir) {
+        if (MobDescriptions.keepsName(entity) && !Minecraft.getInstance().gui.hud.isHidden()) {
+            cir.setReturnValue(true);
+            return;
+        }
         if (!Config.get().invisibleEntitiesVisible && !Config.get().forceNametags) return;
         Minecraft mc = Minecraft.getInstance();
         if (entity == mc.player || entity == mc.getCameraEntity() || distSq > 64.0 * 64.0) return;

@@ -23,6 +23,8 @@ final class MobCubes {
     /** Hides the slime around a head or block. */
     private static final String BARE = effects("invisibility", 0);
 
+    /** The largest scale to use. A player only pushes a cube within 1.3 blocks of its middle, however big it is. */
+    private static final double PUSHABLE = 1.75;
     /** Starts it off with a jump, so it bounces before anyone touches it. */
     private static final String HOP = "Motion:[0.0d,0.6d,0.0d]";
 
@@ -80,11 +82,11 @@ final class MobCubes {
     /** Heads without the slime. */
     private static void sports(List<Mob> out) {
         out.add(headBall("soccer", "World Cup Final", "#FFFFFF,#212121,#00E676", "A real football. Needs two teams and a goal.", springy(1, 0.7), BARE));
-        out.add(headBall("basketball", "Nothing But Net", "#FF6D00,#FFFFFF", "Dribbles itself, brags about it", springy(1, 0.95), BARE, HOP));
-        out.add(headBall("dice", "Roll for Initiative", "#FFFFFF,#FF1744", "Natural one. Again.", springy(0.8, 0.65), BARE));
-        out.add(headBall("rubik", "Unsolvable", "#FF1744,#FFEA00,#2979FF,#00E676", "Kick it until the colors match", springy(0.8, 0.65), BARE));
+        out.add(headBall("basketball", "Nothing But Net", "#FF6D00,#FFFFFF", "Dribbles itself, brags about it", springy(1, 0.95, "scale", 1.1), BARE, HOP));
+        out.add(headBall("dice", "Roll for Initiative", "#FFFFFF,#FF1744", "Natural one. Again.", springy(0.8, 0.65, "scale", 0.75), BARE));
+        out.add(headBall("rubik", "Unsolvable", "#FF1744,#FFEA00,#2979FF,#00E676", "Kick it until the colors match", springy(0.8, 0.65, "scale", 0.75), BARE));
         out.add(headBall("eyeball", "Keep an Eye on the Ball", "#FFFFFF,#40C4FF", "It keeps one on you", springy(1, 0.85), BARE));
-        out.add(headBall("globe", "Flat Earth Society", "#2979FF,#00C853", "Everyone was wrong. It's a cube.", springy(0.8, 0.7, "scale", 2), BARE));
+        out.add(headBall("globe", "Flat Earth Society", "#2979FF,#00C853", "Everyone was wrong. It's a cube.", springy(0.8, 0.7, "scale", PUSHABLE), BARE));
         out.add(headBall("moon", "Moon Kick", "#ECEFF1,#90A4AE", "One small kick for you", springy(0.8, 0.8, "scale", 1.5, "gravity", 0.015), BARE).note("Takes its time coming down. Shears end the game."));
         out.add(headBall("troll_face", "Problem?", "#FFFFFF,#9E9E9E", "One tap and it's in the next chunk", springy(1.6, 0.95), BARE));
         out.add(headBall("poop", "Hot Potato", "#8D6E63,#FFCC80", "It's not a potato. Pass it on.", springy(1, 0.6), BARE));
@@ -105,11 +107,12 @@ final class MobCubes {
         out.add(ball("#tnt", "Anger Management", "#FF1744,#FFFFFF,#FF1744", "Doing fine. Do not hand it a lighter.", item("tnt"), hp(40)).note("Flint and steel, fire or redstone sets it off"));
         out.add(ball("#magma_block", "The Floor Is Me", "#FF3D00,#FFAB00", "Hugs cost half a heart each", item("magma_block"), hp(40)));
         out.add(ball("#pink_wool", "Party Balloon", "#FF80AB,#FFFFFF", "Floats off the moment you need it", item("pink_wool"), hp(40, "scale", 1.6)));
-        out.add(ball("#netherite_block", "Came In Like One", "#90A4AE,#37474F", "Wrecks nothing, but looks the part", item("netherite_block"), hp(40, "scale", 3.5)));
+        out.add(ball("#netherite_block", "Came In Like One", "#90A4AE,#37474F", "Wrecks nothing, but looks the part", item("netherite_block"), hp(40, "scale", 3.5, "knockback_resistance", -1.5))
+                .note("Too big to push, so punch it. Only shears end the game."));
         out.add(ball("#honeycomb_block", "Stage Five Clinger", "#FFB300,#FFE082", "Sticks where it lands. Forever.", item("honeycomb_block"), hp(40)));
         out.add(ball("#packed_ice", "Zamboni Dropout", "#B3E5FC,#0091EA", "Skipped every lesson, slid past the exam", item("packed_ice"), hp(40)));
         out.add(ball("#soul_sand", "Monday", "#6D4C41,#9E9E9E", "Nothing gets it moving", item("soul_sand"), hp(40)));
-        out.add(ball("#oak_planks", "Bounce House", "#D7A86E,#FF80AB", "Shoes off, please", item("oak_planks"), hp(40, "scale", 2)));
+        out.add(ball("#oak_planks", "Bounce House", "#D7A86E,#FF80AB", "Shoes off, please", item("oak_planks"), hp(40, "scale", PUSHABLE)));
         out.add(ball("#emerald_block", "Market Correction", "#00E676,#FF1744", "Goes up, comes down, takes your savings", item("emerald_block"), hp(40)));
         out.add(ball("#redstone_lamp", "Bright Idea", "#FFE082,#FF8F00", "The only one in the room", item("redstone_lamp", "\"minecraft:block_state\":{lit:\"true\"}"), hp(40), effects("glowing", 0)));
         out.add(ball("#jukebox", "Kick the Beat", "#A1887F,#E040FB", "Drops it every time", item("jukebox"), floaty(0.9)));

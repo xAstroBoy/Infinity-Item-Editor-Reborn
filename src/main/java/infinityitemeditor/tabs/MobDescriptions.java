@@ -29,8 +29,19 @@ public final class MobDescriptions {
 
     /** @return the lines under the mob's name, empty when it isn't one of the ready-made mobs */
     public static List<Component> of(Entity entity, double distanceSq) {
-        if (distanceSq > DISTANCE || !Config.get().mobDescriptions || entity instanceof Player) return List.of();
-        Component name = entity.getCustomName();
+        return distanceSq > DISTANCE || !Config.get().mobDescriptions ? List.of() : find(entity);
+    }
+
+    /**
+     * If it's a ready-made mob that's only invisible to hide the body under its costume, such as a ball that's just a
+     * head. The game leaves out the names of invisible mobs, but theirs should show.
+     */
+    public static boolean keepsName(Entity entity) {
+        return entity.isCustomNameVisible() && entity.isInvisible() && !entity.isVehicle() && !find(entity).isEmpty();
+    }
+
+    private static List<Component> find(Entity entity) {
+        Component name = entity instanceof Player ? null : entity.getCustomName();
         if (name == null) return List.of();
         if (all == null) all = CompletableFuture.supplyAsync(MobDescriptions::load);
         if (!all.isDone() || all.isCompletedExceptionally()) return List.of();
