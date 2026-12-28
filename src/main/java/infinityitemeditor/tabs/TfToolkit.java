@@ -289,6 +289,7 @@ final class TfToolkit {
                     tool("poppy", "Welcome", "Says hi in chat", hit("chat: Welcome, {player}!"))),
 
             section("Fun", 0xD81B60, "pink",
+                    tool("diamond_sword", "Instakill Sword", "One hit, whatever they wear", hit("/kill {player}")),
                     tool("firework_rocket", "To the Moon", "Launches them, hit again to let them down", hit("/orbit {player}")),
                     tool("piston", "Personal Space", "Pushes everyone near you away", click("/expel 20 5").noShift(), click("/expel 50 100").shift()),
                     tool("pink_petals", "Rainbow Trail", "On or off", click("/trail")),
