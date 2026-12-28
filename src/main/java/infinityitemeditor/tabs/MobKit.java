@@ -224,6 +224,9 @@ final class MobKit {
         return items(lives, item, all.toArray(String[]::new));
     }
 
+    /** The most lives one stack can hold; more than 64 needs the item to allow it. */
+    static final int MAX_LIVES = 99;
+    static final String STACK_99 = "\"minecraft:max_stack_size\":" + MAX_LIVES;
     static final String GLINT = "\"minecraft:enchantment_glint_override\":1b";
     static final String SADDLE = item("saddle");
     /** Freezes the water under a mob, a horse as well. Frost Walker does nothing on horse armor, it only works on the feet. */

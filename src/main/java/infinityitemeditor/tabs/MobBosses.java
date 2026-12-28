@@ -94,6 +94,10 @@ final class MobBosses {
                 dress("herobrine", item("diamond_pickaxe", enchanted("sharpness", 5, "fire_aspect", 2)), souls("zombie", 64, "redstone_torch", true), cloth(0x00A8A8, 0x3F3FBF, 0x555555))));
         out.add(boss("wither_skeleton", "reaper", "The Reaper's Manager", "#B0BEC5,#212121,#D50000", "The last one missed his quota", 24, 100, 0.48, 2.2, false,
                 dress("reaper", item("netherite_hoe", enchanted("sharpness", 5, "looting", 3)), souls("wither_skeleton", 24, "soul_lantern", true), spikes("netherite", "silence", "quartz"))));
+        out.add(boss("wither_skeleton", "demon", "Hangry, Devourer of Health Bars", "#FF1744,#FF6D00,#212121", "You're not you when he's hungry. You're lunch.", 32, 2048, 0.5, 2, false,
+                dress("demon", item("netherite_sword", MobTyrants.STARVE, GLINT, enchanted("sharpness", 5, "fire_aspect", 2)), souls("wither_skeleton", 32, "rotten_flesh", true),
+                        spikes("netherite", "rib", "redstone")))
+                .note("Boss: 3072 health, then 32 more lives of 1024, and it heals fast. One hit from its starve sword kills through any armor."));
         out.add(boss("skeleton", "eyeball", "Eye in the Sky", "#FF1744,#FFFFFF", "A giant eye with a bow. Knock it up and it stays up, still shooting.", 16, 20, 0.4, 3, true,
                 gear("head", head("eyeball"), "mainhand", item("bow", enchanted("power", 30, "punch", 2, "flame", 1)),
                         "offhand", souls("skeleton", 16, "ender_eye", true, modifiers("offhand", "gravity", -0.07)))));

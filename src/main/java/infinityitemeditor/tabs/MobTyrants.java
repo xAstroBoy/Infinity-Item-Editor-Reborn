@@ -62,6 +62,10 @@ final class MobTyrants {
         out.add(tyrant("zombie", "hedgehog", "Any Percent Speedrun", "#2979FF,#FFFFFF,#FF1744", "Finishes you in under four seconds. Glitchless.",
                 "Small, far too fast, and one hit kills.", KILL, 0.6, 0.8,
                 "IsBaby:1b", dress("hedgehog", item("gold_nugget", STARVE), lives(3, "gold_nugget", true), cloth(0x2979FF, 0x2979FF, 0xFF1744))));
+        // A totem clears every effect by itself, so these get the extra life without that.
+        out.add(tyrant("zombie", "@Charamander22", "Charamander's Minion", "#FF6D00,#FFEB3B,#FF6D00", "Took all 99 totems and calls it a balanced loadout",
+                "99 totems, crazy speed, and one hit kills.", KILL, 0.8, 0.7,
+                dress("@Charamander22", item("golden_sword", STARVE, GLINT), lives(MAX_LIVES, "totem_of_undying", true, STACK_99), cloth(0xFF6D00, 0xFF9100, 0xFFEB3B))));
         out.add(tyrant("piglin_brute", "bartender", "Last Orders", "#D50000,#FFB300", "You don't have to go home, but you can't stay alive",
                 "His bottle kills, and brings him back as well.", KILL, 0.55, 1.3,
                 "IsImmuneToZombification:1b", dress("bartender", items(3, "potion", STARVE, brew(0xAD0000, 1), secondLife(false), "\"minecraft:max_stack_size\":3", enchanted("fire_aspect", 10)),

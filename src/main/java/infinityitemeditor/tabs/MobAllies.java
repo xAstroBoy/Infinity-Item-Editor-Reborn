@@ -81,6 +81,11 @@ final class MobAllies {
         out.add(mob("wolf", null, "Bad Dog, Good Boy", "#212121,#FF1744", "Somebody's pet pig bit him once. Once.",
                 "variant:\"minecraft:black\"", TOUGH, FANGS, biter(1.8, 0.5))
                 .note("Tame him with bones: he kills what you hit or what hits you, even immune mobs. Players too!"));
+        out.add(mob("wolf", "#netherite_sword", "Excalibark", "#FFD740,#FFFFFF,#40C4FF", "Whoever pulls the sword from this dog wants it thrown again",
+                "variant:\"minecraft:pale\"", TOUGH,
+                gear("mainhand", item("netherite_sword", MobTyrants.STARVE, GLINT, "\"minecraft:attack_range\":{max_reach:3.0f}"), "offhand", lives(MAX_LIVES, "bone", false, STACK_99)),
+                biter(1.6, 0.6))
+                .note("Starve sword and 99 extra lives. Tame him with bones: he kills what you hit or what hits you, even immune mobs. Players too! Wild, he hunts skeletons."));
         out.add(mob("polar_bear", null, "Grin and Bear It", "#FFFFFF,#81D4FA", "He won't start it. He has never not finished it.",
                 TOUGH, FANGS, biter(1.3, 0.45)).note("Kills whatever hits him, even immune mobs. Don't be that."));
         out.add(mob("axolotl", null, "Axolotl Questions", "#F8BBD0,#4FC3F7", "Like: why is there a drowned in my pool?",

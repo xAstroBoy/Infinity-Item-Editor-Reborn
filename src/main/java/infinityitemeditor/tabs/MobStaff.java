@@ -102,7 +102,7 @@ final class MobStaff {
     }
 
     /**
-     * The strongest of all: what makes the tyrants immune, and 64 lives on top for the starve damage that gets through that.
+     * The strongest of all: what makes the tyrants immune, and 99 lives on top for the starve damage that gets through that.
      * The debug stick hits as starving from 8 blocks away, which no armor or effect stops. Harming heals the undead, every tick.
      */
     private static Mob architect() {
@@ -113,8 +113,8 @@ final class MobStaff {
                         "water_movement_efficiency", 1, "movement_efficiency", 1),
                 effects("resistance", 127, "instant_damage", 7, "fire_resistance", 0, "glowing", 0),
                 look("xAstroBoy1", item("debug_stick", MobTyrants.STARVE, "\"minecraft:attack_range\":{max_reach:8.0f}", enchanted("sharpness", 5, "fire_aspect", 2)),
-                        items(64, "nether_star", secondLife(true, true, true), GLINT), MobBosses.spikes("netherite", "flow", "amethyst")))
-                .note(TF + ". One hit kills from 8 blocks away. Only starve damage hurts, and there are 64 extra lives after that. /mp clears it.");
+                        items(MAX_LIVES, "nether_star", secondLife(true, true, true), STACK_99, GLINT), MobBosses.spikes("netherite", "flow", "amethyst")))
+                .note(TF + ". One hit kills from 8 blocks away. Only starve damage hurts, and there are 99 extra lives after that. /mp clears it.");
     }
 
     /** Everyone else who shows up with a rank in the chat. */
