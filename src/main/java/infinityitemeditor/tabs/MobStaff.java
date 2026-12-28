@@ -36,15 +36,19 @@ final class MobStaff {
         out.add(staff("wither_skeleton", "hultschin", "hultschin, the Owner", "#FF5555,#FFD740,#FF5555", "Says there isn't really an owner. Exactly what an owner would say. Hits you in every version since Beta 1.8.",
                 hp(1024, "scale", 1.4, "attack_damage", 30, "movement_speed", 0.38, "knockback_resistance", 1), effects("fire_resistance", 0),
                 look("hultschin", item("netherite_sword", enchanted("sharpness", 5, "knockback", 2)), lives(3, "clock", true), plate("netherite", "silence", "redstone"))));
+        out.add(staff("wither_skeleton", "TheMinecraft", "TheMinecraft, aka Windows, Legacy Owner", "#F25022,#7FBA00,#00A4EF,#FFB900", "Legacy, but still supported. Close all programs before fighting.",
+                hp(1024, "scale", 1.4, "attack_damage", 30, "movement_speed", 0.38, "knockback_resistance", 1), effects("fire_resistance", 0),
+                look("TheMinecraft", item("netherite_sword", enchanted("sharpness", 5, "knockback", 2)), lives(3, "light_blue_stained_glass_pane", true), plate("netherite", "silence", "diamond"))));
+        out.add(staff("wither_skeleton", "Wild1145", "A Wild1145 Appeared! Legacy Owner & Dev", "#76FF03,#FFFFFF,#76FF03", "You used Grief. It's not very effective. Wild1145 used Hotfix!",
+                hp(1024, "scale", 1.4, "attack_damage", 30, "movement_speed", 0.42, "knockback_resistance", 1), effects("fire_resistance", 0),
+                look("Wild1145", item("netherite_pickaxe", enchanted("sharpness", 5, "knockback", 2)), lives(3, "command_block", true), plate("netherite", "silence", "emerald"))));
         out.add(staff("husk", "Madgeek1450", "Madgeek1450's Boot", "#FF6D00,#FFEB3B", "Co-Founder and master-ass-kicker. This is the kicking part.",
                 hp(500, "attack_knockback", 5, "movement_speed", 0.4), effects("jump_boost", 3),
                 look("Madgeek1450", item("golden_boots", enchanted("knockback", 5)), item("jukebox"), cloth(0x212121, 0x1565C0, 0xFF6D00))));
         out.add(mob("pillager", "@Madgeek1450", "MP44, by Madgeek1450", "#A1887F,#CFD8DC", "Type /mp44 sig to start. Hide to stop.",
                 hp(300, "movement_speed", 0.4), dress("@Madgeek1450", item("crossbow", enchanted("multishot", 1, "piercing", 4)), item("gunpowder"))).note(TF));
-        out.add(staff("zombie", "Prozza", "Prozza, the Lead Developer!", "#40C4FF,#7C4DFF", "Has a cage block made of this very face",
+        out.add(staff("zombie", "Prozza", "Prozza, TFM's Lead Developer!", "#40C4FF,#7C4DFF", "Coded the plugin that bans you. Has a cage block made of this very face.",
                 hp(500), look("Prozza", item("diamond_pickaxe", enchanted("sharpness", 5)), item("iron_bars"), cloth(0x212121, 0x37474F, 0x111111))));
-        out.add(staff("zombie", "Wild1145", "A Wild1145 Appeared!", "#76FF03,#FFFFFF", "You used Grief. It's not very effective.",
-                hp(400, "movement_speed", 0.42), look("Wild1145", item("grass_block"), item("snowball"), cloth(0x43A047, 0x5D4037, 0x3E2723))));
         out.add(staff("stray", "WickedGamingUK", "WickedGamingUK, Wicked Polite", "#D50000,#FFFFFF,#1E88E5", "Terribly sorry about the arrow",
                 hp(300), look("WickedGamingUK", item("bow", enchanted("punch", 2)), item("flower_pot"), cloth(0xD50000, 0xFFFFFF, 0x1565C0))));
         out.add(staff("husk", "aggelosQQ", "aggelosQQ", "#80DEEA,#FFFFFF", "The QQ is for the tears. Yours.",
@@ -78,8 +82,6 @@ final class MobStaff {
                 hp(350, "movement_speed", 0.4), look("ItsMinted08_", item("diamond_sword", enchanted("sharpness", 5)), item("splash_potion"), plate("diamond", "flow", "emerald"))));
         out.add(staff("skeleton", "DawnSans", "Crack of DawnSans", "#FFB74D,#F48FB1,#80D8FF", "Going back to the study. Any minute now. After this ban.",
                 hp(300), effects("glowing", 0), look("DawnSans", item("bow", enchanted("power", 5, "flame", 1)), item("book"), cloth(0x1E88E5, 0x212121, 0xF8BBD0))));
-        out.add(staff("husk", "TheMinecraft", "TheMinecraft (the Whole Thing)", "#66BB6A,#8D6E63", "You bought it. You may as well fight it.",
-                hp(500), look("TheMinecraft", item("diamond_pickaxe", enchanted("sharpness", 5)), item("crafting_table"), cloth(0x66BB6A, 0x8D6E63, 0x5D4037))));
         out.add(staff("evoker", "v_Aurora_v", "v_Aurora_v's Long Arm", "#69F0AE,#40C4FF,#E040FB", "Set the reach to 453245029345809324850. The hand is still travelling.",
                 hp(300), effects("glowing", 0), look("v_Aurora_v", null, null)));
         out.add(staff("wolf", "J_Dawg_1", "J_Dawg, the Actual Dawg", "#8D6E63,#FFE082", "Just doesn't wanna do it rn",
