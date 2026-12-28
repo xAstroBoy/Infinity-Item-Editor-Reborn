@@ -33,9 +33,11 @@ final class MobCubes {
         return cube(icon, name, colors, lore, gear("body", holds), nbt);
     }
 
-    /** A ball that looks like the head it has as its icon. Moves as {@link #springy} says. */
+    /** A ball that's just the head it has as its icon, without the slime. Moves as {@link #springy} says. */
     private static Mob headBall(String head, String name, String colors, String lore, String... nbt) {
-        return cube(head, name, colors, lore, gear("body", item("glowstone"), "head", head(head)), nbt);
+        List<String> all = new ArrayList<>(List.of(BARE));
+        all.addAll(List.of(nbt));
+        return cube(head, name, colors, lore, gear("body", item("glowstone"), "head", head(head)), all.toArray(String[]::new));
     }
 
     private static Mob cube(String icon, String name, String colors, String lore, String gear, String... nbt) {
@@ -48,11 +50,12 @@ final class MobCubes {
      * How a ball with a head moves. The game adds the rules of the block inside: 0.4 knockback resistance, 0.6 bounciness,
      * little friction and nearly no drag.
      *
+     * @param scale  twice the size of the head in blocks, up to {@link #PUSHABLE}
      * @param power  how much further than usual it flies when hit, up to 1.6
      * @param bounce how much speed it keeps when it hits something, 0.6 to 1
      */
-    private static String springy(double power, double bounce, Object... more) {
-        return with(more, "knockback_resistance", tenths(-power - 0.4), "bounciness", tenths(bounce - 0.6));
+    private static String springy(double scale, double power, double bounce, Object... more) {
+        return with(more, "scale", scale, "knockback_resistance", tenths(-power - 0.4), "bounciness", tenths(bounce - 0.6));
     }
 
     /** How a ball moves that holds a block without rules. It's lighter, as hits barely lift it otherwise. */
@@ -73,33 +76,27 @@ final class MobCubes {
     }
 
     static void add(List<Mob> out) {
-        sports(out);
-        jelly(out);
+        heads(out);
         blocks(out);
         loose(out);
     }
 
-    /** Heads without the slime. */
-    private static void sports(List<Mob> out) {
-        out.add(headBall("soccer", "World Cup Final", "#FFFFFF,#212121,#00E676", "A real football. Needs two teams and a goal.", springy(1, 0.7), BARE));
-        out.add(headBall("basketball", "Nothing But Net", "#FF6D00,#FFFFFF", "Dribbles itself, brags about it", springy(1, 0.95, "scale", 1.1), BARE, HOP));
-        out.add(headBall("dice", "Roll for Initiative", "#FFFFFF,#FF1744", "Natural one. Again.", springy(0.8, 0.65, "scale", 0.75), BARE));
-        out.add(headBall("rubik", "Unsolvable", "#FF1744,#FFEA00,#2979FF,#00E676", "Kick it until the colors match", springy(0.8, 0.65, "scale", 0.75), BARE));
-        out.add(headBall("eyeball", "Keep an Eye on the Ball", "#FFFFFF,#40C4FF", "It keeps one on you", springy(1, 0.85), BARE));
-        out.add(headBall("globe", "Flat Earth Society", "#2979FF,#00C853", "Everyone was wrong. It's a cube.", springy(0.8, 0.7, "scale", PUSHABLE), BARE));
-        out.add(headBall("moon", "Moon Kick", "#ECEFF1,#90A4AE", "One small kick for you", springy(0.8, 0.8, "scale", 1.5, "gravity", 0.015), BARE).note("Takes its time coming down. Shears end the game."));
-        out.add(headBall("troll_face", "Problem?", "#FFFFFF,#9E9E9E", "One tap and it's in the next chunk", springy(1.6, 0.95), BARE));
-        out.add(headBall("poop", "Hot Potato", "#8D6E63,#FFCC80", "It's not a potato. Pass it on.", springy(1, 0.6), BARE));
-    }
-
-    /** Heads inside the slime. */
-    private static void jelly(List<Mob> out) {
+    private static void heads(List<Mob> out) {
+        out.add(headBall("soccer", "World Cup Final", "#FFFFFF,#212121,#00E676", "A real football. Needs two teams and a goal.", springy(1.3, 1, 0.7)));
+        out.add(headBall("basketball", "Nothing But Net", "#FF6D00,#FFFFFF", "Dribbles itself, brags about it", springy(1.5, 1, 0.95), HOP));
+        out.add(headBall("dice", "Roll for Initiative", "#FFFFFF,#FF1744", "Natural one. Again.", springy(1, 0.8, 0.65)));
+        out.add(headBall("rubik", "Unsolvable", "#FF1744,#FFEA00,#2979FF,#00E676", "Kick it until the colors match", springy(1, 0.8, 0.65)));
+        out.add(headBall("eyeball", "Keep an Eye on the Ball", "#FFFFFF,#40C4FF", "It keeps one on you", springy(1.3, 1, 0.85)));
+        out.add(headBall("globe", "Flat Earth Society", "#2979FF,#00C853", "Everyone was wrong. It's a cube.", springy(PUSHABLE, 0.8, 0.7)));
+        out.add(headBall("moon", "Moon Kick", "#ECEFF1,#90A4AE", "One small kick for you", springy(PUSHABLE, 0.8, 0.8, "gravity", 0.015)).note("Takes its time coming down. Shears end the game."));
+        out.add(headBall("troll_face", "Problem?", "#FFFFFF,#9E9E9E", "One tap and it's in the next chunk", springy(1.5, 1.6, 0.95)));
+        out.add(headBall("poop", "Hot Potato", "#8D6E63,#FFCC80", "It's not a potato. Pass it on.", springy(1.3, 1, 0.6)));
         // Loses nothing when it lands and very little in the air, so it goes on for minutes.
-        out.add(headBall("doge", "Much Bounce", "#FFD54F,#FFFFFF", "Very jelly. Such physics. Wow.", springy(1.4, 1, "air_drag_modifier", 0.2), HOP));
-        out.add(headBall("brain", "Think Fast", "#F48FB1,#E1BEE7", "Kept fresh in sulfur", springy(1, 0.75)));
-        out.add(headBall("fish_bowl", "Emotional Support Jelly", "#80D8FF,#FFAB40", "Contains one fish and all of your problems", springy(0.8, 0.85)));
-        out.add(headBall("grumpy_cat", "Do Not Shake", "#BCAAA4,#5D4037", "Someone shook it", springy(1, 0.85)));
-        out.add(headBall("bug_report", "Won't Fix", "#76FF03,#FFFFFF", "Closed as: works on my machine", springy(1.5, 0.95), HOP));
+        out.add(headBall("doge", "Much Bounce", "#FFD54F,#FFFFFF", "Very boing. Such physics. Wow.", springy(1.5, 1.4, 1, "air_drag_modifier", 0.2), HOP));
+        out.add(headBall("brain", "Think Fast", "#F48FB1,#E1BEE7", "Pass it on before it gets ideas", springy(1.3, 1, 0.75)));
+        out.add(headBall("fish_bowl", "Emotional Support Fish", "#80D8FF,#FFAB40", "Contains one fish and all of your problems", springy(1.4, 0.8, 0.85)));
+        out.add(headBall("grumpy_cat", "Do Not Shake", "#BCAAA4,#5D4037", "Someone shook it", springy(1.4, 1, 0.85)));
+        out.add(headBall("bug_report", "Won't Fix", "#76FF03,#FFFFFF", "Closed as: works on my machine", springy(1.4, 1.5, 0.95), HOP));
     }
 
     /** Blocks, most with rules of their own. */
