@@ -77,7 +77,7 @@ public final class ServerSafety {
             "Invulnerable", "NoGravity", "Silent", "Fire", "Air", "PortalCooldown", "width", "height", "response");
     private static final Set<String> PROJECTILES = Set.of("minecraft:ender_pearl", "minecraft:snowball", "minecraft:egg",
             "minecraft:experience_bottle", "minecraft:potion", "minecraft:firework_rocket", "minecraft:arrow",
-            "minecraft:spectral_arrow", "minecraft:trident");
+            "minecraft:spectral_arrow", "minecraft:trident", "minecraft:ice_ball");
     /** Enchantments that throw you (or others) around: above this level they can break the server's speed limit. */
     private static final Set<String> FLING_ENCHANTMENTS = Set.of("minecraft:knockback", "minecraft:punch",
             "minecraft:wind_burst", "minecraft:riptide", "minecraft:lunge");

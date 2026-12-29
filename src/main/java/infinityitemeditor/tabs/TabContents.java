@@ -233,6 +233,8 @@ final class TabContents {
             {"zombie_villager_spawn_egg", "{id:\"minecraft:zombie_villager\",IsBaby:1b}", "&2Baby Zombie Villager"},
             {"husk_spawn_egg", "{id:\"minecraft:husk\",IsBaby:1b}", "&eBaby Husk"},
             {"drowned_spawn_egg", "{id:\"minecraft:drowned\",IsBaby:1b}", "&3Baby Drowned"},
+            // 26.4 and newer; skipped where the egg does not exist.
+            {"frostbite_spawn_egg", "{id:\"minecraft:frostbite\",IsBaby:1b}", "&bBaby Frostbite"},
             {"piglin_spawn_egg", "{id:\"minecraft:piglin\",IsBaby:1b}", "&6Baby Piglin"},
             {"zombified_piglin_spawn_egg", "{id:\"minecraft:zombified_piglin\",IsBaby:1b}", "&6Baby Zombified Piglin"},
             {"hoglin_spawn_egg", "{id:\"minecraft:hoglin\",IsBaby:1b}", "&cBaby Hoglin"},
