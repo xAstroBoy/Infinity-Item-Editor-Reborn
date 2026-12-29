@@ -13,10 +13,12 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
@@ -43,13 +45,18 @@ import java.util.List;
  * That needs creative mode and no commands.
  */
 public final class SignWall {
-    private static final int COLUMNS = 5;
+    /** Signs in a row, and on the wall with a header. */
+    private static final int COLUMNS = 5, WIDE = 7;
     /** Ticks before the next wall, so holding the button doesn't start another one. */
     private static final int PAUSE = 10;
+    /** Ticks to click a second time in the admin world. */
+    private static final int CONFIRM = 100;
     /** Ticks to wait for the server's answer to the last block, and how often to place again what it refused. */
     private static final int ANSWER = 12, ROUNDS = 6;
     /** The server allows a block more than the game's own reach. */
     private static final double REACH = 0.9;
+    /** From this block light on, a sign can be read at night without glowing. */
+    private static final int BRIGHT = 9;
 
     /**
      * One block to place.
@@ -68,6 +75,9 @@ public final class SignWall {
     /** The last spot that was cleared, so it's tried only once a round. */
     private static @Nullable BlockPos broken;
     private static int signs, pause, wait, round;
+    /** Ticks left to confirm a wall in the admin world, and whether the button was let go since the first click. */
+    private static int confirm;
+    private static boolean released;
     /** The hotbar slot that is used, what was in it, and the slot that was selected. */
     private static int slot, before;
     private static ItemStack kept = ItemStack.EMPTY;
@@ -85,6 +95,7 @@ public final class SignWall {
         ClientLevel world = Minecraft.getInstance().level;
         if (world == null) return null;
         if (!player.isCreative()) return refuse(player, "gui.main.needcreative");
+        List<ItemStack> top = SafetySigns.top(player.getItemInHand(hand));
 
         // A sign on a wall stands for the wall behind it, so another set of signs can take its place.
         BlockState clicked = world.getBlockState(hit.getBlockPos());
@@ -96,17 +107,34 @@ public final class SignWall {
                 : onWall ? hit.getBlockPos() : new BlockPlaceContext(player, hand, player.getItemInHand(hand), hit).getClickedPos();
         if (onWall) {
             // Above the floor, rather than digging into it.
-            int below = (rows(wanted.size()) - 1) / 2;
+            int below = (rows(wanted.size(), columns(top)) - 1) / 2;
             for (int i = 0; i < below && world.getBlockState(at.below(below).relative(face)).isSolid()
                     && !(world.getBlockState(at.below(below).relative(face)).getBlock() instanceof SignBlock); i++) at = at.above();
         }
-        List<Step> steps = plan(wanted, at, face, onWall, SafetySigns.framed(player.getItemInHand(hand)));
+        // The shroomlights of the wall with a header light its signs, and so may lamps near a wall that's there.
+        BlockPos front = at.relative(face);
+        boolean glow = onWall ? world.getBrightness(LightLayer.BLOCK, front) < BRIGHT : top.isEmpty();
+        List<Step> steps = plan(wanted, at, face, onWall, top, glow);
+        // The back only gets signs where there's room, so a wall in front of a house doesn't break the house.
+        steps.removeIf(step -> {
+            BlockState there = world.getBlockState(step.pos());
+            return step.face() == face.getOpposite() && !there.canBeReplaced() && !(there.getBlock() instanceof SignBlock);
+        });
         for (Step step : steps) {
             if (ready(world, step)) continue;
-            if (!player.isWithinBlockInteractionRange(step.pos(), REACH)) return refuse(player, "gui.signwall.far");
+            // Signs are placed by clicking the block they're on.
+            BlockPos click = step.face() != null ? step.pos().relative(step.face().getOpposite()) : step.pos();
+            if (!player.isWithinBlockInteractionRange(click, REACH)) return refuse(player, "gui.signwall.far");
             if (!clearable(world, step.pos())) return refuse(player, "gui.signwall.noroom");
             if (step.face() == null && player.getBoundingBox().intersects(new AABB(step.pos()))) return refuse(player, "gui.signwall.close");
         }
+        // TotalFreedom's world for admins, which the server calls minecraft:adminworld. Holding the button isn't a second click.
+        if (world.dimension().identifier().getPath().equalsIgnoreCase("adminworld") && (confirm == 0 || !released)) {
+            if (confirm == 0) released = false;
+            confirm = CONFIRM;
+            return refuse(player, "gui.signwall.adminworld");
+        }
+        confirm = 0;
 
         STEPS.addAll(steps);
         wall = steps;
@@ -114,7 +142,7 @@ public final class SignWall {
         wait = 0;
         level = world;
         broken = null;
-        signs = wanted.size();
+        signs = (int) steps.stream().filter(step -> step.face() != null).count();
         before = player.getInventory().getSelectedSlot();
         int empty = player.getInventory().getFreeSlot();
         slot = empty >= 0 && empty < 9 ? empty : before;
@@ -123,42 +151,88 @@ public final class SignWall {
         return InteractionResult.SUCCESS;
     }
 
-    private static int rows(int signs) {
-        return (signs + COLUMNS - 1) / COLUMNS;
+    private static int columns(List<ItemStack> top) {
+        return top.isEmpty() ? COLUMNS : WIDE;
+    }
+
+    private static int rows(int signs, int columns) {
+        return (signs + columns - 1) / columns;
     }
 
     /**
-     * What to place, in order: the wall from the middle of its lowest row up, then the signs from the top left.
+     * What to place, in order: the wall from the middle of its lowest row up, then the signs from the top left. A new wall
+     * has the signs on both sides, so it can be read from anywhere.
      *
+     * @param written the signs in reading order
      * @param at     the middle of the wall: its lowest block on the ground, or the clicked block of a wall that's there
      * @param face   the side the signs are on
      * @param onWall whether to use the wall that's there; only gaps in it are filled
-     * @param framed whether a new wall gets a golden frame with lights around the signs
+     * @param header signs above the others on a new wall: in the middle, on the left and on the right, or none. With them the
+     *               wall is made to be noticed: every row on one band of bright blocks in the color of its signs, in a dark
+     *               frame. All of it is even on purpose, as single lamps or blocks in another color soon look like the eyes
+     *               and mouth of a face.
+     * @param glow   whether the signs glow; those above the others always do
      */
-    public static List<Step> plan(List<ItemStack> signs, BlockPos at, Direction face, boolean onWall, boolean framed) {
-        int rows = rows(signs.size());
+    public static List<Step> plan(List<ItemStack> written, BlockPos at, Direction face, boolean onWall, List<ItemStack> header, boolean glow) {
+        List<ItemStack> signs = written.stream().map(sign -> light(sign, glow)).toList();
+        List<ItemStack> top = header.stream().map(sign -> light(sign, true)).toList();
+        int columns = columns(top), rows = rows(signs.size(), columns);
         // On the ground the lowest row stays empty, as nobody reads a sign at their feet.
         BlockPos lowest = onWall ? at.below((rows - 1) / 2) : at.above();
         Direction right = face.getOpposite().getClockWise();
         List<Step> steps = new ArrayList<>();
-        boolean frame = framed && !onWall;
-        ItemStack block = new ItemStack(framed ? Items.DEEPSLATE_TILES : Items.POLISHED_BLACKSTONE_BRICKS);
-        ItemStack gold = new ItemStack(Items.GOLD_BLOCK), light = new ItemStack(Items.SEA_LANTERN);
-        int edge = COLUMNS / 2 + (frame ? 1 : 0);
+        boolean frame = !top.isEmpty() && !onWall;
+        ItemStack plain = new ItemStack(Items.POLISHED_BLACKSTONE_BRICKS);
+        int edge = columns / 2 + (frame ? 1 : 0);
         for (int y = onWall ? 0 : -1; y < rows + (frame ? 1 : 0); y++) {
-            boolean border = frame && (y == -1 || y == rows);
+            // One stack for the whole band, as the builder only switches items when the stack changes.
+            boolean bright = frame && y >= 0 && y < rows;
+            ItemStack inside = bright ? band(signs.get((rows - 1 - y) * columns)) : plain;
             // From the middle outwards, so each block has one to be placed against.
             for (int i = 0; i <= edge * 2; i++) {
                 int side = i % 2 == 0 ? i / 2 : -(i + 1) / 2;
-                boolean end = frame && Math.abs(side) == edge;
-                steps.add(new Step(lowest.above(y).relative(right, side), border && (end || side == 0) ? light : border || end ? gold : block, null));
+                steps.add(new Step(lowest.above(y).relative(right, side), bright && Math.abs(side) == edge ? plain : inside, null));
             }
         }
+        for (int i = 0; frame && i < top.size(); i++) {
+            int side = i == 0 ? 0 : i == 1 ? -2 : 2;
+            BlockPos row = lowest.above(rows);
+            steps.add(new Step(row.relative(right, side).relative(face), top.get(i), face));
+            steps.add(new Step(row.relative(right, -side).relative(face.getOpposite()), top.get(i), face.getOpposite()));
+        }
+        // Both sides read from the left, so each sign is at the other end on the back.
         for (int i = 0; i < signs.size(); i++) {
-            BlockPos wall = lowest.above(rows - 1 - i / COLUMNS).relative(right, i % COLUMNS - COLUMNS / 2);
-            steps.add(new Step(wall.relative(face), signs.get(i), face));
+            BlockPos row = lowest.above(rows - 1 - i / columns);
+            int side = i % columns - columns / 2;
+            steps.add(new Step(row.relative(right, side).relative(face), signs.get(i), face));
+            if (!onWall) steps.add(new Step(row.relative(right, -side).relative(face.getOpposite()), signs.get(i), face.getOpposite()));
         }
         return steps;
+    }
+
+    /**
+     * The sign as it goes on a wall, where dozens are seen at once. The game draws the back of every sign, even inside a
+     * wall, and glowing text nine times over from closer than 16 blocks, which costs a lot of frames.
+     */
+    private static ItemStack light(ItemStack sign, boolean glow) {
+        ItemStack stack = sign.copy();
+        SignText text = stack.get(DataComponents.SIGN_TEXT_FRONT);
+        if (text != null) stack.set(DataComponents.SIGN_TEXT_FRONT, text.withGlowingText(glow));
+        stack.remove(DataComponents.SIGN_TEXT_BACK);
+        return stack;
+    }
+
+    /** The blocks behind a row of signs, in the dye color of this sign. */
+    private static ItemStack band(ItemStack sign) {
+        SignText text = sign.get(DataComponents.SIGN_TEXT_FRONT);
+        DyeColor color = text == null ? DyeColor.BLACK : text.getColor();
+        return new ItemStack(switch (color) {
+            case RED -> Items.REDSTONE_BLOCK;
+            case ORANGE -> Items.SHROOMLIGHT;
+            case YELLOW -> Items.GOLD_BLOCK;
+            case GREEN -> Items.EMERALD_BLOCK;
+            default -> Items.CONCRETE.pick(color);
+        });
     }
 
     /** Whether this step is done: for the wall any block that a sign can hang on, for a sign the same text on the same side. */
@@ -168,7 +242,10 @@ public final class SignWall {
         if (!(state.getBlock() instanceof WallSignBlock) || state.getValue(WallSignBlock.FACING) != step.face()) return false;
         SignText wanted = step.stack().get(DataComponents.SIGN_TEXT_FRONT);
         if (wanted == null || !(level.getBlockEntity(step.pos()) instanceof SignBlockEntity sign)) return false;
-        return words(wanted).equals(words(sign.getText(SignTextSlot.FRONT)));
+        // Signs from before walls were made lighter to draw are replaced.
+        SignText there = sign.getText(SignTextSlot.FRONT);
+        return words(wanted).equals(words(there)) && wanted.hasGlowingText() == there.hasGlowingText()
+                && !sign.getText(SignTextSlot.BACK).hasMessage(false);
     }
 
     private static List<String> words(SignText text) {
@@ -196,6 +273,8 @@ public final class SignWall {
     /** Called every client tick: places the next block, then checks the wall and places again what the server refused. */
     public static void tick(Minecraft mc) {
         if (pause > 0) pause--;
+        if (confirm > 0) confirm--;
+        if (!mc.options.keyUse.isDown()) released = true;
         if (level == null) return;
         LocalPlayer player = mc.player;
         if (player == null || mc.gameMode == null || mc.level != level) {

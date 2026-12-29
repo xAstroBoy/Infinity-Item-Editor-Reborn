@@ -12,6 +12,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.entity.SignText;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,19 +61,31 @@ public final class SafetySigns {
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
             stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             stack.set(DataComponents.LORE, new ItemLore(List.of(
-                    lore("Builds all " + signs + " signs of this section at once", ChatFormatting.GRAY),
-                    lore("Right-click the ground: a new wall, facing you", ChatFormatting.DARK_GRAY),
+                    lore("Builds a wall with all " + signs + " signs at once", ChatFormatting.GRAY),
+                    lore("Right-click the ground: a new wall, signs on both sides", ChatFormatting.DARK_GRAY),
                     lore("Right-click a wall: the signs go on that wall", ChatFormatting.DARK_GRAY),
                     lore("Breaks what's in the way, but never chests and the like", ChatFormatting.DARK_GRAY))));
             return stack;
         }
     }
 
-    /** Signs that belong together, in reading order, five to a row on a wall. */
-    record Group(String id, String title, int color, String box, String wallName, List<Sign> signs) {
+    /**
+     * Signs that belong together, in reading order, five to a row on a wall.
+     *
+     * @param wallName the item that builds them all, or null if they're only part of another group's wall
+     */
+    record Group(String id, String title, int color, String box, @Nullable String wallName, List<Sign> signs) {
+        /** What goes on the wall. The rules have more than fits in a shulker box, so their last row is a section of its own. */
+        List<Sign> onWall() {
+            if (this != RULES) return signs;
+            List<Sign> all = new ArrayList<>(signs);
+            all.addAll(TIPS.signs());
+            return all;
+        }
+
         TfToolkit.Section section() {
             List<TfToolkit.Entry> entries = new ArrayList<>();
-            entries.add(new Wall(id, wallName, signs.size()));
+            if (wallName != null) entries.add(new Wall(id, wallName, onWall().size()));
             entries.addAll(signs);
             return new TfToolkit.Section(title, color, box, List.copyOf(entries));
         }
@@ -150,11 +163,17 @@ public final class SafetySigns {
             green("CREEPY SIGN?", "Don't answer it.", "Don't break it.", RED + "&l/report them."),
             green("IN DANGER?", "Tell a parent or", "a teacher. Call", RED + "&lthe police.")));
 
-    /** The server's conduct policy of 1 August 2026 in short: what gets a permanent ban, a temporary one, or a warning. */
+    /**
+     * The server's conduct policy of 1 August 2026 in short: what gets a permanent ban, a temporary one, or a warning.
+     * Fair PvP isn't in the policy, but it's a rule too. On the wall every seven signs are a row, each in one color: red for
+     * a permanent ban, orange for a temporary one, yellow for a warning, and green for what helps.
+     */
     private static final Group RULES = new Group("rules", "Server rules signs", 0xFFD700, "yellow", "Server Rules Wall", List.of(
             red("PERMANENT BAN", "Break red rules,", "or any rule too", "often: forever."),
-            red("DON'T CRASH IT", "Don't crash or", "harm the server.", RED + "&lDon't even try."),
-            red("NO DOXXING", "Don't leak where", "someone lives or", "attack their PC."),
+            red("DON'T CRASH IT", "Don't try to", "crash or break", "the server."),
+            red("LAG MACHINES", "Never build one.", "Redstone abuse", "counts as well."),
+            red("NO DOXXING", "Never leak where", "someone lives or", "who they are."),
+            red("NO ATTACKS", "Don't attack", "anyone's PC or", "internet."),
             red("NO CRIMES", "Don't break the", "law. No fake", "police calls."),
             red("NO BAD LINKS", "Nothing gross,", "cruel or illegal.", RED + "&lNot ever."),
             orange("TEMPORARY BAN", "From 3 seconds", "up to 24 hours.", "It adds up."),
@@ -164,16 +183,31 @@ public final class SafetySigns {
             orange("NO ROMANCE", "No e-dating, no", "flirting. This", "is a game."),
             orange("BE YOURSELF", "Don't pretend to", "be an admin or", "another player."),
             orange("NO CREEPS", "No creepy talk,", "no bullying, no", "tricking kids."),
-            orange("NO TRICKS", "Don't trick", "others into", "breaking rules."),
-            gold("MINOR RULES", "First a warning,", "smite or mute.", "Then a ban."),
-            gold("NO TROLLING", "Don't annoy", "players or get in", "an admin's way."),
+            gold("MINOR RULES", "First a warning", "or a mute. Keep", "going: a ban."),
+            gold("FAIR PVP", "No creative mode", "and no god mode", "in fights."),
+            gold("NO TROLLING", "Don't annoy or", "trick players, or", "bug the admins."),
+            gold("TROLL POTIONS", "Don't throw bad", "potions at other", "players."),
+            gold("SOUND SPAM", "No sound", "machines that", "never stop."),
             gold("KEEP IT CLEAN", "No hateful words", "or dirty talk.", "Kids play here."),
-            gold("CLEAN BUILDS", "No swastikas, no", "rude or gross", "builds."),
-            gold("DON'T SPAM ADS", "Ads are okay.", "Just don't post", "them non-stop."),
-            gold("STAY PRIVATE", "Never post a full", "name, address,", "phone, password."),
-            gold("BOTS, TAGS", "Your bot, your", "fault. No fake", "staff tags.")));
+            gold("CLEAN BUILDS", "No swastikas, no", "rude or gross", "builds.")));
 
-    static final List<Group> GROUPS = List.of(RULES, WARNINGS, TRUTH, REAL, PRIVATE, HELP);
+    /** The last row of the rules wall. */
+    private static final Group TIPS = new Group("tips", "Good to know signs", 0x5CE65C, "green", null, List.of(
+            green("REPORT THEM", "Type /report,", "name and reason.", GREEN + "&lWe're here."),
+            green("STAY PRIVATE", "Never post a full", "name, address,", "phone, password."),
+            green("ADS ARE OKAY", "Just don't post", "them non-stop.", "That's spam."),
+            green("YOUR BOTS", "They follow the", "same rules. You", "answer for them."),
+            green("CREEPY CHAT?", "Don't reply. Tell", "an admin and", "your parents."),
+            green("NEED SPACE?", "Type /tpr to go", "to a random", "place and build."),
+            green("GRIEFERS?", "Type /tptoggle", "so players can't", "teleport to you.")));
+
+    /** Above the signs of the rules wall: in the middle, on the left and on the right. */
+    static final List<Sign> RULES_TOP = List.of(
+            red("SERVER RULES", "Read them first.", "Break them and", RED + "&lyou're out."),
+            sign("BREAK A RULE?", DyeColor.GRAY, "&#FFFFFF", PALE, RED + "Red: forever", ORANGE + "Orange: max 24h", YELLOW + "Yellow: warning"),
+            sign("WALL MADE BY", DyeColor.BLUE, ICE, ICE, "&#40C4FF&lxAstroBoy", "Thanks for", "reading it!"));
+
+    static final List<Group> GROUPS = List.of(RULES, TIPS, WARNINGS, TRUTH, REAL, PRIVATE, HELP);
 
     private SafetySigns() {
     }
@@ -214,9 +248,9 @@ public final class SafetySigns {
         return Component.literal(text).withStyle(style -> style.withItalic(false).withColor(color));
     }
 
-    /** Whether the wall this item builds gets a frame: the rules do. */
-    public static boolean framed(ItemStack held) {
-        return id(held).equals(RULES.id());
+    /** The signs above the wall this item builds, which then also gets a frame: only the rules have them. */
+    public static List<ItemStack> top(ItemStack held) {
+        return id(held).equals(RULES.id()) ? RULES_TOP.stream().map(sign -> sign.stack(RULES.color())).toList() : List.of();
     }
 
     private static String id(ItemStack held) {
@@ -228,7 +262,7 @@ public final class SafetySigns {
     public static List<ItemStack> wall(ItemStack held) {
         String id = id(held);
         for (Group group : GROUPS) {
-            if (group.id().equals(id)) return group.signs().stream().map(sign -> sign.stack(group.color())).toList();
+            if (group.wallName() != null && group.id().equals(id)) return group.onWall().stream().map(sign -> sign.stack(group.color())).toList();
         }
         return List.of();
     }

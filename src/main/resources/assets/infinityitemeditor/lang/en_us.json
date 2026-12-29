@@ -498,6 +498,7 @@
   "gui.signwall.done": "Wall finished: %s signs. They're waxed, so nobody can rewrite them",
   "gui.signwall.stopped": "The wall stopped halfway: that needs creative mode",
   "gui.signwall.missing": "%s of %s blocks and signs are missing: someone was in the way, you were too far away, or the server refused them",
+  "gui.signwall.adminworld": "This is the admin world! Click again if you really want the wall here",
   "gui.signwall.noroom": "A chest or another block that holds something is in the way. Move it or pick another spot",
   "gui.signwall.far": "Too far away: click a block closer to you",
   "gui.signwall.close": "You're standing in the way: click a block a bit further from you",

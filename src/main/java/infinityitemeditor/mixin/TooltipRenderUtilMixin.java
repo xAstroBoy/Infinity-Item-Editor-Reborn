@@ -5,13 +5,17 @@ import infinityitemeditor.gui.style.Style;
 import infinityitemeditor.gui.style.StyleManager;
 import infinityitemeditor.gui.style.StyleVanilla;
 import infinityitemeditor.util.Color;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -20,6 +24,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(TooltipRenderUtil.class)
 public abstract class TooltipRenderUtilMixin {
+    /** An item can name any tooltip_style. Without a picture for it the game draws a pink and black board: use the normal tooltip. */
+    @ModifyVariable(method = "extractTooltipBackground", at = @At("HEAD"), argsOnly = true)
+    private static @Nullable Identifier infinityitemeditor$knownStyle(@Nullable Identifier tooltipStyle) {
+        if (tooltipStyle == null) return null;
+        TextureAtlas sprites = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.GUI);
+        for (String part : new String[]{"_background", "_frame"}) {
+            if (sprites.getSprite(tooltipStyle.withPath(path -> "tooltip/" + path + part)) == sprites.missingSprite()) return null;
+        }
+        return tooltipStyle;
+    }
+
     @Inject(method = "extractTooltipBackground", at = @At("HEAD"), cancellable = true)
     private static void infinityitemeditor$styledTooltip(GuiGraphicsExtractor g, int x, int y, int w, int h, @Nullable Identifier tooltipStyle, CallbackInfo ci) {
         if (tooltipStyle != null || !Config.get().styledTooltips) return;
