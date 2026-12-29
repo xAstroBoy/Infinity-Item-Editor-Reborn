@@ -334,7 +334,7 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
             // Tabs without a search of their own: the field leads to the search of every item.
             infinityitemeditor$pick(CreativeModeTabs.searchTab());
         } else {
-            infinityitemeditor$press(button);
+            infinityitemeditor$press(button, event.hasShiftDown());
         }
         cir.setReturnValue(true);
     }
@@ -360,7 +360,7 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
     }
 
     @Unique
-    private void infinityitemeditor$press(int button) {
+    private void infinityitemeditor$press(int button, boolean shiftDown) {
         ItemStack carried = this.menu.getCarried();
         switch (button) {
             case CreativeLayout.EDIT -> {
@@ -372,7 +372,7 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
             case CreativeLayout.SAVE -> ModTabs.toggleSaved(carried.isEmpty() ? minecraft.player.getMainHandItem() : carried);
             case CreativeLayout.UNDO -> DeletedItems.undo();
             case CreativeLayout.LOCK -> {
-                if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
+                if (shiftDown) {
                     SlotLocks.unlockAll(minecraft);
                 } else {
                     SlotLocks.lockMode = !SlotLocks.lockMode;
