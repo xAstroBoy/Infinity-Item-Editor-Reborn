@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The lines that split the Custom Mobs and TF Admin Toolkit tabs into sections. They are no items: the tabs hold only
+ * The lines that split the Custom Mobs tab and tabs of other mods into sections. They are no items: the tabs hold only
  * what can be taken, so searches and mods that list every tab never see a divider. The open screen's list gets a row
  * of blanks for each one, whose slots are switched off, and the title and line are drawn there.
  */

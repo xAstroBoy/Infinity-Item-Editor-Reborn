@@ -56,8 +56,7 @@ public final class ModTabs {
         if (on(config -> config.presetsTabEnabled)) {
             register("presets", "itemGroup.infinityitemeditor.presets", () -> new ItemStack(Items.COMMAND_BLOCK), false, TabContents::presets);
             mobs = register("mob_presets","itemGroup.infinityitemeditor.mob_presets", () -> new ItemStack(Items.HORSE_SPAWN_EGG), true, MobPresets::add);
-            toolkit = register("tf_admin_toolkit","itemGroup.infinityitemeditor.tf_admin_toolkit", () -> new ItemStack(Items.MACE), true, TfToolkit::add);
-            TfToolkit.allow();
+            AddonTabs.register();
         }
         if (on(config -> config.armorTrimsTabEnabled)) {
             register("armor_trims", "itemGroup.infinityitemeditor.trims", () -> new ItemStack(Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE), false, TabContents::trims);
@@ -189,13 +188,6 @@ public final class ModTabs {
         return mobs;
     }
 
-    private static @org.jspecify.annotations.Nullable CreativeModeTab toolkit;
-
-    /** The TF Admin Toolkit tab, or null before the tabs are registered. */
-    static @org.jspecify.annotations.Nullable CreativeModeTab toolkit() {
-        return toolkit;
-    }
-
     private static @org.jspecify.annotations.Nullable CreativeModeTab saved;
 
     /** The Saved Items tab, or null when it is turned off in the config. */
@@ -241,7 +233,7 @@ public final class ModTabs {
         }
     }
 
-    private static CreativeModeTab register(String id, String titleKey, Supplier<ItemStack> icon, boolean searchable,
+    static CreativeModeTab register(String id, String titleKey, Supplier<ItemStack> icon, boolean searchable,
                                  BiConsumer<CreativeModeTab.ItemDisplayParameters, SafeOutput> contents) {
         CreativeModeTab.Builder builder = LoaderPlatform.creativeTabBuilder();
         // Tabs with a search bar get the vanilla search background, which has the text field.

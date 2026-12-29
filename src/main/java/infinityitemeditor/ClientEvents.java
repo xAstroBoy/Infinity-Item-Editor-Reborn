@@ -329,7 +329,6 @@ public final class ClientEvents {
     private static void tick(Minecraft mc) {
         infinityitemeditor.core.ChatStyle.tick();
         infinityitemeditor.gui.screen.SignScreen.watch(mc);
-        infinityitemeditor.core.SignWall.tick(mc);
         infinityitemeditor.render.InvisiblePlayerNameplates.tick(mc);
         infinityitemeditor.render.DisguiseModels.tick(mc);
         infinityitemeditor.render.SpectatorHeads.tick(mc);
