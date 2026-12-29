@@ -43,6 +43,16 @@ public final class SlotLocks {
         return !Config.get().lockedSlots.isEmpty();
     }
 
+    /** Clears every locked slot. */
+    public static void unlockAll(Minecraft mc) {
+        var locked = Config.get().lockedSlots;
+        if (locked.isEmpty()) return;
+        int count = locked.size();
+        locked.clear();
+        Config.save();
+        if (mc.player != null) mc.player.sendOverlayMessage(Component.translatable("gui.creative.unlockall", count));
+    }
+
     public static void toggle(int inventorySlot) {
         if (inventorySlot < 0 || inventorySlot >= UndoSlots.SIZE) return;
         var locked = Config.get().lockedSlots;

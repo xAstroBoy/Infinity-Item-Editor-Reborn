@@ -38,6 +38,7 @@ public final class ClientEvents {
     private static KeyMapping settings;
     private static KeyMapping chatStyle;
     private static KeyMapping revealModels;
+    private static KeyMapping unlockSlots;
 
     private ClientEvents() {
     }
@@ -62,6 +63,7 @@ public final class ClientEvents {
         revealObfuscated = LoaderPlatform.registerKey(new KeyMapping("key.chatreveal", InputConstants.KEY_I, CATEGORY));
         // The settings screen (also a button in the Escape menu): unbound, set it in Controls.
         revealModels = LoaderPlatform.registerKey(new KeyMapping("key.revealdisguise", InputConstants.UNKNOWN.getValue(), CATEGORY));
+        unlockSlots = LoaderPlatform.registerKey(new KeyMapping("key.unlockslots", InputConstants.UNKNOWN.getValue(), CATEGORY));
         settings = LoaderPlatform.registerKey(new KeyMapping("key.settings", InputConstants.UNKNOWN.getValue(), CATEGORY));
         // Chat prefix, nickname and tag; also the Aa button in chat.
         chatStyle = LoaderPlatform.registerKey(new KeyMapping("key.chatstyle", InputConstants.UNKNOWN.getValue(), CATEGORY));
@@ -210,6 +212,8 @@ public final class ClientEvents {
             toggleInvisibleEntities(mc);
         } else if (revealModels.matches(key)) {
             toggleDisguiseModels(mc);
+        } else if (unlockSlots.matches(key)) {
+            infinityitemeditor.creative.SlotLocks.unlockAll(mc);
         } else if (offhandSwing.matches(key)) {
             mc.player.swing(InteractionHand.OFF_HAND, mc.player.getOffhandItem().getAttackAnimation(), true);
         } else if (saveItem.matches(key)) {
@@ -427,6 +431,9 @@ public final class ClientEvents {
         }
         while (revealModels.consumeClick()) {
             toggleDisguiseModels(mc);
+        }
+        while (unlockSlots.consumeClick()) {
+            infinityitemeditor.creative.SlotLocks.unlockAll(mc);
         }
         while (offhandSwing.consumeClick()) {
             mc.player.swing(InteractionHand.OFF_HAND, mc.player.getOffhandItem().getAttackAnimation(), true);

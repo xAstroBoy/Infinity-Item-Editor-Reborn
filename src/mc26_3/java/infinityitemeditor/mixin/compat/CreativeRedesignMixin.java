@@ -371,7 +371,13 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
             }
             case CreativeLayout.SAVE -> ModTabs.toggleSaved(carried.isEmpty() ? minecraft.player.getMainHandItem() : carried);
             case CreativeLayout.UNDO -> DeletedItems.undo();
-            case CreativeLayout.LOCK -> SlotLocks.lockMode = !SlotLocks.lockMode;
+            case CreativeLayout.LOCK -> {
+                if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
+                    SlotLocks.unlockAll(minecraft);
+                } else {
+                    SlotLocks.lockMode = !SlotLocks.lockMode;
+                }
+            }
             default -> {
             }
         }
