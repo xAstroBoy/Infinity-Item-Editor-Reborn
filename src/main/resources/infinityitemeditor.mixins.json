@@ -43,7 +43,10 @@
 		"DisguiseNameTagMixin",
 		"EntityRenderStateMixin",
 		"MobDescriptionMixin",
-		"ModelManagerMixin"
+		"ModelManagerMixin",
+		"ScreenFrameScreenMixin",
+		"ScreenFrameMouseMixin",
+		"ScreenFrameGraphicsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

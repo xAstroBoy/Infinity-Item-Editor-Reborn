@@ -38,6 +38,19 @@ public abstract class MultiPlayerGameModeMixin {
                                                org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
         var result = infinityitemeditor.core.BlockBuilder.click(player, hand, hit);
         if (result != null) cir.setReturnValue(result);
+        else infinityitemeditor.core.MissingBlock.beforeUse(player, hand, hit);
+    }
+
+    @Inject(method = "useItemOn", at = @At("RETURN"))
+    private void infinityitemeditor$missingBlockPlaced(net.minecraft.client.player.LocalPlayer player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit,
+                                                       org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
+        infinityitemeditor.core.MissingBlock.afterUse(player);
+    }
+
+    @Inject(method = "destroyBlock", at = @At("RETURN"))
+    private void infinityitemeditor$missingBlockBroken(net.minecraft.core.BlockPos pos,
+                                                       org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ()) infinityitemeditor.core.MissingBlock.broken(pos);
     }
 
     @Inject(method = "handleCreativeModeItemDrop", at = @At("HEAD"))

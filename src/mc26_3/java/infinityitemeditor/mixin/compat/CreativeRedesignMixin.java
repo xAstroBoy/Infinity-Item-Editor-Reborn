@@ -107,7 +107,8 @@ public abstract class CreativeRedesignMixin extends AbstractContainerScreen<Crea
         }
         boolean wanted = Config.get().creativeLook.compact() && CreativeLayout.builtRows == CreativeLayout.MAX_ROWS
                 && minecraft.player != null && minecraft.player.hasInfiniteMaterials();
-        infinityitemeditor$window = wanted ? CreativeWindow.create(width, height) : null;
+        // The rows that fit at normal size, so they don't change while ScreenFrame shrinks the window.
+        infinityitemeditor$window = wanted ? CreativeWindow.create(minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight()) : null;
         CreativeWindow window = infinityitemeditor$window;
         boolean added = Config.get().creativeLook == CreativeLook.ORIGINAL_BUTTONS && CreativeToolbar.fits(height);
         infinityitemeditor$toolbar = window != null ? window.toolbar : added ? CreativeToolbar.forGameScreen() : null;

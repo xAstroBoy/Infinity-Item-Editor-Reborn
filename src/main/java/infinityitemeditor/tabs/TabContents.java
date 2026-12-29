@@ -355,6 +355,8 @@ final class TabContents {
      */
     static void unobtainable(CreativeModeTab.ItemDisplayParameters params, SafeOutput out) {
         for (String id : UNOBTAINABLE_ITEMS) out.accept(preset(params, id, "{}"));
+        out.accept(name(preset(params, "barrier", "{\"minecraft:item_model\":\"" + infinityitemeditor.core.MissingBlock.MODEL + "\","
+                + "\"minecraft:lore\":[{text:\"A solid block without a texture. Everyone sees it.\",color:\"gray\",italic:0b}]}"), "&dMissing Texture Block"));
         addItemFrameVariants(params, out);
         addLightLevels(out);
         for (String[] mob : SPECIAL_MOBS) {
