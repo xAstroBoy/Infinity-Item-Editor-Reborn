@@ -154,6 +154,16 @@ public final class McCompat {
         return !result.parseResults().getContext().getNodes().isEmpty();
     }
 
+    /** True when the server's /kill takes any entity, as Minecraft's own does, and not only a player name. */
+    public static boolean killTakesEntities(net.minecraft.client.multiplayer.ClientPacketListener connection) {
+        var root = connection.commandSuggestions().parse("", connection.getSuggestionsProvider()).parseResults().getContext().getRootNode();
+        var kill = root.getChild("kill");
+        return kill != null && kill.getChildren().stream().anyMatch(node ->
+                node instanceof com.mojang.brigadier.tree.ArgumentCommandNode<?, ?> argument
+                        && argument.getType() instanceof net.minecraft.commands.arguments.SerializableArgument.BrigadierWrapper<?> wrapper
+                        && wrapper.argument() instanceof net.minecraft.commands.arguments.EntityArgument);
+    }
+
     /** A tooltip_display like {@code base} with the tooltip hidden or not and these lines hidden. */
     public static TooltipDisplay tooltipDisplay(TooltipDisplay base, boolean hideTooltip, SequencedSet<DataComponentType<?>> hidden) {
         return new TooltipDisplay(base.splitLines(), hideTooltip, hidden);
