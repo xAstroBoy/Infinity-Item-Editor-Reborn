@@ -1,5 +1,6 @@
 package infinityitemeditor.core;
 
+import infinityitemeditor.compat.VersionData;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import org.jspecify.annotations.Nullable;
@@ -190,6 +191,21 @@ public final class ComponentSchemas {
     }
 
     static Schema entityData() {
+        List<Field> fields = new ArrayList<>(commonEntityData().fields());
+        // The timers of mobs that turn into another one. The game only counts them down while the mob is in the water or snow.
+        fields.add(i("InWaterTime", "Time underwater (zombie)", "Ticks spent underwater; at 600 it starts turning into a drowned.", false, 0, -1, 600));
+        fields.add(i("DrownedConversionTime", "Turns drowned in (zombie)", "Ticks left underwater until it is a drowned; -1 is not turning.", false, 300, -1, NO));
+        fields.add(i("FreezingTime", "Time in powder snow", VersionData.FROSTBITE
+                ? "Ticks a zombie or skeleton spent in powder snow; at 140 it starts turning into a frostbite or stray."
+                : "Ticks a skeleton spent in powder snow; at 140 it starts turning into a stray.", false, 0, -1, 140));
+        fields.add(i("StrayConversionTime", "Turns stray in (skeleton)", "Ticks left in powder snow until it is a stray; -1 is not turning.", false, 300, -1, NO));
+        if (VersionData.FROSTBITE) {
+            fields.add(i("FrostbiteConversionTime", "Turns frostbite in (zombie)", "Ticks left in powder snow until it is a frostbite; -1 is not turning.", false, 300, -1, NO));
+        }
+        return new Schema(List.copyOf(fields), null, Map.of());
+    }
+
+    private static Schema commonEntityData() {
         return schema(
                 id("id", "Entity", "Which entity it spawns.", true, "entity", "minecraft:pig"),
                 t("CustomName", "Name", "Name shown above it.", false, ""),
@@ -441,6 +457,9 @@ public final class ComponentSchemas {
         VALUES.put(DataComponents.PROVIDES_BANNER_PATTERNS, set("", "Banner patterns", "A pattern, a list or a #tag it unlocks in the loom.", true, "banner pattern", "#minecraft:pattern_item/flower"));
         VALUES.put(DataComponents.PROVIDES_POTTERY_PATTERN, id("", "Pottery pattern", "Pattern it gives a decorated pot.", true, "pottery pattern", "minecraft:angler"));
         VALUES.put(DataComponents.BLOCK_TRANSFORMER, id("", "Block transformer", "Right-click block transformation (shovel/axe/hoe).", true, "block transformer", "minecraft:axe"));
+        if (VersionData.DISPENSE_BEHAVIOR != null) {
+            VALUES.put(VersionData.DISPENSE_BEHAVIOR, id("", "Dispenser behavior", "What a dispenser does with it.", true, "dispenser behavior", "minecraft:tnt"));
+        }
         VALUES.put(DataComponents.ADDITIONAL_TRADE_COST, i("", "Extra trade cost", "Extra items a villager charges.", true, 0, -64, 64));
         VALUES.put(DataComponents.MAP_POST_PROCESSING, e("", "Map post-processing", "Next cartography table action.", true, "lock", "lock", "scale"));
         VALUES.put(DataComponents.CUSHION_COLOR, e("", "Cushion color", "Color of a cushion.", true, "white", dyes()));

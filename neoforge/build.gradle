@@ -5,8 +5,9 @@ plugins {
 
 def mcVersion = findProperty('mc_version') ?: '26.3'
 def nfVersion = findProperty('neoforge_version') ?: '26.3.0.119'
-def compatDir = "../src/mc${mcVersion.replace('.', '_')}"
 def mcParts = mcVersion.tokenize('.')
+// 26.4 and 26.4.1 share src/mc26_4
+def compatDir = "../src/mc${mcParts[0]}_${mcParts[1]}"
 def mcNext = "${mcParts[0]}.${Integer.parseInt(mcParts[1]) + 1}"
 
 version = "2.2.6+${mcVersion}-neoforge"

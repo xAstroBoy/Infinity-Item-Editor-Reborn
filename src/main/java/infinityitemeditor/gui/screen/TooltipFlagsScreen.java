@@ -1,6 +1,7 @@
 package infinityitemeditor.gui.screen;
 
 import infinityitemeditor.compat.McCompat;
+import infinityitemeditor.compat.VersionData;
 import infinityitemeditor.core.ItemData;
 import infinityitemeditor.gui.EditSession;
 import infinityitemeditor.gui.ItemEditScreen;
@@ -25,7 +26,8 @@ import java.util.List;
  * the whole tooltip, or the lines of any single component.
  */
 public class TooltipFlagsScreen extends ItemEditScreen {
-    private static final int LIST_TOP = 100;
+    /** Lower where there is a row more, for the line wrapping. */
+    private static final int LIST_TOP = VersionData.SPLIT_LINES ? 120 : 100;
     private ScrollList<DataComponentType<?>> list;
     private boolean onlyOnItem = true;
     private int paneW;
@@ -104,6 +106,10 @@ public class TooltipFlagsScreen extends ItemEditScreen {
             add(new StyledToggle(50 + (i % 3) * (qw + 4), 48 + (i / 3) * 20, qw, 18,
                     Component.translatable("gui.itemflag.quick." + quickKeys[i]), !display().shows(type),
                     v -> set(display().withHidden(type, v))));
+        }
+        if (VersionData.SPLIT_LINES) {
+            add(new StyledToggle(50, 88, width - 60, 18, Component.translatable("gui.itemflag.splitlines"), McCompat.splitsLines(display()),
+                    v -> set(McCompat.withSplitLines(display(), v))));
         }
         int listTop = LIST_TOP;
         paneW = Math.min(180, (width - 30) / 3);

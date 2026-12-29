@@ -164,6 +164,15 @@ public final class McCompat {
         return display.splitLines() == TooltipDisplay.DEFAULT.splitLines() && !display.hideTooltip() && display.hiddenComponents().isEmpty();
     }
 
+    /** Whether long tooltip lines are wrapped. */
+    public static boolean splitsLines(TooltipDisplay display) {
+        return display.splitLines();
+    }
+
+    public static TooltipDisplay withSplitLines(TooltipDisplay display, boolean split) {
+        return new TooltipDisplay(split, display.hideTooltip(), display.hiddenComponents());
+    }
+
     /** Draws the overlay after the screen, each frame, until the screen closes. */
     public static void afterExtract(Screen screen, ScreenOverlay overlay) {
         LoaderPlatform.onScreenAfterRender(screen, overlay);

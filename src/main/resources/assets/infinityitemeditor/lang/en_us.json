@@ -876,6 +876,7 @@
   "gui.itemflag.quick.storedenchants": "Hide book enchants",
   "gui.itemflag.quick.dyed": "Hide dye color",
   "gui.itemflag.quick.trim": "Hide trim",
+  "gui.itemflag.splitlines": "Wrap long lines (off: each stays one long line)",
   "gui.itemflag.advanced": "\"Hide everything\" also removes the F3+H id and component lines, in every slot except the creative tab grid",
   "gui.main.hidelines": "Hide lines...",
   "gui.dummy.title": "3D",

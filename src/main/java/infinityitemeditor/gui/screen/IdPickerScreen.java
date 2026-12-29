@@ -1,5 +1,6 @@
 package infinityitemeditor.gui.screen;
 
+import infinityitemeditor.compat.VersionData;
 import infinityitemeditor.core.ItemData;
 import infinityitemeditor.gui.GuiUtil;
 import infinityitemeditor.gui.ParentScreen;
@@ -35,7 +36,7 @@ public class IdPickerScreen extends ParentScreen {
     public record Source(String name, ResourceKey<? extends Registry<?>> key) {
     }
 
-    public static final List<Source> SOURCES = List.of(
+    public static final List<Source> SOURCES = sources(
             new Source("item", Registries.ITEM),
             new Source("block", Registries.BLOCK),
             new Source("sound", Registries.SOUND_EVENT),
@@ -74,6 +75,13 @@ public class IdPickerScreen extends ParentScreen {
             new Source("block transformer", Registries.BLOCK_TRANSFORMER),
             new Source("villager profession", Registries.VILLAGER_PROFESSION),
             new Source("map decoration", Registries.MAP_DECORATION_TYPE));
+
+    /** These, and the registries only this version has. */
+    private static List<Source> sources(Source... common) {
+        List<Source> out = new ArrayList<>(List.of(common));
+        if (VersionData.DISPENSE_BEHAVIORS != null) out.add(new Source("dispenser behavior", VersionData.DISPENSE_BEHAVIORS));
+        return List.copyOf(out);
+    }
 
     /** The source with this name, or null. */
     public static @Nullable Source source(@Nullable String name) {

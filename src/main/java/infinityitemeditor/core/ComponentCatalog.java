@@ -1,6 +1,7 @@
 package infinityitemeditor.core;
 
 import com.mojang.serialization.DataResult;
+import infinityitemeditor.compat.VersionData;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
@@ -160,6 +161,10 @@ public final class ComponentCatalog {
                 "{id:\"minecraft:chest\"}");
         add(DataComponents.BLOCK_TRANSFORMER, blocks, "Block transformer", "Using it on a block changes the block: like a shovel (paths), axe (stripping) or hoe (farmland).",
                 "\"minecraft:shovel\"", "\"minecraft:axe\"", "\"minecraft:hoe\"");
+        if (VersionData.DISPENSE_BEHAVIOR != null) {
+            add(VersionData.DISPENSE_BEHAVIOR, blocks, "Dispenser behavior", "What a dispenser does with it: light it as TNT, place it, shoot it, wear it, drop it...",
+                    "\"minecraft:tnt\"", "[{type:\"minecraft:drop_item\"}]");
+        }
         add(DataComponents.BANNER_PATTERNS, blocks, "Banner patterns", "Layers of a banner or shield.", "[]");
         add(DataComponents.BASE_COLOR, blocks, "Base color", "A shield's (or banner's) base color.", "\"white\"");
         add(DataComponents.WAXED, blocks, "Waxed", "Placed already waxed.", "{}");

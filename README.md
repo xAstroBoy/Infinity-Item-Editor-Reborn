@@ -1,6 +1,6 @@
 # Infinity Item Editor Reborn
 
-An in-game item, data component and NBT editor for **Minecraft 26.3 (Fabric)**: a port of
+An in-game item, data component and NBT editor for **Minecraft 26.3, 26.4 and 26.4.1 (Fabric, NeoForge and Forge)**: a port of
 [Ruukas97's Infinity Item Editor / Creative Editor](https://github.com/Ruukas97/Creative-Editor) (Forge 1.16.5),
 rebuilt for the modern data component system.
 
@@ -53,8 +53,8 @@ Press **U** with an item in hand to open the editor, **V** for the head collecti
 
 ## Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for Minecraft 26.3, and [Fabric API](https://modrinth.com/mod/fabric-api).
-2. Put the jar from the [releases](https://github.com/xAstroBoy/Infinity-Item-Editor-Reborn/releases) into your `mods` folder.
+1. Install a mod loader for your Minecraft version: [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer with [Fabric API](https://modrinth.com/mod/fabric-api), [NeoForge](https://neoforged.net/) or [Forge](https://files.minecraftforge.net/).
+2. Put the jar for your Minecraft version and loader from the [releases](https://github.com/xAstroBoy/Infinity-Item-Editor-Reborn/releases) into your `mods` folder.
 
 It needs Java 25 and runs client-side only.
 
@@ -75,10 +75,23 @@ Once a category is downloaded it's cached, so it keeps working offline.
 ## Building
 
 ```sh
+# Fabric 26.3 / 26.4 / 26.4.1
 ./gradlew build
+./gradlew build -Pminecraft_version=26.4 -Pminecraft_dep=~26.4 -Pfabric_api_version=0.169.4+26.4 -Pversion=2.2.6+26.4-fabric
+./gradlew build -Pminecraft_version=26.4.1 -Pminecraft_dep=~26.4.1 -Pfabric_api_version=0.170.1+26.4.1 -Pversion=2.2.6+26.4.1-fabric
+
+# NeoForge 26.3 / 26.4 / 26.4.1
+./gradlew -p neoforge jar
+./gradlew -p neoforge jar -Pmc_version=26.4 -Pneoforge_version=26.4.0.34-beta
+./gradlew -p neoforge jar -Pmc_version=26.4.1 -Pneoforge_version=26.4.1.7-beta
+
+# Forge 26.3 / 26.4 / 26.4.1
+./gradlew -p forge jar
+./gradlew -p forge jar -Pmc_version=26.4 -Pforge_version=26.4-67.0.8
+./gradlew -p forge jar -Pmc_version=26.4.1 -Pforge_version=26.4.1-68.0.2
 ```
 
-The jar ends up in `build/libs/`.
+The jars end up in `build/libs/`, `neoforge/build/libs/` and `forge/build/libs/`.
 
 ## License
 

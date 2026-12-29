@@ -43,6 +43,16 @@ jobs:
             -Pversion="${MOD_VER}+26.4-fabric" \
             --no-daemon --console=plain
 
+      - name: Build Fabric 26.4.1
+        run: |
+          MOD_VER=$(grep -E '^version=' gradle.properties | cut -d= -f2 | cut -d+ -f1)
+          ./gradlew build \
+            -Pminecraft_version=26.4.1 \
+            -Pminecraft_dep=~26.4.1 \
+            -Pfabric_api_version=0.170.1+26.4.1 \
+            -Pversion="${MOD_VER}+26.4.1-fabric" \
+            --no-daemon --console=plain
+
       - name: Build NeoForge 26.3
         working-directory: neoforge
         run: ../gradlew build --no-daemon --console=plain
@@ -51,6 +61,10 @@ jobs:
         working-directory: neoforge
         run: ../gradlew build -Pmc_version=26.4 -Pneoforge_version=26.4.0.34-beta --no-daemon --console=plain
 
+      - name: Build NeoForge 26.4.1
+        working-directory: neoforge
+        run: ../gradlew build -Pmc_version=26.4.1 -Pneoforge_version=26.4.1.7-beta --no-daemon --console=plain
+
       - name: Build Forge 26.3
         working-directory: forge
         run: ../gradlew build --no-daemon --console=plain
@@ -58,6 +72,10 @@ jobs:
       - name: Build Forge 26.4
         working-directory: forge
         run: ../gradlew build -Pmc_version=26.4 -Pforge_version=26.4-67.0.8 --no-daemon --console=plain
+
+      - name: Build Forge 26.4.1
+        working-directory: forge
+        run: ../gradlew build -Pmc_version=26.4.1 -Pforge_version=26.4.1-68.0.2 --no-daemon --console=plain
 
       - name: Collect Jars
         run: |
@@ -79,7 +97,7 @@ jobs:
           name: Latest Build
           make_latest: true
           files: dist/*.jar
-          body: "Automated build from `main` (`${{ github.sha }}`). Includes all 6 loader jars (Fabric, NeoForge, Forge for MC 26.3 & 26.4)."
+          body: "Automated build from `main` (`${{ github.sha }}`). Includes all 9 loader jars (Fabric, NeoForge, Forge for MC 26.3, 26.4 & 26.4.1)."
 
       # Without this the release keeps the date and the source code of the day it was first made.
       - name: Give the Latest Release Today's Date and Code
