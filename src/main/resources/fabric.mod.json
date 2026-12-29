@@ -6,7 +6,8 @@
 	"description": "In-game item, NBT/data component and armor stand editor.",
 	"authors": [
 		"Ruukas",
-		"xAstroBoy"
+		"xAstroBoy",
+		"Charamander22"
 	],
 	"contact": {
 		"homepage": "https://github.com/xAstroBoy/Infinity-Item-Editor-Reborn",

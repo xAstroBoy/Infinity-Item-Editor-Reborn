@@ -6,7 +6,7 @@ license="MIT"
 modId="infinityitemeditor"
 version="${version}"
 displayName="Infinity Item Editor Reborn"
-authors="xAstroBoy"
+authors="xAstroBoy, Charamander22"
 description='''Client-side Creative Item, Armor Stand, Sulfur Cube, and Mannequin Editor.'''
 
 [[mixins]]
