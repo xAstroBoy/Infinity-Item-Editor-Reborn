@@ -126,7 +126,8 @@ public record CreativeToolbar(Rect[] buttons, Rect delete) {
                             Component.translatable("gui.creative.undo.key").withStyle(ChatFormatting.GRAY));
             default -> List.of(
                     Component.translatable(SlotLocks.lockMode ? "gui.creative.lock.tip.on" : "gui.creative.lock.tip"),
-                    Component.translatable("gui.creative.lock.key").withStyle(ChatFormatting.GRAY));
+                    Component.translatable("gui.creative.lock.key").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("gui.creative.unlockall.key").withStyle(ChatFormatting.GRAY));
         };
     }
 }
