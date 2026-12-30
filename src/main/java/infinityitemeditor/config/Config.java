@@ -73,6 +73,8 @@ public class Config {
     // Features
     public boolean anyItemInArmorSlots = true;
     public boolean containerTooltipPreview = true;
+    /** Filled maps show their picture in the tooltip. */
+    public boolean mapTooltipPreview = true;
     public boolean shulkerColorInPreview = true;
     /** The section sign can be typed in text fields (the original's chat character mixin). */
     public boolean allowSectionSign = true;

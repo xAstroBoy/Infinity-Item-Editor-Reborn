@@ -29,6 +29,7 @@
 		"ItemContainerContentsAccessor",
 		"ItemContainerContentsMixin",
 		"ItemStackMixin",
+		"MapCacheMixin",
 		"ShieldSpecialRendererMixin",
 		"StringDecomposerMixin",
 		"StringUtilMixin",
