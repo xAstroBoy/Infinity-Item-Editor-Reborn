@@ -1,6 +1,7 @@
 package infinityitemeditor.mixin;
 
 import infinityitemeditor.tooltip.ContainerPreview;
+import infinityitemeditor.tooltip.MapPreview;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,6 +18,11 @@ public abstract class ItemStackMixin {
     private void infinityitemeditor$containerPreview(CallbackInfoReturnable<Optional<TooltipComponent>> cir) {
         if (cir.getReturnValue().isPresent()) return;
         ContainerPreview preview = ContainerPreview.of((ItemStack) (Object) this);
-        if (preview != null) cir.setReturnValue(Optional.of(preview));
+        if (preview != null) {
+            cir.setReturnValue(Optional.of(preview));
+            return;
+        }
+        MapPreview map = MapPreview.of((ItemStack) (Object) this);
+        if (map != null) cir.setReturnValue(Optional.of(map));
     }
 }

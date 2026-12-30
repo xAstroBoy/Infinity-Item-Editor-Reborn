@@ -81,6 +81,8 @@ public final class LoaderPlatform {
         modBus.addListener((RegisterClientTooltipComponentFactoriesEvent e) -> {
             e.register(infinityitemeditor.tooltip.ContainerPreview.class,
                     infinityitemeditor.tooltip.ClientContainerPreview::new);
+            e.register(infinityitemeditor.tooltip.MapPreview.class,
+                    infinityitemeditor.tooltip.ClientMapPreview::new);
         });
     }
 

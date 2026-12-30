@@ -112,7 +112,9 @@ public final class ClientEvents {
         );
 
         LoaderPlatform.registerTooltip(data ->
-                data instanceof ContainerPreview preview ? new ClientContainerPreview(preview) : null);
+                data instanceof ContainerPreview preview ? new ClientContainerPreview(preview)
+                        : data instanceof infinityitemeditor.tooltip.MapPreview map
+                        ? new infinityitemeditor.tooltip.ClientMapPreview(map) : null);
 
         // Shift + right-click a player while holding a player head: the head gets that player's skin.
         LoaderPlatform.onUseEntity((player, level, hand, entity) -> {

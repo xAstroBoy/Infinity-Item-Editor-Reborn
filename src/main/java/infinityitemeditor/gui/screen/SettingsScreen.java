@@ -60,6 +60,7 @@ public class SettingsScreen extends ParentScreen {
             Row.flag("spectrumShieldEnabled", "Rainbow shields", "Shields named Spectrum, Creative or Chroma cycle their colors."),
             Row.section("Items & tooltips"),
             Row.flag("containerTooltipPreview", "Container contents in tooltips", "Shulker boxes and other containers show their items when hovered."),
+            Row.flag("mapTooltipPreview", "Map pictures in tooltips", "Filled maps show their picture when hovered, once your game has received it."),
             Row.flag("shulkerColorInPreview", "Shulker color in previews", "The contents preview takes the shulker box's color."),
             Row.flag("styledTooltips", "Styled tooltips", "Tooltips use the editor style's colors."),
             Row.flag("fitTooltips", "Fit long tooltips on screen", "Tall tooltips go in columns. Enchantment descriptions then show with Shift, and equal sign sides once."),
